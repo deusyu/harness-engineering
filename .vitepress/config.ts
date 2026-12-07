@@ -310,6 +310,7 @@ export default defineConfig({
     siteTitle: '驭缰工程',
 
     nav: [
+      { text: '课程', link: '/course/00-start-here' },
       { text: '概念', link: '/concepts/00-overview' },
       { text: '思考', link: '/thinking/why-this-project-exists' },
       { text: '实践', link: '/practice/01-ralph-demo/README' },

@@ -321,6 +321,7 @@ export function articlesCount() {
 /** 内部模型：与最终侧边栏同构，但每个页面节点额外带 file 字段供校验/构建用。 */
 export function buildModel() {
   return [
+    { text: '入门课程', en: 'COURSE', collapsed: false, items: listMd('course').map(page) },
     { text: '概念笔记', en: 'CONCEPTS', collapsed: false, items: listMd('concepts').map(page) },
     { text: '独立思考', en: 'THINKING', collapsed: false, items: listMd('thinking').map(page) },
     { text: '动手实践', en: 'PRACTICE', collapsed: false, items: subdirReadmes('practice').map(page) },
@@ -407,7 +408,7 @@ export function computeStats() {
 /** 一等内容页集合：这些文件必须出现在侧边栏中（PROMPT.md、style.md 等附属材料不在此列）。 */
 function requiredPages() {
   const req = new Set()
-  for (const d of ['concepts', 'thinking', 'feedback', 'prompts', 'works']) {
+  for (const d of ['course', 'concepts', 'thinking', 'feedback', 'prompts', 'works']) {
     for (const f of listMd(d)) req.add(f)
   }
   for (const f of listMd('tools', { recursive: true })) req.add(f)
