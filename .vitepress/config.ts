@@ -15,6 +15,7 @@ import {
   mapMarkdownLinks,
   SITE_HOST,
 } from './sidebar.mjs'
+import { courseBlocks } from './course-blocks.mjs'
 // @ts-ignore — 首页文案唯一事实源（HomeArchive.vue 消费同一模块）
 import { HOME_TITLE, homeMarkdown } from './theme/home-copy.mjs'
 
@@ -180,6 +181,8 @@ export default defineConfig({
   markdown: {
     image: { lazy: true },
     config(md) {
+      // 课程交互块（::: quiz / checklist / sort / progress），写法见 course-blocks.mjs 顶部注释。
+      courseBlocks(md)
       // 构建期链接改写：相对链接若指向站点未发布的目标（AGENTS.md、源码文件、
       // 目录……），改写为 GitHub 链接，内容在站点与 GitHub 两个语境下都可读；
       // 指向的目录若有已发布的 README，则直接路由到站内该页。改写发生在 parse
@@ -310,6 +313,7 @@ export default defineConfig({
     siteTitle: '驭缰工程',
 
     nav: [
+      { text: '课程', link: '/course/00-start-here' },
       { text: '概念', link: '/concepts/00-overview' },
       { text: '思考', link: '/thinking/why-this-project-exists' },
       { text: '实践', link: '/practice/01-ralph-demo/README' },
