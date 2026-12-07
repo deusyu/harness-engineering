@@ -5,6 +5,7 @@ import { useData } from 'vitepress'
 const { page, frontmatter } = useData()
 
 const SECTION_LABELS = {
+  course: '课程 · COURSE',
   concepts: '概念 · CONCEPTS',
   thinking: '思考 · THINKING',
   practice: '实践 · PRACTICE',

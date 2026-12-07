@@ -1,0 +1,304 @@
+/* 课程交互组件（CourseQuiz / CourseChecklist / CourseProgress / CourseSort）共用样式 */
+:root {
+  --he-ok: #3d7a4b;
+  --he-ok-soft: rgba(61, 122, 75, 0.12);
+}
+.dark {
+  --he-ok: #7fbf8c;
+  --he-ok-soft: rgba(127, 191, 140, 0.16);
+}
+
+.ha-quiz,
+.ha-sort,
+.ha-checklist,
+.ha-progress {
+  margin: 24px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--he-hairline);
+  border-radius: 8px;
+  background: var(--he-paper-2);
+}
+
+.ha-quiz-kicker {
+  margin: 0 0 4px !important;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--he-rein);
+}
+.ha-quiz-q,
+.ha-sort-title {
+  margin: 0 0 12px !important;
+  font-weight: 600;
+  color: var(--he-ink);
+}
+.ha-quiz-options {
+  list-style: none;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.ha-quiz-option {
+  margin: 8px 0 !important;
+}
+.ha-quiz-option > button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: 1px solid var(--he-hairline);
+  border-radius: 6px;
+  background: var(--he-paper);
+  color: var(--he-ink);
+  line-height: 1.6;
+  cursor: pointer;
+}
+.ha-quiz-option > button:hover:not(:disabled) {
+  border-color: var(--he-rein);
+}
+.ha-quiz-option > button:disabled {
+  cursor: default;
+}
+.ha-quiz-option.picked > button {
+  border-color: var(--he-rein);
+  background: var(--he-rein-soft);
+}
+.ha-quiz-option.right > button {
+  border-color: var(--he-ok);
+  background: var(--he-ok-soft);
+}
+.ha-quiz-option.wrong > button {
+  border-color: var(--he-rein);
+  background: var(--he-rein-soft);
+}
+.ha-quiz-option.muted > button {
+  color: var(--he-ink-2);
+}
+.ha-quiz-mark {
+  flex: none;
+  width: 1em;
+  font-weight: 600;
+}
+.ha-quiz-option.right .ha-quiz-mark {
+  color: var(--he-ok);
+}
+.ha-quiz-option.wrong .ha-quiz-mark {
+  color: var(--he-rein);
+}
+.ha-quiz-explain {
+  margin: 4px 0 0 34px !important;
+  font-size: 14px;
+  color: var(--he-ink-2);
+}
+.ha-quiz-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.ha-quiz-result {
+  margin: 0 !important;
+  font-weight: 600;
+}
+.ha-quiz-btn {
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--he-rein);
+  background: var(--he-rein);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ha-quiz-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ha-quiz-btn.ghost {
+  background: transparent;
+  color: var(--he-rein);
+}
+
+/* 自检清单 */
+.ha-checklist ul {
+  list-style: none;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.ha-checklist li {
+  margin: 6px 0 !important;
+}
+.ha-checklist label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.ha-checklist input {
+  margin-top: 0.35em;
+  accent-color: var(--he-ok);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ha-checklist li.done span {
+  color: var(--he-ink-3);
+}
+.ha-checklist-caption,
+.ha-progress-caption {
+  margin: 0 0 8px !important;
+  color: var(--he-ink-2);
+}
+.ha-checklist-count {
+  margin: 12px 0 0 !important;
+  font-weight: 600;
+}
+.ha-checklist-note {
+  margin-left: 8px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--he-ink-3);
+}
+
+/* 课程进度 */
+.ha-progress ul {
+  list-style: none;
+  padding: 0 !important;
+  margin: 0 0 12px !important;
+}
+.ha-progress li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  gap: 12px;
+  align-items: center;
+  margin: 6px 0 !important;
+}
+.ha-progress-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--he-hairline-soft);
+  overflow: hidden;
+}
+.ha-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--he-ok);
+}
+.ha-progress-num {
+  font-size: 13px;
+  color: var(--he-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.ha-progress-empty {
+  margin: 0 !important;
+  color: var(--he-ink-3);
+}
+
+/* 2×2 分拣 */
+.ha-sort-howto {
+  margin: -6px 0 12px !important;
+  font-size: 13px;
+  color: var(--he-ink-3);
+}
+.ha-sort-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: 14px;
+}
+.ha-sort-card {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid var(--he-hairline);
+  border-radius: 999px;
+  background: var(--he-paper);
+  color: var(--he-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: grab;
+}
+.ha-sort-card.selected {
+  border-color: var(--he-rein);
+  background: var(--he-rein-soft);
+  box-shadow: 0 0 0 2px var(--he-rein-soft);
+}
+.ha-sort-card.placed {
+  border-color: var(--he-ok);
+  background: var(--he-ok-soft);
+  cursor: default;
+  margin: 3px;
+}
+.ha-sort-done {
+  margin: 0 !important;
+  font-weight: 600;
+  color: var(--he-ok);
+}
+.ha-sort-grid {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 8px;
+}
+.ha-sort-axis {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--he-ink);
+  text-align: center;
+  align-self: end;
+}
+.ha-sort-axis.row {
+  align-self: center;
+  text-align: right;
+  padding-right: 4px;
+}
+.ha-sort-axis small {
+  display: block;
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--he-ink-3);
+}
+.ha-sort-cell {
+  min-height: 96px;
+  padding: 8px;
+  border: 1px dashed var(--he-hairline);
+  border-radius: 8px;
+  background: var(--he-paper);
+  text-align: left;
+  align-content: flex-start;
+  cursor: default;
+}
+.ha-sort-cell.armed {
+  border-color: var(--he-rein);
+  cursor: pointer;
+}
+.ha-sort-feedback {
+  margin: 12px 0 8px !important;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.ha-sort-feedback.ok {
+  background: var(--he-ok-soft);
+}
+.ha-sort-feedback.bad {
+  background: var(--he-rein-soft);
+}
+
+.ha-quiz button:focus-visible,
+.ha-sort button:focus-visible,
+.ha-checklist input:focus-visible {
+  outline: 2px solid var(--he-rein);
+  outline-offset: 2px;
+}
+
+/* 主题给正文列表加了朱色圆点，组件内的列表不要 */
+.vp-doc .ha-quiz-options > li::marker,
+.vp-doc .ha-checklist ul > li::marker,
+.vp-doc .ha-progress ul > li::marker {
+  content: none;
+}
+.vp-doc .ha-quiz-options > li,
+.vp-doc .ha-checklist ul > li,
+.vp-doc .ha-progress ul > li {
+  list-style: none;
+}
