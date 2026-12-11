@@ -1,0 +1,34 @@
+name: practice-tests
+
+# practice/ 下带代码的实验各自的单元测试。只在相关路径变动时跑：
+# 它不是分支保护的必需检查，路径过滤不会卡住其他 PR。
+
+on:
+  pull_request:
+    paths:
+      - 'practice/**'
+      - '.github/workflows/practice-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'practice/**'
+
+permissions:
+  contents: read
+
+jobs:
+  harness-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Test harness-check
+        run: node --test practice/02-harness-check/harness-check.test.mjs
+
+      - name: Smoke-run harness-check on this repo
+        run: node practice/02-harness-check/harness-check.mjs .

@@ -1,0 +1,25 @@
+{
+  "name": "harness-check",
+  "version": "0.1.0",
+  "description": "给仓库做 harness 体检：说明文件、lint、测试、CI、钩子、循环，按课程各讲打分",
+  "type": "module",
+  "bin": {
+    "harness-check": "harness-check.mjs"
+  },
+  "files": [
+    "harness-check.mjs",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test harness-check.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deusyu/harness-engineering.git",
+    "directory": "practice/02-harness-check"
+  }
+}
