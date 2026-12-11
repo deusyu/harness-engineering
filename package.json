@@ -9,7 +9,9 @@
     "docs:preview": "vitepress preview",
     "docs:verify": "node .vitepress/sidebar.mjs --verify",
     "docs:verify:dist": "node scripts/verify-dist.mjs",
-    "docs:verify:rein": "node scripts/verify-rein-labels.mjs"
+    "docs:verify:rein": "node scripts/verify-rein-labels.mjs",
+    "practice:test": "node --test practice/02-harness-check/harness-check.test.mjs",
+    "harness-check": "node practice/02-harness-check/harness-check.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"
