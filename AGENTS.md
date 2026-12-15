@@ -20,7 +20,7 @@
 ## 学习路线（进度）
 
 - [x] Phase 1：理解核心概念（concepts/，8 篇）
-- [x] Phase 2：形成自己的观点（thinking/，11 篇，持续中）
+- [x] Phase 2：形成自己的观点（thinking/，12 篇，持续中）
 - [x] Phase 3：选一个小项目实践（practice/，1 个 Ralph Demo）
 - [x] Phase 4：记录反馈迭代（feedback/，1 篇，持续中）
 - [x] Phase 5：输出可展示的作品（works/，40 篇翻译 + 1 篇原创 + 2 篇外部中文收录）
@@ -49,10 +49,17 @@
 - **C11** — markdown 表格形状：README ×2、`references/AGENTS.md`、`references/articles.md`、`works/AGENTS.md` 里每一行表格的单元格数须与表头一致
 - **C12** — 条目字段完整性：`references/articles.md` 每个 `### N.` 编号条目必须带 **作者：** 与 **日期：** 字段
 - **C13** — 零插图声明须留痕：C10 只能证伪"多报"（嵌图数 < 声明数才 FAIL），因此 `sourceFigureCount: 0` 在本地**永远无法被证伪**——不管你有没有真去核对原文，它都是绿的。2026-07-27 就是这个洞放行了一个假 0（原文实有 4 张配图）。C10 刻意零网络、无法回查原文，所以改为要求留痕：**声明 0 的译文必须同时带 `sourceFigureAudit` 字段，值里要有 `YYYY-MM-DD` 核对日期**，写清怎么核对的、结论是什么。`null` 仍然 SKIP——它本来就自陈未审计
-- **C14** — 文档站防漂移：VitePress 站点（部署到 harness.dyu.sh）的侧边栏与首页统计一律由 `.vitepress/sidebar.mjs` 在构建时从文件系统生成，不手写。三条不变量：站点源码（`index.md`、`.vitepress/`）不得出现裸计数（"N 篇"），数字只能来自 `computeStats()`；每个一等内容文件必须在生成的侧边栏中恰好出现一次；仓库内禁止任何 symlink——Vite 会解引用 `public/` 下的软链、图片管线会读取链接目标，一条软链即可把仓库外文件带进公开产物（后两条经 `node .vitepress/sidebar.mjs --verify` 执行）。构建产物侧另有 `scripts/verify-dist.mjs` 断言页面与 `.md` 副本一一对应、副本链接可达、dist 无 symlink。站点脚手架不存在时 SKIP；node 不可用时 verify 半边 SKIP、裸计数 grep 照常执行
+- **C14** — 文档站防漂移：VitePress 站点（部署到 harness.dyu.sh）的侧边栏与首页统计一律由 `.vitepress/sidebar.mjs` 在构建时从文件系统生成，不手写。三条不变量：站点源码（`index.md`、`.vitepress/`）不得出现裸计数（"N 篇"），数字只能来自 `computeStats()`；每个一等内容文件必须在生成的侧边栏中恰好出现一次；仓库内禁止任何 symlink——Vite 会解引用 `public/` 下的软链、图片管线会读取链接目标，一条软链即可把仓库外文件带进公开产物（后两条经 `node .vitepress/sidebar.mjs --verify` 执行）。构建产物侧另有 `scripts/verify-dist.mjs` 断言页面与 `.md` 副本一一对应、副本链接可达、dist 无 symlink。首页缰绳插图另有 `scripts/verify-rein-labels.mjs`（`npm run docs:verify:rein`，在 PR 的 `docs-build` 工作流里跑）：沿曲线与箭头路径采样、按保守字宽估算标签外框，断言每个标签离描边 ≥ 6 个 viewBox 单位、节点圆心落在曲线上、标签互不重叠且不越出 viewBox。站点脚手架不存在时 SKIP；node 不可用时 verify 半边 SKIP、裸计数 grep 照常执行
 
 执行：`bash scripts/check-consistency.sh`（仓库根目录）
 启用 pre-commit 阻断：`git config core.hooksPath .githooks`
 
 **CI 兜底**：`.github/workflows/consistency.yml` 在每次 push / PR 时跑同一脚本（不做路径过滤，保证必需检查总能上报）。job 显示名固定为 `consistency / check`——分支保护按 check run 名匹配必需检查，改名会让所有 PR 重新被 "Expected" 卡住。
 本地 hook 是开发反馈，CI 是合并门——两层独立，本地未启用 hook 不会绕过检查。
+
+## Release（月度日期快照）
+
+- tag 用 `vYYYY.MM`，是档案某一时刻的快照，不是软件版本号；每月初有新内容才发一版。
+- 正文数字一律由 `bash scripts/release-notes.sh` 生成，不手数：脚本在目标提交的临时 worktree 里跑 `check-consistency.sh`（经 `CONSISTENCY_EXPORT` 导出权威值），检查不全绿就拒绝出数；另列自上一个 tag 以来新增的译文与编号条目。重算已发布版本：`--ref v2026.11`。
+- `.github/workflows/release-draft.yml` 每月 1 日检查：自上一个 tag 以来内容目录有变化，就开（或刷新）一个「Release 草稿：vYYYY.MM」issue。workflow 只有 `issues: write`，不能建 tag 或 Release；发布由维护者确认后在本机用 `gh release create` 完成。
+- 输出不带人名：条目只列主题（去掉「来源 / 作者 —」前缀），译文只列中文标题；存在 `RELEASE_NAME_GUARD` 指向的模式文件时，命中即拒绝输出。

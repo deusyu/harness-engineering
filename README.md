@@ -4,12 +4,17 @@
 ![Articles](https://img.shields.io/badge/articles-79-green)
 ![Translations](https://img.shields.io/badge/translations-40-orange)
 [![在线阅读](https://img.shields.io/badge/在线阅读-harness.dyu.sh-c2481d)](https://harness.dyu.sh)
+[![Mentioned in Awesome](https://img.shields.io/badge/mentioned%20in-awesome-fc60a8?logo=awesomelists)](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational)
 
 # Harness Engineering 学习指南
 
 > 一个从概念理解到独立实践的 Harness Engineering 深度学习档案
 
-[![驭缰工程 —— 人类掌舵，智能体执行（项目介绍 PPT 封面 · 2026-08 快照）](works/harness-engineering-intro-deck/cover.jpg)](works/harness-engineering-intro-deck/)
+**这个档案本身就是驭缰工程的实战案例**：每个目录都有 `AGENTS.md` 当地图；[`scripts/check-consistency.sh`](scripts/check-consistency.sh) 的 C1–C14 机械检查由 pre-commit 钩子和 CI（`consistency / check`）把关。
+
+已被 [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational) 收录于 Tutorials & Educational 段，[维护者评语](https://github.com/ai-boost/awesome-harness-engineering/pull/460#issuecomment-7096382171)：译文档案加上仓库自己的 AGENTS.md / CI 一致性检查，是这一段的扎实实战案例。
+
+[![驭缰工程 —— 人类掌舵，智能体执行（项目介绍 PPT 封面 · 2026-11 快照）](works/harness-engineering-intro-deck/cover.jpg)](works/harness-engineering-intro-deck/)
 
 <p align="center"><sub>封面取自仓库自产的<a href="works/harness-engineering-intro-deck/">项目介绍 PPT + 海报</a>——open-kimi-ppt skill 生成，PPTD 源同仓可编辑</sub></p>
 
@@ -113,7 +118,7 @@ harness-engineering/
 │   ├── 06-harness-...     #   Harness 精确定义（Fowler 控制论扩展）
 │   └── 07-spec-as-product.md #   约束即产品（Symphony 延伸）
 │
-├── thinking/              # Phase 2：独立思考与质疑（11 篇）
+├── thinking/              # Phase 2：独立思考与质疑（12 篇）
 ├── practice/              # Phase 3：小项目实验（1 个 Ralph Demo）
 ├── feedback/              # Phase 4：踩坑与迭代心得（1 篇）
 ├── works/                 # Phase 5：可展示的作品（40 篇翻译 + 1 篇原创 + 2 篇外部中文收录）
@@ -127,7 +132,7 @@ harness-engineering/
 ## 🚀 学习路线
 
 - [x] **Phase 1：理解核心概念** — 8 篇概念笔记，覆盖 OpenAI 六大概念 + Fowler 控制论扩展 + Symphony 约束即产品
-- [x] **Phase 2：形成自己的观点** — 11 篇独立思考（持续中）
+- [x] **Phase 2：形成自己的观点** — 12 篇独立思考（持续中）
 - [x] **Phase 3：选一个小项目实践** — Ralph Demo 完成（321 秒，$0.31）
 - [x] **Phase 4：记录反馈迭代** — 1 篇（持续中）
 - [x] **Phase 5：输出可展示的作品** — 40 篇专业翻译 + 1 篇原创综合分析 + 2 篇外部中文收录
@@ -197,6 +202,10 @@ harness-engineering/
 
 ## 🔗 相关项目与资源
 
+### 同系列
+
+- [translate-book](https://github.com/deusyu/translate-book)（项目页：[translate.dyu.sh](https://translate.dyu.sh/)）— 同作者的中文导读项目
+
 ### 原始来源
 
 | 资源 | 说明 |
@@ -248,7 +257,7 @@ harness-engineering/
 - **C11** — markdown 表格形状：受检文件里每行表格的单元格数须与表头一致
 - **C12** — `references/articles.md` 每个编号条目必须带 **作者：** 与 **日期：** 字段
 - **C13** — 零插图声明须留痕。C10 只能证伪"多报"，`sourceFigureCount: 0` 在本地永远无法被证伪——2026-07-27 就是这个洞放行了一个假 0（原文实有 4 张图）。因此声明 0 的译文必须同时带 `sourceFigureAudit`，值里要有 `YYYY-MM-DD` 核对日期，写清怎么核对、结论是什么
-- **C14** — 文档站驭缰完整性：站点侧边栏与所有展示计数必须由 `.vitepress/sidebar.mjs` 构建时从文件系统派生，站点源码（`index.md`、`.vitepress/**`）不得手写计数；`node .vitepress/sidebar.mjs --verify` 断言每个一等内容页在生成的侧边栏中恰好出现一次，并拒绝仓库内出现任何 symlink（软链会把仓库外文件带进公开产物）。构建产物侧另有 `scripts/verify-dist.mjs` 断言发布页面与 `.md` 副本一一对应、副本内相对链接与图片可达、dist 无 symlink
+- **C14** — 文档站驭缰完整性：站点侧边栏与所有展示计数必须由 `.vitepress/sidebar.mjs` 构建时从文件系统派生，站点源码（`index.md`、`.vitepress/**`）不得手写计数；`node .vitepress/sidebar.mjs --verify` 断言每个一等内容页在生成的侧边栏中恰好出现一次，并拒绝仓库内出现任何 symlink（软链会把仓库外文件带进公开产物）。构建产物侧另有 `scripts/verify-dist.mjs` 断言发布页面与 `.md` 副本一一对应、副本内相对链接与图片可达、dist 无 symlink；首页缰绳插图另有 `scripts/verify-rein-labels.mjs`（`npm run docs:verify:rein`，在 PR 的 `docs-build` 工作流里跑）断言每个标签离曲线描边 ≥ 6 个 viewBox 单位、节点圆心落在曲线上、标签互不重叠且不越界
 
 **首次 clone 后启用 pre-commit hook：**
 

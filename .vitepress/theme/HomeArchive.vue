@@ -22,33 +22,38 @@ const phases = c.routeSection.phases
     <!-- 卷首 -->
     <section class="ha-hero">
       <p class="ha-kicker ha-reveal ha-d0">{{ c.hero.kicker }}</p>
-      <h1 class="ha-title ha-reveal ha-d1">{{ c.hero.titleLead }}<em>{{ c.hero.titleEm }}</em></h1>
+      <h1 class="ha-title ha-reveal ha-d1">
+        <span class="ha-title-brand">{{ c.hero.titleBrand }}</span><span class="ha-sr">：</span>
+        <span class="ha-title-main">{{ c.hero.titleLead }}<em>{{ c.hero.titleEm }}</em></span>
+      </h1>
       <p class="ha-lede ha-reveal ha-d2">{{ c.hero.lede }}</p>
       <div class="ha-actions ha-reveal ha-d3">
         <a v-for="(a, i) in c.hero.actions" :key="a.text" class="ha-btn" :class="{ 'ha-btn-ghost': i > 0 }" :href="a.link">{{ a.text }}<sup v-if="a.sup != null"> {{ a.sup }}</sup></a>
       </div>
 
       <!-- 语义化缰绳图（文案同源 home-copy.mjs）：从人类的约束设计到智能体的如约交付 -->
-      <svg class="ha-rein ha-reveal ha-d4" viewBox="0 0 960 250" fill="none" :aria-label="c.hero.rein.aria">
+      <!-- 节点圆心取曲线在该 x 处的坐标；标签一律放在点的右下方（曲线向右上升，
+           右下方恒为空白），与演示稿封面同一摆法，任何标签都不得与曲线相交。 -->
+      <svg class="ha-rein ha-reveal ha-d4" viewBox="0 0 960 266" fill="none" :aria-label="c.hero.rein.aria">
         <path d="M60 212 C 250 208, 460 180, 620 136 C 720 108, 800 86, 862 68"
           stroke="var(--he-rein)" stroke-width="3" stroke-linecap="round" />
         <path d="M874 64 l-26 -2 M874 64 l-10 22" stroke="var(--he-rein)" stroke-width="3.5" stroke-linecap="round" />
 
         <circle cx="60" cy="212" r="7" fill="var(--he-ink)" />
-        <text x="78" y="218" class="ha-rein-t">{{ c.hero.rein.start.title }}</text>
-        <text x="78" y="236" class="ha-rein-s">{{ c.hero.rein.start.sub }}</text>
+        <text x="78" y="240" class="ha-rein-t">{{ c.hero.rein.start.title }}</text>
+        <text x="78" y="258" class="ha-rein-s">{{ c.hero.rein.start.sub }}</text>
 
-        <circle cx="330" cy="199" r="4.5" fill="var(--he-rein)" />
-        <text x="322" y="182" class="ha-rein-s">{{ c.hero.rein.milestones[0] }}</text>
+        <circle cx="330" cy="192" r="4.5" fill="var(--he-rein)" />
+        <text x="339" y="214" class="ha-rein-s">{{ c.hero.rein.milestones[0] }}</text>
 
-        <circle cx="540" cy="161" r="4.5" fill="var(--he-rein)" />
-        <text x="532" y="144" class="ha-rein-s">{{ c.hero.rein.milestones[1] }}</text>
+        <circle cx="540" cy="156" r="4.5" fill="var(--he-rein)" />
+        <text x="549" y="178" class="ha-rein-s">{{ c.hero.rein.milestones[1] }}</text>
 
         <circle cx="700" cy="114" r="4.5" fill="var(--he-rein)" />
-        <text x="692" y="97" class="ha-rein-s">{{ c.hero.rein.milestones[2] }}</text>
+        <text x="709" y="136" class="ha-rein-s">{{ c.hero.rein.milestones[2] }}</text>
 
-        <text x="826" y="34" class="ha-rein-t ha-rein-end">{{ c.hero.rein.end.title }}</text>
-        <text x="826" y="52" class="ha-rein-s">{{ c.hero.rein.end.sub }}</text>
+        <text x="826" y="28" class="ha-rein-t ha-rein-end">{{ c.hero.rein.end.title }}</text>
+        <text x="826" y="46" class="ha-rein-s">{{ c.hero.rein.end.sub }}</text>
       </svg>
     </section>
 
@@ -191,6 +196,35 @@ const phases = c.routeSection.phases
   color: var(--he-rein);
 }
 
+.ha-title-brand {
+  display: block;
+  font-size: clamp(18px, 2.1vw, 26px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: var(--he-ink-2);
+  margin-bottom: 12px;
+}
+
+.ha-title-main {
+  display: block;
+}
+
+/* 窄屏只在逗号后换行，不把「智能体执行」拆开。 */
+.ha-title-main em {
+  white-space: nowrap;
+}
+
+/* 视觉隐藏、保留给读屏与纯文本提取：两行 h1 读作一句「品牌：标语」。 */
+.ha-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .ha-lede {
   font-size: 16.5px;
   line-height: 1.95;
@@ -253,6 +287,15 @@ const phases = c.routeSection.phases
   width: 100%;
   height: auto;
   margin: 30px 0 0;
+}
+
+/* 底色描边兜底：即便字体回退导致字宽变化，曲线也只会从字后穿过、不压字。
+   标签与曲线的间距由 scripts/verify-rein-labels.mjs 机械校验。 */
+.ha-rein text {
+  paint-order: stroke;
+  stroke: var(--he-paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .ha-rein-t {

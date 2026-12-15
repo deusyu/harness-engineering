@@ -4,12 +4,17 @@
 ![Articles](https://img.shields.io/badge/articles-79-green)
 ![Translations](https://img.shields.io/badge/translations-40-orange)
 [![Read online](https://img.shields.io/badge/read%20online-harness.dyu.sh-c2481d)](https://harness.dyu.sh)
+[![Mentioned in Awesome](https://img.shields.io/badge/mentioned%20in-awesome-fc60a8?logo=awesomelists)](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational)
 
 # Harness Engineering Study Guide
 
 > A deep-dive learning archive on Harness Engineering — from concept to practice
 
-[![Harness Engineering — humans steer, agents execute (intro deck cover, 2026-08 snapshot)](works/harness-engineering-intro-deck/cover.jpg)](works/harness-engineering-intro-deck/)
+**This archive is itself a worked example of harness engineering**: every directory has an `AGENTS.md` as its map, and the C1–C14 mechanical checks in [`scripts/check-consistency.sh`](scripts/check-consistency.sh) are enforced by a pre-commit hook and CI (`consistency / check`).
+
+Listed in [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational) under Tutorials & Educational — [maintainer's note](https://github.com/ai-boost/awesome-harness-engineering/pull/460#issuecomment-7096382171): "The translations archive plus the repo's own AGENTS.md/CI consistency checks make it a solid worked example for the section."
+
+[![Harness Engineering — humans steer, agents execute (intro deck cover, 2026-11 snapshot)](works/harness-engineering-intro-deck/cover.jpg)](works/harness-engineering-intro-deck/)
 
 <p align="center"><sub>Cover from the repo's own <a href="works/harness-engineering-intro-deck/">intro deck + poster</a> — generated with the open-kimi-ppt skill; editable PPTD sources live in this repo</sub></p>
 
@@ -114,7 +119,7 @@ harness-engineering/
 │   ├── 06-harness-...     #   Harness definition (Fowler control-theory extension)
 │   └── 07-spec-as-product.md #   Spec as product (Symphony extension)
 │
-├── thinking/              # Phase 2: Independent analysis (11 articles)
+├── thinking/              # Phase 2: Independent analysis (12 articles)
 ├── practice/              # Phase 3: Hands-on experiments (1 Ralph Demo)
 ├── feedback/              # Phase 4: Lessons learned (1 article)
 ├── works/                 # Phase 5: Shareable outputs (40 translations + 1 original + 2 external Chinese captures)
@@ -128,7 +133,7 @@ Each subdirectory has its own `AGENTS.md` explaining its purpose and conventions
 ## 🚀 Learning Path
 
 - [x] **Phase 1: Understand core concepts** — 8 concept notes covering OpenAI's six concepts + Fowler's control-theory extension + Symphony's spec-as-product
-- [x] **Phase 2: Form your own opinions** — 11 independent analyses (ongoing)
+- [x] **Phase 2: Form your own opinions** — 12 independent analyses (ongoing)
 - [x] **Phase 3: Pick a small project to practice** — Ralph Demo completed (321s, $0.31)
 - [x] **Phase 4: Record feedback & iterations** — 1 article (ongoing)
 - [x] **Phase 5: Produce shareable work** — 40 professional translations + 1 original synthesis + 2 external Chinese captures
@@ -198,6 +203,10 @@ See [references/articles.md](references/articles.md) — each article includes c
 
 ## 🔗 Related Projects & Resources
 
+### Same Series
+
+- [translate-book](https://github.com/deusyu/translate-book) (project page: [translate.dyu.sh](https://translate.dyu.sh/)) — a Chinese reading-guide project by the same author
+
 ### Source Material
 
 | Resource | Description |
@@ -249,7 +258,7 @@ The repo ships with a consistency checker, `scripts/check-consistency.sh`, guard
 - **C11** — markdown table shape: in the checked files, every table row must carry the same cell count as its header
 - **C12** — every numbered entry in `references/articles.md` must carry the **作者：** and **日期：** fields
 - **C13** — zero-figure claims need an audit trail. C10 can only falsify OVER-claiming, so `sourceFigureCount: 0` is unfalsifiable locally — that hole shipped a false 0 on 2026-07-27 (the source had 4 body figures). Any translation claiming 0 must therefore also carry `sourceFigureAudit` containing a `YYYY-MM-DD` date, stating how the claim was verified
-- **C14** — docs-site harness integrity: the VitePress sidebar and every displayed count must be derived from the filesystem at build time by `.vitepress/sidebar.mjs`; site sources (`index.md`, `.vitepress/**`) must not hardcode counts, and `node .vitepress/sidebar.mjs --verify` asserts every first-class content file appears in the generated sidebar exactly once and rejects any symlink in the repo (symlinks can leak external files into the published artifact). On the artifact side, `scripts/verify-dist.mjs` asserts published pages and their `.md` copies correspond one-to-one, that relative links and images inside the copies resolve, and that dist contains no symlinks
+- **C14** — docs-site harness integrity: the VitePress sidebar and every displayed count must be derived from the filesystem at build time by `.vitepress/sidebar.mjs`; site sources (`index.md`, `.vitepress/**`) must not hardcode counts, and `node .vitepress/sidebar.mjs --verify` asserts every first-class content file appears in the generated sidebar exactly once and rejects any symlink in the repo (symlinks can leak external files into the published artifact). On the artifact side, `scripts/verify-dist.mjs` asserts published pages and their `.md` copies correspond one-to-one, that relative links and images inside the copies resolve, and that dist contains no symlinks; for the homepage rein illustration, `scripts/verify-rein-labels.mjs` (`npm run docs:verify:rein`, run in the PR `docs-build` workflow) asserts every label clears the curve stroke by ≥ 6 viewBox units, every node sits on the curve, and labels neither overlap nor overflow the viewBox
 
 **Enable the pre-commit hook after first clone:**
 
