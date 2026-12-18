@@ -255,8 +255,8 @@ export function collectPublishedFiles() {
   return out.sort()
 }
 
-/** 标题优先级：frontmatter title > 首个 H1 > 文件名；去掉结尾全角括注以适配侧边栏宽度。 */
-export function extractTitle(rel) {
+/** 标题优先级：frontmatter title > 首个 H1 > 文件名。保留原始标题用于侧栏悬停提示。 */
+function fullTitle(rel) {
   const text = readText(rel)
   let title = null
   const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
@@ -269,11 +269,20 @@ export function extractTitle(rel) {
     if (h1) title = h1[1].trim()
   }
   if (!title) title = path.basename(rel, '.md')
-  return title.replace(/（[^（）]*）\s*$/, '').trim()
+  return title
+}
+
+function shortTitle(title) {
+  return title.replace(/（[^（）]*）\s*$/, '').trim() || title
+}
+
+export function extractTitle(rel) {
+  return shortTitle(fullTitle(rel))
 }
 
 function page(rel) {
-  return { text: extractTitle(rel), link: '/' + rel.replace(/\.md$/, ''), file: rel }
+  const title = fullTitle(rel)
+  return { title, text: shortTitle(title), link: '/' + rel.replace(/\.md$/, ''), file: rel }
 }
 
 /**
@@ -347,6 +356,20 @@ function countLinks(nodes) {
   return n
 }
 
+// VitePress uses v-html for sidebar and pager labels. Escape manuscript text
+// before adding structure; only wrap at subtitle boundaries, never ASCII colons.
+function escapeLabel(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
+function sidebarCaption(text, title) {
+  const split = text.search(/：|——/u)
+  const parts = split > 0 && !/\d$/.test(text.slice(0, split).trimEnd())
+    ? [text.slice(0, split), text.slice(split)] : [text]
+  const caption = parts.map(part => '<span>' + escapeLabel(part) + '</span>').join('')
+  return '<span class="side-caption" title="' + escapeLabel(title) + '">' + caption + '</span>'
+}
+
 /** 展示层装饰（仅 buildSidebar 使用，collectPages/llms/RSS 拿到的仍是干净文本）：
  *  顶级分组加英文微标签 + 右对齐计数徽标；带数字前缀的文件名在条目前显示编号。 */
 function decorateItem(node) {
@@ -354,8 +377,12 @@ function decorateItem(node) {
     return { text: node.text, collapsed: node.collapsed, items: node.items.map(decorateItem) }
   }
   const m = node.file.match(/(?:^|\/)(\d+)-[^/]*\.md$/)
-  const text = m ? `<span class="ha-side-num">${m[1]}</span>${node.text}` : node.text
-  return { text, link: node.link }
+  const number = m ? '<span class="ha-side-num">' + m[1] + '</span>' : ''
+  return {
+    text: number + sidebarCaption(node.text, node.title),
+    docFooterText: number + escapeLabel(node.text),
+    link: node.link,
+  }
 }
 
 /** VitePress themeConfig.sidebar 直接消费的形态。 */

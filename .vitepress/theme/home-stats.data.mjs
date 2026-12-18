@@ -1,6 +1,5 @@
-// 首页统计的数据加载器：构建/开发时执行 computeStats()，
-// 让首页数字与仓库文件系统永远同步（C14 禁止站点源码手写计数）。
-import { computeStats } from '../sidebar.mjs'
+import { recommendations } from './home-copy.mjs'
+import { computeHomeData } from './home-data.mjs'
 
 export default {
   watch: [
@@ -10,8 +9,7 @@ export default {
     '../../thinking/*.md',
     '../../feedback/*.md',
     '../../scripts/check-consistency.sh',
+    ...recommendations.map(({ href }) => `../..${href}.md`),
   ],
-  load() {
-    return computeStats()
-  },
+  load: computeHomeData,
 }
