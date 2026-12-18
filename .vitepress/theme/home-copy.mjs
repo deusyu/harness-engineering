@@ -63,13 +63,13 @@ export function homeCopy(stats) {
     shift: {
       title: '一句话理解',
       en: 'THE PARADIGM SHIFT',
-      rows: [
-        { label: '传统工程', chips: ['人类写代码', '机器执行代码'], hot: false },
-        { label: 'HARNESS ENG.', chips: ['人类设计约束', '智能体写代码', '机器执行代码'], hot: true },
+      noteLead: '工程师把要求变成',
+      noteEm: '可执行的规则',
+      noteTail: '让智能体根据反馈改错。',
+      columns: [
+        { label: '传统工程', steps: ['工程师定方案', '工程师写代码', '机器执行代码'] },
+        { label: kicker, steps: ['工程师设约束', '智能体写代码', '机器执行代码'] },
       ],
-      noteLead: '核心转变：工程师的产出，从「代码」变成了',
-      noteEm: '「约束系统」',
-      noteTail: '——AGENTS.md、架构规则、自定义 linter、反馈回路。',
     },
     conceptsSection: {
       title: '六大核心概念',
@@ -161,9 +161,9 @@ export function homeMarkdown(stats, host) {
     '',
     `## § 01 ${c.shift.title}（${c.shift.en}）`,
     '',
-    ...c.shift.rows.map((r) => `- ${r.label}：${r.chips.join(' → ')}`),
+    `${c.shift.noteLead}${c.shift.noteEm}，${c.shift.noteTail}`,
     '',
-    `${c.shift.noteLead}${c.shift.noteEm}${c.shift.noteTail}`,
+    ...c.shift.columns.map(({ label, steps }) => `- ${label}：${steps.join(' → ')}`),
     '',
     `## § 02 ${c.conceptsSection.title}（${c.conceptsSection.en}）`,
     '',
