@@ -1,5 +1,5 @@
 /**
- * 构建产物契约校验（C14 在产物侧的延伸）—— 对 .vitepress/dist 断言六件事：
+ * 构建产物契约校验（C14 在产物侧的延伸）—— 对 .vitepress/dist 断言七件事：
  *
  *   1. 页面一一对应：dist 中的 .html 页面集合与发布页面模型
  *      （sidebar.mjs collectPublishedPages）完全一致。多出的页面意味着源目录
@@ -11,10 +11,12 @@
  *   4. dist 内不得存在任何 symlink（防止上传产物间接携带仓库外文件）。
  *   5. 智能体出口存在：llms.txt / llms-full.txt / feed.xml / sitemap.xml。
  *   6. 正式主题直接出现在静态页面中，首页推荐和机器可读副本一致，产物不含预览控件。
+ *   7. 分享图元数据、文件指纹和 PNG 尺寸一致，/og.png 保留首页图片的兼容副本。
  *
  * 用法：npm run docs:build && node scripts/verify-dist.mjs
  * CI 在 build 与 upload 之间调用；任何断言失败都以非零码阻断部署。
  */
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -85,11 +87,79 @@ for (const file of actual) {
   const source = fs.readFileSync(path.join(DIST, file), 'utf8')
   const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
   if (previewOnly.test(source)) problems.push(`local design preview leaked into ${file}`)
+  checkShareCard(file, source, html)
   if (articles.has(file)) {
     if (!/class="[^"]*\bbook-head\b/.test(html)) problems.push(`reader missing from static article: ${file}`)
     if (html.match(/<h1\b/g)?.length !== 1) problems.push(`expected a single static article title: ${file}`)
   }
   if (file === 'index.html') checkHome(source, html)
+}
+
+function checkShareCard(file, source, html) {
+  // 只查静态 head，排除正文示例和内联页面数据。
+  const tags = html.split('</head>', 1)[0].match(/<meta\b[^>]*>/gi) ?? []
+  const meta = (key) => {
+    const attr = key.startsWith('og:') ? 'property' : 'name'
+    const matches = tags.filter((tag) => tag.includes(` ${attr}="${key}"`))
+    const value = matches[0]?.match(/\scontent="([^"]*)"/)?.[1] ?? ''
+    if (matches.length !== 1 || !value.trim()) problems.push(`expected one nonempty ${key} in ${file}`)
+    return value
+  }
+  const image = meta('og:image')
+  if (meta('og:image:type') !== 'image/png' ||
+      !tags.find(tag => tag.includes('property="og:image'))?.includes('property="og:image"')) {
+    problems.push(`og:image must precede its PNG attributes in ${file}`)
+  }
+  if (image !== meta('twitter:image')) problems.push(`share image URLs disagree in ${file}`)
+  const alt = meta('og:image:alt')
+  if (alt !== meta('twitter:image:alt')) problems.push(`share image alt texts disagree in ${file}`)
+  if (meta('og:image:width') !== '1200' || meta('og:image:height') !== '630') {
+    problems.push(`incorrect share image dimensions in ${file}`)
+  }
+  const head = source.split('</head>', 1)[0]
+  for (const [, json] of head.matchAll(/<script\b[^>]*\btype="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      if (JSON.parse(json).image !== image) problems.push(`JSON-LD image mismatch in ${file}`)
+    } catch {
+      problems.push(`invalid JSON-LD in ${file}`)
+    }
+  }
+
+  if (file === '404.html') {
+    if (image !== `${SITE_HOST}/og.png`) problems.push('404 must use the homepage share image')
+    return
+  }
+  if (file !== 'index.html') {
+    const title = meta('og:title').replace(/ \| Harness Engineering$/, '')
+    if (!alt.includes(title)) problems.push(`share image alt missing full title in ${file}`)
+  }
+  const rel = image.startsWith(`${SITE_HOST}/`) ? image.slice(SITE_HOST.length + 1) : ''
+  const hash = rel.match(/^og\/([0-9a-f]{16})\.png$/)?.[1]
+  if (!hash) {
+    problems.push(`invalid share image URL in ${file}: ${image}`)
+    return
+  }
+  if (symlinks.includes('og') || symlinks.includes(rel)) return // walk 已报错，不读取链接目标
+  const target = path.join(DIST, rel)
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })?.isFile()) {
+    problems.push(`missing share image for ${file}: ${rel}`)
+    return
+  }
+  const bytes = fs.readFileSync(target)
+  // PNG 文件签名、首个 IHDR 块的长度与类型、宽高。
+  if (bytes.length < 33 || bytes.toString('hex', 0, 16) !== '89504e470d0a1a0a0000000d49484452' ||
+      bytes.readUInt32BE(16) !== 1200 || bytes.readUInt32BE(20) !== 630) {
+    problems.push(`expected a 1200×630 PNG for ${file}: ${rel}`)
+  }
+  if (createHash('sha256').update(bytes).digest('hex').slice(0, 16) !== hash) {
+    problems.push(`share image fingerprint mismatch for ${file}: ${rel}`)
+  }
+  if (file === 'index.html') {
+    const alias = path.join(DIST, 'og.png')
+    if (!fs.lstatSync(alias, { throwIfNoEntry: false })?.isFile() || !bytes.equals(fs.readFileSync(alias))) {
+      problems.push('og.png must be a copy of the homepage share image')
+    }
+  }
 }
 
 function checkHome(source, html) {
@@ -100,7 +170,7 @@ function checkHome(source, html) {
   if (headings.length !== 1 || !title.includes(hero.titleBrand) || plain(headings[0]) !== plain(title)) {
     problems.push('homepage must have one branded h1 matching index.md')
   }
-  for (const tag of ['rel="canonical"', 'property="og:image"', 'type="application/ld+json"']) {
+  for (const tag of ['rel="canonical"', 'type="application/ld+json"']) {
     if (!source.includes(tag)) problems.push(`homepage SEO metadata missing: ${tag}`)
   }
   const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? ''

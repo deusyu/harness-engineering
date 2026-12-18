@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,17 +18,13 @@ import {
 import { HOME_TITLE, homeMarkdown } from './theme/home-copy.mjs'
 // @ts-ignore — 与首页数据加载器共用构建期数据
 import { computeHomeData, readingTime } from './theme/home-data.mjs'
+import { createShareCards } from './share-cards.mjs'
 
 const HOST = SITE_HOST
 const REPO_URL = 'https://github.com/deusyu/harness-engineering'
 const RAW_URL = 'https://raw.githubusercontent.com/deusyu/harness-engineering/main'
 const SITE_TITLE = 'Harness Engineering'
 const SITE_DESC = '驭缰工程中文学习档案——概念笔记、独立思考、系统性翻译与实践记录'
-// 全站默认分享图：public/og.png 按演示稿封面页（works/harness-engineering-intro-deck/deck）
-// 的版式在 1200×630 画布上原生重排（标签放在曲线不经过的一侧，去掉快照日期），
-// 是真实文件（C14 禁 symlink）。
-const OG_IMAGE = `${HOST}/og.png`
-const OG_IMAGE_ALT = '驭缰工程 · Harness Engineering 学习档案——人类掌舵，智能体执行'
 const AUTHOR = { '@type': 'Person', name: 'deusyu', url: 'https://github.com/deusyu' }
 const DESC_MAX = 160
 
@@ -60,6 +56,20 @@ if (forbiddenSymlinks.length) {
   throw new Error(
     `symlinks are forbidden in this repo (they can leak external files into the published site): ${forbiddenSymlinks.join(', ')}`
   )
+}
+
+// 内置 404 和开发模式使用兼容地址，静态页面各自引用带内容指纹的图片。
+const cards = createShareCards()
+function shareTags({ url, alt }: { url: string; alt: string }): HeadConfig[] {
+  return [
+    ['meta', { property: 'og:image', content: url }],
+    ['meta', { property: 'og:image:type', content: 'image/png' }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { property: 'og:image:alt', content: alt }],
+    ['meta', { name: 'twitter:image', content: url }],
+    ['meta', { name: 'twitter:image:alt', content: alt }],
+  ]
 }
 
 // git 跟踪集：只有跟踪中的目标才配改写成 GitHub/raw 链接——本地存在但未跟踪
@@ -274,22 +284,20 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#151c27', media: '(prefers-color-scheme: dark)' }],
     ['meta', { property: 'og:site_name', content: SITE_TITLE }],
     ['meta', { property: 'og:locale', content: 'zh_CN' }],
-    ['meta', { property: 'og:image', content: OG_IMAGE }],
-    ['meta', { property: 'og:image:width', content: '1200' }],
-    ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: OG_IMAGE_ALT }],
+    ...shareTags(cards.fallback),
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:site', content: '@0xdeusyu' }],
-    ['meta', { name: 'twitter:image', content: OG_IMAGE }],
-    ['meta', { name: 'twitter:image:alt', content: OG_IMAGE_ALT }],
     ['link', { rel: 'alternate', type: 'application/rss+xml', title: `${SITE_TITLE} RSS`, href: `${HOST}/feed.xml` }],
   ],
 
-  transformPageData(pageData) {
+  async transformPageData(pageData) {
     const fm = pageData.frontmatter
     const cleanPath = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
     const url = pageUrl(`/${cleanPath}`)
     const isHome = pageData.relativePath === 'index.md'
+    const image = process.env.NODE_ENV === 'production' && pageData.relativePath !== '404.md'
+      ? await cards.render(pageData)
+      : cards.fallback
     // 写回 pageData.description，<meta name="description"> 与 og:description 同源。
     pageData.description = pageDescription(fm)
     fm.head ??= []
@@ -300,6 +308,7 @@ export default defineConfig({
       ['meta', { property: 'og:description', content: pageData.description }],
       ['meta', { property: 'og:url', content: url }],
       ['meta', { property: 'og:type', content: isHome ? 'website' : 'article' }],
+      ...shareTags(image),
     )
     if (isHome) {
       fm.head.push(
@@ -311,7 +320,7 @@ export default defineConfig({
           url: `${HOST}/`,
           description: SITE_DESC,
           inLanguage: 'zh-CN',
-          image: OG_IMAGE,
+          image: image.url,
           publisher: AUTHOR,
         })
       )
@@ -331,7 +340,7 @@ export default defineConfig({
           url,
           mainEntityOfPage: url,
           inLanguage: 'zh-CN',
-          image: OG_IMAGE,
+          image: image.url,
           ...(pageData.lastUpdated ? { dateModified: new Date(pageData.lastUpdated).toISOString() } : {}),
           author: AUTHOR,
           translator: AUTHOR,
@@ -404,7 +413,7 @@ export default defineConfig({
   },
 
   /**
-   * 构建尾钩子（Node 标准库实现，零运行时依赖）：
+   * 构建尾钩子（分享图和以下各项均为静态产物）：
    *   1. 每个内容页生成同路径 .md 纯文本副本（URL + `.md` 即得）；
    *   2. /llms.txt 与 /llms-full.txt —— 面向智能体的站点索引与全文（llms.txt 约定）;
    *   3. /feed.xml —— RSS 2.0，条目时间取自 git 提交历史。
@@ -413,6 +422,7 @@ export default defineConfig({
     const out = siteConfig.outDir
     const pages = collectPages() // 侧栏内容页：llms 分组索引与 RSS 用
     const published = collectPublishedPages() // 发布全集（含首页与附属页）：md 副本与全文用
+    cards.write(out, published)
     const stats = computeHomeData()
 
     // 首页的 Markdown 版本由 home-copy.mjs（与 HomeArchive.vue 同源）生成——
