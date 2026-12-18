@@ -259,6 +259,8 @@ harness-engineering/
 - **C13** — 零插图声明须留痕。C10 只能证伪"多报"，`sourceFigureCount: 0` 在本地永远无法被证伪——2026-07-27 就是这个洞放行了一个假 0（原文实有 4 张图）。因此声明 0 的译文必须同时带 `sourceFigureAudit`，值里要有 `YYYY-MM-DD` 核对日期，写清怎么核对、结论是什么
 - **C14** — 文档站的侧边栏与首页统计由 `.vitepress/sidebar.mjs` 在构建时从文件系统生成。`index.md` 和 `.vitepress/` 不得手写文库计数。`npm run docs:verify` 检查每个一等内容页在侧边栏中恰好出现一次，并拒绝可能将仓库外文件带入产物的软链。
   - `npm run docs:build` 生成静态页面。首页的推荐、摘要和阅读时长与 Markdown 副本及 `llms-full.txt` 共用数据。
+  - 构建时为首页和各发布页自动生成 1200 × 630 的远帆分享图。文章取完整标题，按渲染宽度换行，优先保留标题，空间足够时再放导读或摘要首句。图片写入 `.vitepress/dist/og/`，文件名随图片内容更新，`/og.png` 始终指向首页图。字体随 npm 依赖安装，构建时无需在线取字。
+  - `npm run docs:verify:dist` 还会比对 Open Graph、X 和已有结构化数据中的图片地址，检查图片尺寸、内容指纹和替代文本。
   - `npm run docs:verify:dist` 检查远帆封面、文章标题和阅读设置是否已写入静态页面，并检查首页导出内容、页面与 Markdown 副本的一一对应关系、链接与图片可达性，以及产物中是否有软链或预览控件。
   - 远帆图片加载失败时，首页回退到缰绳插图。`npm run docs:verify:rein` 检查每个标签离曲线描边至少 6 个 viewBox 单位、节点圆心落在曲线上、标签互不重叠且不越界。
 
