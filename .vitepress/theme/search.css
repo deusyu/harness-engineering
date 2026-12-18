@@ -1,0 +1,209 @@
+/* VitePress teleports the search dialog outside the layout. */
+html:root .VPLocalSearchBox {
+  --selection: color-mix(in srgb, var(--he-rein) 9%, var(--he-paper));
+  --vp-local-search-result-bg: var(--he-paper);
+  --vp-local-search-result-selected-bg: var(--selection);
+  --vp-local-search-highlight-bg: color-mix(in srgb, var(--he-rein) 16%, var(--he-paper));
+  --vp-local-search-highlight-text: var(--he-ink);
+  --inset: 24px;
+  --top: clamp(20px, 10dvh, 104px);
+  color: var(--he-ink);
+  font-family: var(--vp-font-family-base);
+
+  & .backdrop {
+    background: rgb(14 31 53 / 26%);
+    backdrop-filter: blur(4px);
+  }
+  & .shell {
+    width: min(688px, 100% - 48px);
+    margin: calc(var(--top) + var(--search-offset, 0px)) auto 0;
+    max-height: min(644px, var(--search-height, 100dvh) - var(--top) * 2);
+    border-radius: var(--corner-dialog);
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    background: var(--he-paper);
+    box-shadow: 0 22px 80px rgb(8 25 45 / 16%), 0 2px 8px rgb(8 25 45 / 6%);
+  }
+
+  /* One search field, with a single focus indicator along its lower edge. */
+  & .search-bar {
+    --action-size: 36px;
+    position: relative;
+    flex: none;
+    border: 0;
+    padding: 11px calc(var(--inset) - 10px) 11px var(--inset);
+    color: var(--quiet);
+  }
+  & .search-bar::after {
+    content: '';
+    position: absolute;
+    inset: auto var(--inset) 0;
+    height: 1px;
+    background: var(--he-hairline-soft);
+  }
+  & .search-bar:has(.search-input:focus)::after {
+    background: color-mix(in srgb, var(--he-rein) 24%, transparent);
+  }
+  & .search-bar .local-search-icon { font-size: 18px; }
+  & .search-icon { margin: 0; }
+  & .search-bar:has(.search-input:focus) .search-icon { color: var(--he-rein); }
+  & .search-input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: var(--action-size);
+    padding: 0 12px;
+    font: 400 15px/24px var(--vp-font-family-base);
+    border: 0;
+    border-radius: var(--corner-block);
+    background: transparent;
+    color: var(--he-ink);
+    caret-color: var(--he-rein);
+    outline: none;
+    box-shadow: none;
+  }
+  & .search-input::placeholder { color: var(--he-ink-3); }
+  & .search-input::-webkit-search-cancel-button { appearance: none; }
+  & .search-actions { flex: none; gap: 2px; }
+  & .search-actions button {
+    display: grid;
+    place-items: center;
+    width: var(--action-size);
+    height: var(--action-size);
+    padding: 0;
+    border-radius: 50%;
+    outline-offset: 0;
+  }
+  & .search-actions button:is(:enabled:hover,.detailed-list,:focus-visible) {
+    background: var(--selection);
+    color: var(--he-rein-strong);
+  }
+  /* Match the list icon's painted height (20 vs 16 SVG units) at the native aspect ratio. */
+  & .clear-button .local-search-icon { font-size: calc(18px * 20 / 16); }
+
+  & .results {
+    gap: 2px;
+    padding: 10px;
+    scroll-padding-block: 10px;
+    mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  }
+  & .results:empty { padding: 0; }
+  & .result {
+    position: relative;
+    border: none;
+    border-radius: var(--corner-block);
+    padding: 12px calc(var(--inset) - 10px);
+  }
+  & .result > div { min-width: 0; margin: 0; }
+  & .result.selected { background: var(--selection); }
+  & .result:focus-visible { outline: 2px solid var(--he-rein); outline-offset: -2px; }
+  & .result.selected::after {
+    content: '↵';
+    position: absolute;
+    right: 16px;
+    top: 15px;
+    font: 16px/1.3 var(--vp-font-family-base);
+    color: var(--he-rein);
+  }
+
+  /* The matching heading comes first. Keep the document and nearest parent
+     underneath, with the full path still present on the link's aria-label. */
+  & .titles {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 0;
+    padding: 0 28px 0 0;
+  }
+  & .title-icon, & .title:not(.main,:nth-child(2),:nth-last-child(2)) { display: none; }
+  & .title {
+    min-width: 0;
+    color: var(--quiet);
+    font: 400 13px/1.6 var(--vp-font-family-base);
+  }
+  & .title.main {
+    grid-area: 1/1/2/-1;
+    color: var(--he-ink);
+    font: 500 17px/1.55 var(--he-serif);
+    overflow-wrap: anywhere;
+  }
+  & .title:nth-child(2):not(.main,:nth-last-child(2)) { max-width: min(45vw, 330px); }
+  & .title:not(.main) .text { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  & .title .local-search-icon { flex: none; font-size: 11px; margin-right: 5px; opacity: .7; }
+  & .title:nth-last-child(2) .local-search-icon { display: none; }
+  & :is(.titles,.excerpt) mark {
+    color: var(--he-rein-strong);
+    background: var(--vp-local-search-highlight-bg);
+    padding: 0;
+    border-radius: 3px;
+  }
+  & .excerpt { margin-top: 8px; max-height: 94px; opacity: .83; color: var(--he-ink-2); }
+  & .excerpt .vp-doc { font-family: var(--vp-font-family-base); }
+  & .excerpt .vp-doc :is(p,li,div) { line-height: 1.7 !important; margin-block: 0; }
+  & .excerpt .vp-doc > :first-child { margin-top: 0; }
+  & .excerpt .vp-doc > :last-child { margin-bottom: 0; }
+  & .no-results { padding: 38px 14px; font-size: 14px; color: var(--quiet); overflow-wrap: anywhere; }
+
+  & .search-keyboard-shortcuts {
+    flex: none;
+    padding: 13px var(--inset);
+    gap: 20px;
+    border-top: 1px solid var(--he-hairline-soft);
+    color: var(--quiet);
+    font-size: 12px;
+    opacity: 1;
+  }
+  & .results:empty + .search-keyboard-shortcuts { border: 0; }
+  & .search-keyboard-shortcuts > span:last-child { margin-left: auto; }
+  & .search-keyboard-shortcuts kbd {
+    font: 400 12px/20px var(--vp-font-family-base);
+    border: 0;
+    border-radius: var(--corner-small);
+    background: var(--he-paper-2);
+    min-width: 20px;
+    padding: 0 5px;
+    box-shadow: none;
+  }
+  & .navigate-icon { margin: 4px 0; font-size: 12px; }
+}
+:root.dark .VPLocalSearchBox .backdrop { background: rgb(3 9 18 / 56%); }
+
+@media (min-width: 768px) {
+  html:root .VPLocalSearchBox .search-actions.before { display: none; }
+}
+@media (max-width: 767px) {
+  html:root .VPLocalSearchBox {
+    --top: max(10px, env(safe-area-inset-top));
+    --inset: 18px;
+    & .shell {
+      width: calc(100% - 20px);
+      height: fit-content;
+      max-height: calc(var(--search-height, 100dvh) - var(--top) - max(10px, env(safe-area-inset-bottom)));
+    }
+    & .search-bar { --action-size: 44px; padding: 7px 6px; }
+    & .search-input { padding-inline: 4px; font-size: 16px; }
+    & .search-actions { gap: 0; }
+    & .search-bar:has(.search-input:placeholder-shown) .search-actions:not(.before),
+    & .search-bar:not(:has(+ .results .result)) .toggle-layout-button { display: none; }
+    & .results:not(:empty) { padding: 8px; scroll-padding-block: 8px; }
+    & .result { padding: 12px 10px; }
+    /* Reserve the secondary line for the document. The full path stays on the link. */
+    & .titles { grid-template-columns: minmax(0, 1fr); padding-right: 0; gap: 4px; }
+    & .title.main { margin: 0; font-size: 16px; text-wrap: pretty; }
+    & .title:not(.main) { font-size: 12.5px; }
+    & .title:not(.main,:nth-child(2)), & .title .local-search-icon { display: none; }
+    & .title:nth-child(2):not(.main) { max-width: 100%; }
+    & .excerpt { max-height: 4.8em; margin-top: 6px; }
+    & .result.selected::after { display: none; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .VPLocalSearchBox {
+    & .shell { animation: search-open 180ms var(--ease-out); }
+    & .search-bar::after { transition: background-color 160ms; }
+    & .result, & .search-actions button { transition: background-color 130ms; }
+  }
+}
+@keyframes search-open {
+  from { opacity: 0; transform: translateY(-6px); }
+}

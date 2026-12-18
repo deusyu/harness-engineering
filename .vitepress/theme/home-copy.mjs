@@ -3,34 +3,62 @@
  * （/index.md 机器可读副本 + llms-full.txt 首页正文）共同消费本模块，
  * 保证「人看到的首页」与「智能体读到的首页」永不漂移。
  *
- * 纪律（C14）：本模块不得出现任何硬编码计数——数字一律来自入参 stats
- * （computeStats() 的返回值）。纯数据模块，可被 Node 与浏览器两端打包。
+ * 纪律（C14）：所有计数都由 computeStats() 提供。文件读取由 home-data.mjs
+ * 负责，这里的文案和渲染函数可供 Node 和浏览器同时使用。
  */
 
 /** 首页标题——/index.md 副本 frontmatter 与 llms-full 首页条目共用，避免三处硬编码。 */
 export const HOME_TITLE = '驭缰工程 · 中文学习档案'
 
+// 推荐的顺序和导读由编辑维护。默认从源文件获取文章标题与阅读时长，实验入口可用导读标题和动作说明。
+export const recommendations = [
+  {
+    category: '译文',
+    href: '/works/pi-what-is-a-harness-translation',
+    excerpt: '模型之外，还有哪些东西在帮智能体工作？',
+  },
+  {
+    category: '概念',
+    href: '/concepts/02-mechanical-enforcement',
+    excerpt: '同一个错误出现两次，怎样在第三次拦住它？',
+  },
+  {
+    category: '实践',
+    href: '/practice/01-ralph-demo/README',
+    title: '用 Ralph 跑一个完整的编排循环',
+    excerpt: '跟着四轮迭代，看看智能体如何修正自己的错误。',
+    action: '查看实验',
+  },
+]
+
 export function homeCopy(stats) {
+  const brandPrefix = '驭缰工程 · '
+  const kicker = 'Harness Engineering'
+  const ledeLead = `这里收录了我学习 ${kicker}`
+  const ledeTail = '的笔记、译文和实验。'
   return {
     hero: {
-      kicker: '学习档案 · 中文',
-      // H1 分两行：小号品牌行承载搜索关键词，大号行是标语；两行同属一个 h1。
-      titleBrand: '驭缰工程 · Harness Engineering',
+      brandPrefix,
+      kicker,
+      titleBrand: brandPrefix + kicker,
       titleLead: '人类掌舵，',
       titleEm: '智能体执行',
-      lede: '一座从概念理解到独立实践的 Harness Engineering 深度学习档案。工程师不再逐行写代码——设计约束、明确意图、构建反馈回路，让智能体可靠地交付。',
-      actions: [
-        { text: '从概念开始', link: '/concepts/00-overview' },
-        { text: '读一手翻译', link: '/works/harness-engineering-chinese-interpretation', sup: stats.translations },
-        { text: '浏览档案总目', link: '#ledger' },
-      ],
-      // 语义化缰绳图：从人类的约束设计到智能体的如约交付
+      ledeLead,
+      ledeTail,
+      lede: `${ledeLead} ${ledeTail}`,
+      entry: { text: '从概念总览开始', link: '/concepts/00-overview', alt: '薄雾中的湖面上，一叶白帆驶过远山' },
+      // 远帆图片无法加载时显示缰绳图。
       rein: {
         aria: '从人类设计约束到智能体如约交付的路径',
         start: { title: '人类', sub: '设计约束 · 握住缰绳' },
         milestones: ['AGENTS.md', '自定义 linter', 'CI 反馈回路'],
         end: { title: '智能体', sub: '如约交付' },
       },
+    },
+    reading: {
+      title: '推荐阅读',
+      archive: { text: '档案总目', link: '#ledger' },
+      items: stats.readings,
     },
     shift: {
       title: '一句话理解',
@@ -116,17 +144,20 @@ export function homeMarkdown(stats, host) {
   const c = homeCopy(stats)
   const abs = (link) =>
     link.startsWith('/') ? `${host}${link}` : link.startsWith('#') ? `${host}/${link}` : link
-  const rein = c.hero.rein
   const lines = [
     `# ${c.hero.titleBrand}：${c.hero.titleLead}${c.hero.titleEm}`,
     '',
-    c.hero.kicker,
-    '',
     c.hero.lede,
     '',
-    ...c.hero.actions.map((a) => `- [${a.text}${a.sup != null ? `（${a.sup} 篇）` : ''}](${abs(a.link)})`),
+    `[${c.hero.entry.text}](${abs(c.hero.entry.link)})`,
     '',
-    `${rein.aria}：${rein.start.title}（${rein.start.sub}）→ ${rein.milestones.join(' → ')} → ${rein.end.title}（${rein.end.sub}）`,
+    `## ${c.reading.title}`,
+    '',
+    `[${c.reading.archive.text}](${abs(c.reading.archive.link)})`,
+    '',
+    ...c.reading.items.map(
+      (item) => `- ${item.category} · [${item.title}](${abs(item.href)})（${item.detail}）${item.excerpt}`
+    ),
     '',
     `## § 01 ${c.shift.title}（${c.shift.en}）`,
     '',

@@ -1,5 +1,5 @@
 /**
- * 构建产物契约校验（C14 在产物侧的延伸）—— 对 .vitepress/dist 断言五件事：
+ * 构建产物契约校验（C14 在产物侧的延伸）—— 对 .vitepress/dist 断言六件事：
  *
  *   1. 页面一一对应：dist 中的 .html 页面集合与发布页面模型
  *      （sidebar.mjs collectPublishedPages）完全一致。多出的页面意味着源目录
@@ -10,6 +10,7 @@
  *      ——改写管线漏掉的断链在这里现形。
  *   4. dist 内不得存在任何 symlink（防止上传产物间接携带仓库外文件）。
  *   5. 智能体出口存在：llms.txt / llms-full.txt / feed.xml / sitemap.xml。
+ *   6. 正式主题直接出现在静态页面中，首页推荐和机器可读副本一致，产物不含预览控件。
  *
  * 用法：npm run docs:build && node scripts/verify-dist.mjs
  * CI 在 build 与 upload 之间调用；任何断言失败都以非零码阻断部署。
@@ -17,9 +18,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { computeHomeData } from '../.vitepress/theme/home-data.mjs'
+import { homeCopy } from '../.vitepress/theme/home-copy.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const { collectPublishedPages, SITE_HOST } = await import(
+const { collectPages, collectPublishedPages, SITE_HOST } = await import(
   new URL('../.vitepress/sidebar.mjs', import.meta.url).href
 )
 // 独立解析路径：校验器用 VitePress 自带的 markdown 渲染器（生产站点同款）提取
@@ -43,6 +46,7 @@ expected.add('404.html')
 
 const actual = []
 const symlinks = []
+const previewOnly = /\bpreview-control\b|(?:\?|&(?:amp;)?)ui=sea-3\b/
 const walk = (dir) => {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, ent.name)
@@ -52,6 +56,9 @@ const walk = (dir) => {
     }
     if (ent.isDirectory()) walk(abs)
     else if (ent.name.endsWith('.html')) actual.push(path.relative(DIST, abs))
+    else if (/\.(js|css)$/.test(ent.name) && previewOnly.test(fs.readFileSync(abs, 'utf8'))) {
+      problems.push(`local design preview leaked into ${path.relative(DIST, abs)}`)
+    }
   }
 }
 walk(DIST)
@@ -66,10 +73,62 @@ for (const h of expected) {
   if (h !== '404.html' && !actualSet.has(h)) problems.push(`page missing from dist: ${h}`)
 }
 
+const MD = await createMarkdownRenderer(path.resolve(HERE, '..'))
+
+// 直接读 SSR 结果，避免内联脚本中的页面数据被误认成可见的正文。附属页不强制带阅读工具。
+const articles = new Set(collectPages().map(htmlOf))
+const mdFile = path.join(DIST, 'index.md')
+const homeMd = fs.existsSync(mdFile)
+  ? fs.readFileSync(mdFile, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\s*/, '').trim()
+  : ''
+for (const file of actual) {
+  const source = fs.readFileSync(path.join(DIST, file), 'utf8')
+  const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+  if (previewOnly.test(source)) problems.push(`local design preview leaked into ${file}`)
+  if (articles.has(file)) {
+    if (!/class="[^"]*\bbook-head\b/.test(html)) problems.push(`reader missing from static article: ${file}`)
+    if (html.match(/<h1\b/g)?.length !== 1) problems.push(`expected a single static article title: ${file}`)
+  }
+  if (file === 'index.html') checkHome(source, html)
+}
+
+function checkHome(source, html) {
+  const { hero, reading } = homeCopy(computeHomeData())
+  const plain = (s) => MD.utils.unescapeAll(s.replace(/<[^>]*>/g, '')).replace(/\s+/g, '')
+  const headings = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? []
+  const title = homeMd.match(/^# (.+)$/m)?.[1] ?? ''
+  if (headings.length !== 1 || !title.includes(hero.titleBrand) || plain(headings[0]) !== plain(title)) {
+    problems.push('homepage must have one branded h1 matching index.md')
+  }
+  for (const tag of ['rel="canonical"', 'property="og:image"', 'type="application/ld+json"']) {
+    if (!source.includes(tag)) problems.push(`homepage SEO metadata missing: ${tag}`)
+  }
+  const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? ''
+  if (
+    !/href="https:\/\/github\.com\/deusyu\/?"/.test(footer) ||
+    !/href="https:\/\/translate\.dyu\.sh\/?"/.test(footer) ||
+    !footer.includes('MIT') || !/©|&copy;|copyright/i.test(footer)
+  ) {
+    problems.push('homepage footer missing GitHub profile, related project or copyright notice')
+  }
+  const rows = html.match(/<a\b[^>]*class="[^"]*\breading-row\b[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? []
+  const cover = html.match(/<a\b[^>]*class="seascape"[^>]*>\s*<img\b[^>]*src="(\/assets\/[^"]+)"/)?.[1]
+  if (!cover || !fs.existsSync(path.join(DIST, cover))) problems.push('homepage cover asset missing')
+  if (!rows.length || rows.length !== reading.items.length) problems.push('homepage recommendations missing')
+  if (!plain(html).includes(plain(hero.lede)) || !homeMd.includes(hero.lede)) problems.push('homepage lead differs')
+  const lines = homeMd.split('\n')
+  for (const { href, title, excerpt, detail } of reading.items) {
+    const row = plain(rows.find((r) => r.includes(`href="${href}"`)) ?? '')
+    const line = lines.find((s) => s.includes(`[${title}](${SITE_HOST}${href})`)) ?? ''
+    if (![title, excerpt, detail].every((s) => row.includes(plain(s)) && line.includes(s))) {
+      problems.push(`recommendation missing or inconsistent in index.html / index.md: ${href}`)
+    }
+  }
+}
+
 // .md 副本存在性 + 自足性：副本内的相对链接/图片，以及指向本站的绝对链接
 // （生成式首页副本与目录改写都输出 host 绝对 URL），都必须在 dist 内可达。
 // 围栏与行内代码里的语法示例由 markdown 解析天然排除在校验之外。
-const MD = await createMarkdownRenderer(path.resolve(HERE, '..'))
 const extractLinks = (raw) => {
   const found = []
   const walk = (tokens) => {
@@ -136,7 +195,9 @@ for (const p of pages) {
 // 时 classifyHref 直接判违规）；站内绝对链接照常在 dist 内校验。
 const llmsFullPath = path.join(DIST, 'llms-full.txt')
 if (fs.existsSync(llmsFullPath)) {
-  checkLinks(fs.readFileSync(llmsFullPath, 'utf8'), null, '/llms-full.txt')
+  const full = fs.readFileSync(llmsFullPath, 'utf8')
+  if (!full.includes(homeMd)) problems.push('homepage differs between index.md and llms-full.txt')
+  checkLinks(full, null, '/llms-full.txt')
 }
 
 // 代码完整性：构建期链接改写是逐行正则实现，理论上存在把缩进代码块/复杂
