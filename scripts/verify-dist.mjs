@@ -163,7 +163,7 @@ function checkShareCard(file, source, html) {
 }
 
 function checkHome(source, html) {
-  const { hero, reading } = homeCopy(computeHomeData())
+  const { hero, reading, shift } = homeCopy(computeHomeData())
   const plain = (s) => MD.utils.unescapeAll(s.replace(/<[^>]*>/g, '')).replace(/\s+/g, '')
   const headings = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? []
   const title = homeMd.match(/^# (.+)$/m)?.[1] ?? ''
@@ -186,6 +186,14 @@ function checkHome(source, html) {
   if (!cover || !fs.existsSync(path.join(DIST, cover))) problems.push('homepage cover asset missing')
   if (!rows.length || rows.length !== reading.items.length) problems.push('homepage recommendations missing')
   if (!plain(html).includes(plain(hero.lede)) || !homeMd.includes(hero.lede)) problems.push('homepage lead differs')
+  // 两种流程在 HTML 和 Markdown 中都应紧跟导语，步骤顺序一致。
+  const note = `${shift.noteLead}${shift.noteEm}，${shift.noteTail}`
+  const flows = shift.columns.map(({ label, steps }) => [label, steps.join(' → ')])
+  const comparison = note + flows.map(([label, steps]) => label + steps).join('')
+  const comparisonMd = [note, '', ...flows.map(([label, steps]) => `- ${label}：${steps}`)].join('\n')
+  if (!plain(html).includes(plain(comparison)) || !homeMd.includes(comparisonMd)) {
+    problems.push('homepage workflow comparison missing or out of order in index.html / index.md')
+  }
   const lines = homeMd.split('\n')
   for (const { href, title, excerpt, detail } of reading.items) {
     const row = plain(rows.find((r) => r.includes(`href="${href}"`)) ?? '')

@@ -96,18 +96,20 @@ onUnmounted(() => entrance?.disconnect())
         <h2 class="ha-sec-title"><span class="ha-sec-num">§ 01</span>{{ c.shift.title }}</h2>
         <span class="ha-sec-en">{{ c.shift.en }}</span>
       </header>
+      <p class="ha-shift-note">
+        <span>{{ c.shift.noteLead }}<em>{{ c.shift.noteEm }}</em>，</span><span>{{ c.shift.noteTail }}</span>
+      </p>
       <div class="ha-shift">
-        <div v-for="row in c.shift.rows" :key="row.label" class="ha-shift-row">
-          <span class="ha-shift-label" :class="{ 'ha-shift-label-hot': row.hot }">{{ row.label }}</span>
-          <template v-for="(chip, i) in row.chips" :key="chip">
-            <span v-if="i > 0" class="ha-shift-arrow">→</span>
-            <span class="ha-chip" :class="{ 'ha-chip-hot': row.hot && i === 0 }">{{ chip }}</span>
-          </template>
+        <div v-for="column in c.shift.columns" :key="column.label" class="ha-shift-column">
+          <h3>{{ column.label }}</h3>
+          <ol role="list">
+            <li v-for="(step, i) in column.steps" :key="step">
+              <span v-if="i" class="ha-shift-arrow" aria-hidden="true">→</span>
+              <span>{{ step }}</span>
+            </li>
+          </ol>
         </div>
       </div>
-      <p class="ha-shift-note">
-        {{ c.shift.noteLead }}<em>{{ c.shift.noteEm }}</em>{{ c.shift.noteTail }}
-      </p>
     </section>
 
     <!-- § 02 六大核心概念 -->

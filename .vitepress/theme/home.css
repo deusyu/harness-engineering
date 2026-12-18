@@ -82,11 +82,9 @@
 .ha-sec { padding-top: var(--section-gap); }
 .ha-last { padding-bottom: var(--section-gap); }
 .ha-sec-num { margin-right: var(--text-gap); }
-.ha-sec-en, .ha-shift-label { white-space: nowrap; color: var(--quiet); }
+.ha-sec-en { white-space: nowrap; color: var(--quiet); }
 .ha-sec-intro { margin-bottom: var(--block-gap); }
-.ha-shift, .ha-ledger, .ha-card, .ha-band-card { border-top: 1px solid var(--he-hairline); }
-.ha-shift-row { display: flex; flex-wrap: wrap; align-items: center; }
-.ha-shift-label-hot, .ha-chip-hot, .ha-shift-note em { color: var(--he-rein); font-style: normal; font-weight: 600; }
+.ha-ledger, .ha-card, .ha-band-card { border-top: 1px solid var(--he-hairline); }
 .ha-grid, .ha-card, .ha-ledger-main, .ha-route, .ha-phase { display: grid; }
 .ha-card-arrow { color: var(--he-rein); }
 .ha-ledger-row {
@@ -165,31 +163,64 @@
   }
   & .ha-sec-en { font-size: 11px; letter-spacing: .13em; }
   & .ha-sec-head:has(+ .ha-sec-intro) { margin-bottom: 12px; }
-  & :is(.ha-sec-intro, .ha-band-note, .ha-shift-note) {
+  & :is(.ha-sec-intro, .ha-band-note) {
     font-size: 15px;
     line-height: 1.85;
     color: var(--quiet);
   }
 
-  /* Compare the two processes without making their steps look like buttons. */
-  & .ha-shift { gap: 0; padding: 0; }
-  & .ha-shift-row {
-    column-gap: clamp(16px, 3vw, 44px);
-    padding-block: 18px;
-    border-bottom: 1px solid var(--he-hairline-soft);
+  /* Keep the code-writing step aligned across both workflows. */
+  & .ha-sec-head:has(+ .ha-shift-note) {
+    margin-bottom: 10px;
+    & .ha-sec-en { letter-spacing: .12em; }
   }
-  & .ha-shift-label { font-size: var(--caption); letter-spacing: .04em; width: 126px; }
-  & .ha-chip {
-    min-width: 6em;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: 500 18px/1.6 var(--he-serif);
+  & .ha-shift-note {
+    margin-bottom: 17px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--he-ink-2);
+    text-wrap: pretty;
   }
-  & .ha-chip-hot { font-weight: 600; }
-  & .ha-shift-arrow { color: var(--he-rein); font-size: 17px; }
-  & .ha-shift-note { margin-top: 20px; }
-  & .ha-shift-note em { white-space: nowrap; }
+  & .ha-shift-note span { display: inline-block; }
+  & .ha-shift-note em { font-style: normal; font-weight: 500; color: var(--he-rein-strong); }
+  & .ha-shift {
+    --shift-gap: 48px;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--shift-gap);
+  }
+  & .ha-shift-column { position: relative; }
+  & .ha-shift-column + .ha-shift-column::before {
+    content: '';
+    position: absolute;
+    inset: 4px auto 3px calc(var(--shift-gap) / -2);
+    width: 1px;
+    background: var(--he-hairline);
+  }
+  & .ha-shift h3 {
+    margin-bottom: 8px;
+    font: 600 18px/1.45 var(--he-serif);
+    letter-spacing: .012em;
+  }
+  & .ha-shift :is(ol, li) { display: flex; align-items: center; margin: 0; padding: 0; }
+  & .ha-shift ol {
+    list-style: none;
+    font-size: clamp(14px, 1.97cqw, 16px);
+    line-height: 1.65;
+    color: var(--he-ink-2);
+  }
+  & .ha-shift li { white-space: nowrap; }
+  & .ha-shift li:nth-child(2) { color: var(--he-ink); font-weight: 600; }
+  & .ha-shift-column + .ha-shift-column :is(h3, li:nth-child(2)) { color: var(--he-rein-strong); }
+  & .ha-shift-arrow {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: clamp(22px, 6.5cqw - 11px, 40px);
+    font: 400 1.1em/1 var(--vp-font-family-base);
+    color: var(--he-rein);
+  }
 
   /* Six short entries with the number, title and existing arrow on one line. */
   & .ha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
@@ -284,9 +315,7 @@
 
 @media (max-width: 860px) {
   .ha {
-    & .ha-shift-row { column-gap: 20px; }
-    & .ha-shift-label { width: 104px; }
-    & .ha-chip { font-size: 16px; }
+    & .ha-shift { --shift-gap: 32px; }
     & .ha-grid { column-gap: 28px; }
     & .ha-card-desc { grid-column: 1/-1; }
   }
@@ -305,6 +334,13 @@
     & .reading h2 { font-size: 21px; }
   }
 }
+/* Below this measure the arrows run down each column instead of wrapping a step. */
+@container (width < 702px) {
+  .ha .ha-shift h3 { text-align: center; margin-bottom: 7px; }
+  .ha .ha-shift :is(ol, li) { flex-direction: column; }
+  .ha .ha-shift ol { font-size: clamp(14px, 3.85vw, 16px); line-height: 1.55; }
+  .ha .ha-shift-arrow { transform: rotate(90deg); font-size: 16px; width: 18px; height: 18px; }
+}
 @media (max-width: 680px) {
   .ha {
     --chapter: clamp(20px, 5.6vw, 22px);
@@ -315,10 +351,10 @@
     & :is(.reading-kind,.reading-time) { font-size: 12px; line-height: 20px; }
     & .reading-row + .reading-row { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--he-hairline-soft); }
     & .ha-sec-num { font-size: 16px; margin-right: 10px; }
-    & .ha-shift-row { gap: 8px clamp(4px, 1.6vw, 10px); padding-block: 14px; flex-flow: row wrap; }
-    & .ha-shift-label { width: 100%; }
-    & .ha-chip { min-width: 0; font: 500 clamp(13px, 4vw, 16px)/1.75 var(--vp-font-family-base); }
-    & .ha-shift-arrow { font-size: 13px; transform: none; }
+    & .ha-sec-head:has(+ .ha-shift-note) { margin-bottom: 12px; }
+    & .ha-shift-note { margin-bottom: 16px; font-size: 14.5px; line-height: 1.72; }
+    & .ha-shift { --shift-gap: 20px; grid-template-columns: 1fr 1.19fr; }
+    & .ha-shift h3 { font-size: clamp(14px, 3.85vw, 17px); line-height: 1.5; letter-spacing: 0; }
     & .ha-grid { grid-template-columns: 1fr; }
     & .ha-card { grid-template-columns: 22px 1fr auto; gap: 6px 10px; padding: 18px 0; }
     & .ha-card-desc { grid-column: 2/-1; }
@@ -337,12 +373,24 @@
     & .ha-phase-meta { grid-area: 2/1; }
   }
 }
+@media (max-width: 364px) {
+  .ha .ha-shift { --shift-gap: 14px; grid-template-columns: 1fr 1.27fr; }
+  .ha .ha-shift h3 { font-size: 13.5px; }
+}
 @media (max-width: 350px) {
   .ha {
     & .ha-sec-num { font-size: 15px; margin-right: 8px; }
     & .ha-band-heading { font-size: 19px; letter-spacing: 0; }
-    & .ha-shift-row { column-gap: 4px; }
   }
+}
+
+@media (max-width: 319px) {
+  .ha .ha-shift { grid-template-columns: 1fr; }
+  .ha .ha-shift-column + .ha-shift-column::before { display: none; }
+  .ha .ha-shift h3 { text-align: left; }
+  .ha .ha-shift :is(ol, li) { flex-direction: row; }
+  .ha .ha-shift ol { flex-wrap: wrap; font-size: 12px; }
+  .ha .ha-shift-arrow { transform: none; width: 1.25em; height: auto; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
