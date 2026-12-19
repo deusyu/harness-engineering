@@ -9,10 +9,10 @@
 
 ## 文章
 
-详见 [articles.md](articles.md) — 完整的文章索引，含三条脉络 **79 篇文章 + 1 项已跟踪产品** 的深度摘要。
+详见 [articles.md](articles.md) — 完整的文章索引，含三条脉络 **85 篇文章 + 1 项已跟踪产品** 的深度摘要。
 权威计数与编号规则以 `articles.md` 头部为准；本表是它的概览缓存。
 
-### 脉络一：AI 时代的 Harness Engineering（75 篇）
+### 脉络一：AI 时代的 Harness Engineering（81 篇）
 
 | # | 文章 | 作者 | 核心贡献 |
 |---|------|------|---------|
@@ -91,6 +91,12 @@
 | 73 | [Zalando 组织级快照](https://engineering.zalando.com/posts/2026/08/agentic-engineering-at-zalando-a-snapshot.html) | Bartosz Ocytko | 250+ 团队非供应商第一人称：事故分析→风险分级→33% 自动放行→lead time -20~40% 的组织级反馈回路 |
 | 74 | [Earendil/Pi 双篇](https://earendil.com/posts/what-is-a-harness/) | Pi 团队 | harness 定义+用户侧中立主张 / compaction 白盒实现（20K 预算、独立请求、纯文本可移植）——与 #39 端点化恰成对照 |
 | 75 | [⭐ StarHarness 论文](https://arxiv.org/abs/2608.24804) | ServiceNow/Mila | 冻结 harness 工件跨 GPT/Qwen 迁移 12 行全正（+10.7~+46.3pp）；跨模型可移植性缺口首个正面证据 |
+| 80 | [AdhereBench 论文](https://arxiv.org/abs/2612.12229v1) | Zipeng Ling 等 | 4 个模型在 100 题上对 14 条强制流程规则的遵守率为 38.4%–52.5%，未触发也算遵守 |
+| 81 | [MiniMax Code 论文](https://arxiv.org/abs/2612.13801v1) | MiniMax Code 团队 | 固定 M4 和 230 道任务，8 套 harness 每任务原始 token 相差约 2.8 倍，另计人类注意力与复用成本 |
+| 82 | [SpaghettiCodeBench 论文](https://arxiv.org/abs/2612.25624v1) | Qiliang Liang 等 | 由独立智能体接手 30 组项目，20 轮内维护通过率 50.3%–74.7%，参考实现为 93.3% |
+| 83 | [vHarness 论文](https://arxiv.org/abs/2612.20556v1) | Hengbin Zhang 等 | 用形式化验证内核约束异步工具调用、取消与插件清理，在 Pi 和 DeepSeek Harness 中拦住 63 个复现故障 |
+| 84 | [LangChain / raven-1](https://www.langchain.com/blog/how-we-built-raven-1-million-token-trajectories) | Nick Hollon、Eugene Yurtsev | 先按问题筛选轨迹片段，再判定和定位依据，内部基准单独计量证据匹配率 |
+| 85 | [LangChain / CLI 设计](https://www.langchain.com/blog/building-a-cli-for-coding-agents) | Marat Gaipov | 报错给出下一条命令，支持安全重试。专用命令在调试中节约 token，部分配置任务却更贵 |
 
 ### 脉络二：云原生 Harness.io（2 篇）
 

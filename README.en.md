@@ -1,14 +1,18 @@
 [中文](README.md) | English
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-![Articles](https://img.shields.io/badge/articles-79-green)
-![Translations](https://img.shields.io/badge/translations-40-orange)
+![Articles](https://img.shields.io/badge/articles-85-green)
+![Translations](https://img.shields.io/badge/translations-42-orange)
 [![Read online](https://img.shields.io/badge/read%20online-harness.dyu.sh-c2481d)](https://harness.dyu.sh)
 [![Mentioned in Awesome](https://img.shields.io/badge/mentioned%20in-awesome-fc60a8?logo=awesomelists)](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational)
 
 # Harness Engineering Study Guide
 
 > A deep-dive learning archive on Harness Engineering — from concept to practice
+
+**[harness.dyu.sh](https://harness.dyu.sh/) has a new look.** We redesigned the homepage and gave longer articles a cleaner layout. Guided by the ideal of 信、达、雅 (fidelity, clarity, and elegance), we revised some of the Chinese translations to read more naturally while preserving the meaning and tone of the originals.
+
+If you read offline, update your local copy to get the latest revisions. Online, you can start with a pick from 推荐阅读 (Recommended Reading) on the homepage.
 
 **This archive is itself a worked example of harness engineering**: every directory has an `AGENTS.md` as its map, and the C1–C14 mechanical checks in [`scripts/check-consistency.sh`](scripts/check-consistency.sh) are enforced by a pre-commit hook and CI (`consistency / check`).
 
@@ -122,10 +126,10 @@ harness-engineering/
 ├── thinking/              # Phase 2: Independent analysis (12 articles)
 ├── practice/              # Phase 3: Hands-on experiments (1 Ralph Demo)
 ├── feedback/              # Phase 4: Lessons learned (1 article)
-├── works/                 # Phase 5: Shareable outputs (40 translations + 1 original + 2 external Chinese captures)
+├── works/                 # Phase 5: Shareable outputs (42 translations + 1 original + 2 external Chinese captures)
 ├── tools/                 # Tools that reduce the 6 complexity dimensions
 ├── prompts/               # Validated prompts collection
-└── references/            # External resource index (79 articles with deep summaries)
+└── references/            # External resource index (85 articles with deep summaries)
 ```
 
 Each subdirectory has its own `AGENTS.md` explaining its purpose and conventions — a direct practice of the "progressive disclosure" principle from the original article.
@@ -136,15 +140,15 @@ Each subdirectory has its own `AGENTS.md` explaining its purpose and conventions
 - [x] **Phase 2: Form your own opinions** — 12 independent analyses (ongoing)
 - [x] **Phase 3: Pick a small project to practice** — Ralph Demo completed (321s, $0.31)
 - [x] **Phase 4: Record feedback & iterations** — 1 article (ongoing)
-- [x] **Phase 5: Produce shareable work** — 40 professional translations + 1 original synthesis + 2 external Chinese captures
+- [x] **Phase 5: Produce shareable work** — 42 professional translations + 1 original synthesis + 2 external Chinese captures
 
 ## 📚 Research Library
 
-79 articles across three knowledge tracks + 2 extended readings:
+85 articles across three knowledge tracks + 2 extended readings:
 
 | Track | Coverage | Perspectives |
 |-------|----------|-------------|
-| AI-Era Harness Engineering | 75 articles | OpenAI → Fowler → Anthropic → LangChain → Stanford → Claude Code reverse engineering & source leak → Subagent runtime → Sensors/SPDD/ADLC → Out-of-scope, safety auditing & quality postmortems → Evaluation trilogy → Dynamic workflows → Origins (Ralph / Hashimoto) & discipline synthesis → Codex harness anatomy → Loop Engineering trilogy → Self-evolving harnesses & RSI → Formal verification → Multi-agent scaling (Cursor / C compiler) → Official containment & evals methodology → Behavior maps / DSLs / local models / outer-loop accountability → industrial-scale mechanical porting (Bun) & harness-model co-evolution (HarnessX) → long-running harness foundations & eval-environment confounders (Anthropic backfill) → harness operations metrics & reward hacking (Cursor backfill) → tool schemas are not neutral → the software-factory debate (Dex Horthy / Osmani) → agent-swarm cost economics → deleting 80% of the system prompt → a code-review-sensor benchmark (ReviewBench) → empirical refutation of TDD-as-process (Böckeler) → practical loop engineering (Osmani) → an org-scale adoption snapshot (Zalando) → open neutral harnesses & white-box compaction (Pi duo) → frozen-artifact cross-model transfer (StarHarness) |
+| AI-Era Harness Engineering | 81 articles | OpenAI → Fowler → Anthropic → LangChain → Stanford → Claude Code reverse engineering & source leak → Subagent runtime → Sensors/SPDD/ADLC → Out-of-scope, safety auditing & quality postmortems → Evaluation trilogy → Dynamic workflows → Origins (Ralph / Hashimoto) & discipline synthesis → Codex harness anatomy → Loop Engineering trilogy → Self-evolving harnesses & RSI → Formal verification → Multi-agent scaling (Cursor / C compiler) → Official containment & evals methodology → Behavior maps / DSLs / local models / outer-loop accountability → industrial-scale mechanical porting (Bun) & harness-model co-evolution (HarnessX) → long-running harness foundations & eval-environment confounders (Anthropic backfill) → harness operations metrics & reward hacking (Cursor backfill) → tool schemas are not neutral → the software-factory debate (Dex Horthy / Osmani) → agent-swarm cost economics → deleting 80% of the system prompt → a code-review-sensor benchmark (ReviewBench) → empirical refutation of TDD-as-process (Böckeler) → practical loop engineering (Osmani) → an org-scale adoption snapshot (Zalando) → open neutral harnesses & white-box compaction (Pi duo) → frozen-artifact cross-model transfer (StarHarness) → process adherence (AdhereBench) → resource costs (MiniMax Code) → downstream maintenance (SpaghettiCodeBench) → async safety (vHarness) → trajectory evaluation and CLI design (LangChain) |
 | Cloud-Native Harness.io | 2 articles | CI/CD platform architecture (same name, different meaning) |
 | Efficiency Paradox & Capability Evolution | 2 articles | YDD systematic teardown + METR follow-up (measurement-methodology crisis) |
 | Extended Reading | 2 articles | Context Engineering, Human-Agent collaboration |
@@ -154,11 +158,13 @@ See [references/articles.md](references/articles.md) — each article includes c
 ## 📖 Translations
 
 <details>
-<summary><b>40 Chinese translations of key articles</b> (click to expand)</summary>
+<summary><b>42 Chinese translations of key articles</b> (click to expand)</summary>
 
 | Translation | Original Author | Source |
 |-------------|----------------|--------|
 | ⭐ [Eight Years of Wanting](works/maganti-eight-years-building-ai-translation.md) | Lalit Maganti | Personal blog |
+| [MiniMax Code: Harness Engineering for Agent Efficiency](works/arxiv-minimax-code-translation.md) | MiniMax Code Team | arXiv |
+| [Solving Tasks or Building Spaghetti Repositories? SpaghettiCodeBench: Benchmarking Repository Maintainability Beyond Task Completion](works/arxiv-spaghetticodebench-translation.md) | Qiliang Liang et al. | arXiv |
 | [Evaluating code review agents with ReviewBench](works/langchain-reviewbench-translation.md) | Nick Hollon | LangChain |
 | [TDD inside the agent loop - theater or actual value?](works/fowler-tdd-in-agent-loop-translation.md) | Birgitta Böckeler | martinfowler.com |
 | [Practical Loop Engineering](works/osmani-practical-loop-engineering-translation.md) | Addy Osmani | AddyOsmani.com |

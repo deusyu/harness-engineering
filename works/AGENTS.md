@@ -84,6 +84,8 @@ sourceFigureAudit: # 仅当 sourceFigureCount 为 0 时必填：核对留痕，�
 | [pi-what-is-a-harness-translation.md](pi-what-is-a-harness-translation.md) | What Is a Harness? | Earendil / Pi 团队 |
 | [pi-compaction-translation.md](pi-compaction-translation.md) | How Compaction Works in Pi | Earendil / Pi 团队 |
 | [arxiv-starharness-translation.md](arxiv-starharness-translation.md) | StarHarness: Evolving Harnesses with Stratified Search for Enterprise Environments | ServiceNow / Mila 等 |
+| [arxiv-minimax-code-translation.md](arxiv-minimax-code-translation.md) | MiniMax Code: Harness Engineering for Agent Efficiency | MiniMax Code 团队 / arXiv |
+| [arxiv-spaghetticodebench-translation.md](arxiv-spaghetticodebench-translation.md) | Solving Tasks or Building Spaghetti Repositories? SpaghettiCodeBench: Benchmarking Repository Maintainability Beyond Task Completion | Qiliang Liang 等 / arXiv |
 
 ### 中文转译 / 二手资料
 
