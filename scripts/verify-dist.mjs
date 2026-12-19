@@ -92,6 +92,9 @@ for (const file of actual) {
     if (!/class="[^"]*\bbook-head\b/.test(html)) problems.push(`reader missing from static article: ${file}`)
     if (html.match(/<h1\b/g)?.length !== 1) problems.push(`expected a single static article title: ${file}`)
   }
+  if (file === 'concepts/02-mechanical-enforcement.html' && !html.includes('id="rein-lab"')) {
+    problems.push('inline rein experiment missing from static article')
+  }
   if (file === 'index.html') checkHome(source, html)
 }
 
@@ -266,7 +269,9 @@ for (const p of pages) {
     problems.push(`page has no same-path markdown copy: ${p.link} (expected /${copyRel})`)
     continue
   }
-  checkLinks(fs.readFileSync(copyAbs, 'utf8'), path.posix.dirname(copyRel), `/${copyRel}`)
+  const copy = fs.readFileSync(copyAbs, 'utf8')
+  if (copyRel === 'concepts/02-mechanical-enforcement.md') checkLabLink(copy, copyRel)
+  checkLinks(copy, path.posix.dirname(copyRel), `/${copyRel}`)
 }
 
 // llms-full.txt：合并文档没有所在目录，其中不允许任何相对链接（baseDir=null
@@ -275,7 +280,14 @@ const llmsFullPath = path.join(DIST, 'llms-full.txt')
 if (fs.existsSync(llmsFullPath)) {
   const full = fs.readFileSync(llmsFullPath, 'utf8')
   if (!full.includes(homeMd)) problems.push('homepage differs between index.md and llms-full.txt')
+  checkLabLink(full, 'llms-full.txt')
   checkLinks(full, null, '/llms-full.txt')
+}
+
+function checkLabLink(copy, file) {
+  if (copy.includes('<ReinLab') || !copy.includes('/concepts/02-mechanical-enforcement#rein-lab)')) {
+    problems.push(`expected a readable link to the inline rein experiment in ${file}`)
+  }
 }
 
 // 代码完整性：构建期链接改写是逐行正则实现，理论上存在把缩进代码块/复杂

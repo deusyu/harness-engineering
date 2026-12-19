@@ -539,6 +539,11 @@ const IMAGE_EXT_RE = /\.(png|jpe?g|gif|svg|webp|avif)$/i
  *     根相对路由补上 host。
  */
 function transformCopy(pageRel: string, raw: string, absolute = false): string {
+  // 纯文本副本保留实验问题和可直达的入口。
+  if (pageRel === 'concepts/02-mechanical-enforcement.md') {
+    raw = raw.replace(/^<ReinLab \/>$/m,
+      `[动手试试 · 怎样让文字不再压线？](${HOST}/concepts/02-mechanical-enforcement#rein-lab) 调整缰绳图的文字位置，再设置间距和边界检查，观察智能体如何根据反馈修正下一次改稿。`)
+  }
   return mapMarkdownLinks(raw, (kind: 'image' | 'link' | 'def', href: string) => {
     const c = classifyLink(pageRel, href)
     const asImage = kind === 'image' || (kind === 'def' && c.kind === 'github' && IMAGE_EXT_RE.test(c.rel))
