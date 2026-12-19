@@ -61,11 +61,11 @@
 > 它必须自包含，因为搜索器无法访问 `references/articles.md`。
 >
 > **维护纪律：** 当 `references/articles.md` 新增/删除条目时，**同一次提交中**必须同步更新本节。两份内容的口径（脉络划分、篇数、产品/项目清单）应保持完全一致。
-> 本节最近一次同步：2026-08-27（与 `articles.md` 当前内容对齐：79 篇文章 + 1 项已跟踪产品）。
+> 本节最近一次同步：2026-12-20（与 `articles.md` 当前内容对齐：85 篇文章 + 1 项已跟踪产品）。
 
-**核心文章 79 篇，分布于三条脉络：**
+**核心文章 85 篇，分布于三条脉络：**
 
-- **脉络一 — AI 时代 Harness Engineering（75 篇）：**
+- **脉络一 — AI 时代 Harness Engineering（81 篇）：**
   - OpenAI "Harness engineering"（原点，2026-02-11）/ "An open-source spec for Codex orchestration: Symphony"（2026-04-27，任务跟踪器作为控制平面）
   - Fowler/Böckeler "Harness engineering for coding agent users"（2026-04-02）+ 前传备忘录（2026-02-17）
   - LangChain "The Anatomy of an Agent Harness"（2026-03）/ "Continual Learning for AI Agents"（2026-04-05）/ "Agent Evaluation Readiness Checklist"
@@ -137,6 +137,12 @@
   - Zalando / Bartosz Ocytko "Agentic Engineering at Zalando: A Snapshot"（2026-08-14，250+ 团队非供应商组织级快照：事故分析→PR 风险分级→33% 自动放行→lead time -20~40%）
   - Earendil / Pi 团队双篇 "What Is a Harness?" + "How Compaction Works in Pi"（2026-08-20 / 08-13，harness 定义+用户侧中立主张 / compaction 白盒实现，与 Codex 端点化对照）
   - StarHarness 论文（arXiv 2608.24804，ServiceNow/Mila，2026-08-25，冻结 harness 工件跨 GPT/Qwen 迁移 12 行全正 +10.7~+46.3pp；跨模型可移植性首个正面证据）
+  - Zipeng Ling 等 "Coding Agents (Don’t) Adhere to Process Requirements"（arXiv 2612.12229v1，2026-12-08，4 个模型在 100 题上对 14 条强制流程规则的遵守率为 38.4%–52.5%，未触发也算遵守）
+  - MiniMax Code 团队 "MiniMax Code: Harness Engineering for Agent Efficiency"（arXiv 2612.13801v1，2026-12-08，固定 M4 和 230 道任务，8 套 harness 每任务原始 token 相差约 2.8 倍，另计人类注意力与复用成本）
+  - Qiliang Liang 等 "Solving Tasks or Building Spaghetti Repositories? SpaghettiCodeBench: Benchmarking Repository Maintainability Beyond Task Completion"（arXiv 2612.25624v1，2026-12-13，由独立智能体接手 30 组项目，20 轮内维护通过率 50.3%–74.7%，参考实现为 93.3%）
+  - Hengbin Zhang 等 "vHarness: Formally Verifying AI Agent Harnesses via a Microkernel Architecture"（arXiv 2612.20556v1，2026-12-13，用形式化验证内核约束异步工具调用、取消与插件清理，在 Pi 和 DeepSeek Harness 中拦住 63 个复现故障）
+  - Nick Hollon、Eugene Yurtsev "How we built raven-1 to evaluate million-token agent trajectories"（LangChain，2026-12-16，先按问题筛选轨迹片段，再判定和定位依据，内部基准单独计量证据匹配率）
+  - Marat Gaipov "Building a CLI for coding agents"（LangChain，2026-12-17，报错给出下一条命令，支持安全重试。专用命令在调试中节约 token，部分配置任务却更贵）
 - **脉络二 — 云原生 Harness.io（2 篇）：** Harness.io 官方全局架构 / Google Cloud 集成场景
 - **脉络三 — 效率悖论（2 篇）：** YDD/Miss-you "效率悖论的系统性拆解"（2026-03-03）/ METR 实验后续 + 自报调查（2026-02-24 + 2026-05-11，"慢 19%"的官方后续：弱证据转向加速 + RCT 方法论危机）
 
