@@ -48,10 +48,24 @@ watch(() => props.step, async () => {
   }
   if (!keptToggle) reveal()
 })
-function open() {
+function open(fromLink = false) {
   visited.value = expanded.value = true
-  // 等 VitePress 处理页内锚点，再按实际导航高度定位，避免两次滚动互相覆盖。
-  requestAnimationFrame(() => reveal(true))
+  requestAnimationFrame(async () => {
+    if (!fromLink) return reveal(true)
+    // VitePress 先按通用偏移滚动。等中文字体完成排版，再对齐实验锚点。
+    // 等待期间若读者已经开始操作，保留读者的位置。
+    const controller = new AbortController()
+    const cancel = () => controller.abort()
+    for (const event of ['pointerdown', 'wheel', 'keydown']) {
+      window.addEventListener(event, cancel, { signal: controller.signal, passive: true })
+    }
+    await document.fonts.ready
+    if (controller.signal.aborted) return
+    controller.abort()
+    if (expanded.value && location.hash === '#' + props.name + '-lab') {
+      root.value?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  })
 }
 function toggle() {
   if (!expanded.value) return open()
@@ -69,7 +83,7 @@ async function resume() {
   } else trigger.value.focus()
 }
 function followLink() {
-  if (location.hash === '#' + props.name + '-lab') open()
+  if (location.hash === '#' + props.name + '-lab') open(true)
 }
 onMounted(() => {
   followLink()

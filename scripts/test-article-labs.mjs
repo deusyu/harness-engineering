@@ -38,12 +38,14 @@ async function openLab(t, name, width, reducedMotion) {
   await lab.locator('.lab-content').waitFor()
   await page.evaluate(() => document.fonts.ready)
   // 等锚点滚动完成，避免第一次触控打断页面定位。
-  // 桌面的初始锚点由 VitePress 定位，组件在 16px 以内不重复滚动。
   const offset = mobile ? mobileTop : await lab.evaluate(el => parseFloat(getComputedStyle(el).scrollMarginTop))
-  await page.waitForFunction(({ offset, tolerance }) => {
+  await page.waitForFunction(offset => {
     const el = document.querySelector('.article-lab')
-    return Math.abs(el.getBoundingClientRect().top - offset) <= tolerance
-  }, { offset, tolerance: mobile ? 2 : 16 })
+    return Math.abs(el.getBoundingClientRect().top - offset) <= 2
+  }, offset).catch(async error => {
+    const top = await lab.evaluate(el => el.getBoundingClientRect().top)
+    throw new Error(`${name} · ${width}px 实验顶部实际为 ${top}px，预期 ${offset}px`, { cause: error })
+  })
   const tap = async label => {
     // 避免 Playwright 重试点击仍在滑入的控件时，自行滚动整页。
     await settle(lab)
@@ -171,12 +173,18 @@ const steps = {
 async function assertResumed(lab, offset) {
   // 等折叠动效结束再测实际落点，不能只断言 CSS 声明。
   await settle(lab)
-  const top = await lab.evaluate(el => {
+  const { top, remaining } = await lab.evaluate(el => {
     const heading = el.nextElementSibling
     if (!heading.matches('h2:focus')) throw new Error('焦点未移到下一节')
-    return heading.getBoundingClientRect().top
+    const doc = document.scrollingElement
+    return {
+      top: heading.getBoundingClientRect().top,
+      remaining: doc.scrollHeight - doc.clientHeight - doc.scrollTop,
+    }
   })
-  assert.ok(Math.abs(top - offset) <= 2, `标题顶部实际为 ${top}px，预期 ${offset}px`)
+  // 最后一节可能短于一屏。只有已滚到页尾时，标题才允许停在目标下方。
+  const expected = Math.max(offset, top - remaining)
+  assert.ok(Math.abs(top - expected) <= 2, `标题顶部实际为 ${top}px，预期 ${expected}px，剩余滚动距离 ${remaining}px`)
 }
 
 async function keyboardLab(t, name) {
