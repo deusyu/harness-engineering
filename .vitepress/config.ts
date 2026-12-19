@@ -543,6 +543,9 @@ function transformCopy(pageRel: string, raw: string, absolute = false): string {
   if (pageRel === 'concepts/02-mechanical-enforcement.md') {
     raw = raw.replace(/^<ReinLab \/>$/m,
       `[动手试试 · 怎样让文字不再压线？](${HOST}/concepts/02-mechanical-enforcement#rein-lab) 调整缰绳图的文字位置，再设置间距和边界检查，观察智能体如何根据反馈修正下一次改稿。`)
+  } else if (pageRel === 'thinking/evaluation-elephant-in-the-room.md') {
+    raw = raw.replace(/^<EvaluationLab \/>$/m,
+      `[动手试试 · 测试全过了，这算几行？](${HOST}/thinking/evaluation-elephant-in-the-room#evaluation-lab) 去掉末尾的换行符，比较两个计数器的结果，再切换验收标准，看看哪种实现符合预期。`)
   }
   return mapMarkdownLinks(raw, (kind: 'image' | 'link' | 'def', href: string) => {
     const c = classifyLink(pageRel, href)
