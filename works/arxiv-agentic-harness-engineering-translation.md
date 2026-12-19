@@ -83,7 +83,7 @@ Figure 2：AHE 流水线将三个可观测表面连接成一个闭环。组件�
 
 ### 3.3 Evolve Agent：证据驱动、可审计的编辑
 
-Evolve Agent 关闭 AHE 循环。每一轮它读取 Agent Debugger 产生的分层证据语料库，决定添加、修改或删除哪些 Harness 组件，对工作区应用编辑，并记录每次编辑背后的推理。两条约束支配这些编辑，也共同实现决策可观测性：每次编辑都成为版本化 manifest 中记录的可证伪、文件级主张；下一轮结论会确认它，或将它回滚。
+Evolve Agent 让 AHE 的反馈形成闭环。每一轮它读取 Agent Debugger 产生的分层证据语料库，决定添加、修改或删除哪些 Harness 组件，对工作区应用编辑，并记录每次编辑背后的推理。两条约束支配这些编辑，也共同实现决策可观测性：每次编辑都成为版本化 manifest 中记录的可证伪、文件级主张；下一轮结论会确认它，或将它回滚。
 
 第一条约束是可控性。Evolve Agent 只能写 Harness 工作区；runs 目录、tracer、verifier 和 LLM 配置都是只读的，种子系统提示词（Appendix B.1）也标记为不可删除。这些限制阻止无约束自修改器可能采取的捷径，例如禁用 verifier、替换模型或提高 reasoning budget，并确保每个记录到的收益都可归因于 Harness 编辑。
 
@@ -213,7 +213,7 @@ Table 3：Terminal-Bench 2 上的组件级消融。每个 "+ X only" 行只把�
 
 ##### 每个组件拥有不同的失败表面。
 
-记忆添加了 12 条边界案例经验（性能余量、queued-over-limit 取消、evaluator 风格收尾、源码打包布局）；在 Hard 上，这些经验把它推到完整 AHE 之上，而在 Easy 上则退化为多余复验。工具变成一个 1364 行 shell，会从每条命令附近文件中自动浮现 contract hints；在 Medium 上，它距离完整 AHE 只有 $0.9$ pp，而 Hard 上内建 publish guard 过早关闭循环。中间件添加 finish-hook，强制执行一次 evaluator-isomorphic 收尾检查；Easy 上清空所有任务，Hard 上则增加 turn count。系统提示词编码 79 行通用纪律，但其可执行性依赖其他三层；单独插入时总体 $-2.3$ pp。
+记忆添加了 12 条边界案例经验（性能余量、queued-over-limit 取消、evaluator 风格收尾、源码打包布局）；在 Hard 上，这些经验把它推到完整 AHE 之上，而在 Easy 上则退化为多余复验。工具变成一个 1364 行 shell，会从每条命令附近文件中自动浮现 contract hints；在 Medium 上，它距离完整 AHE 只有 $0.9$ pp，而 Hard 上内建 publish guard 过早关闭循环。中间件添加 finish-hook，强制执行一次 evaluator-isomorphic 收尾检查；在 Easy 上通过了所有任务，Hard 上则增加 turn count。系统提示词编码 79 行通用纪律，但其可执行性依赖其他三层；单独插入时总体 $-2.3$ pp。
 
 ##### 组件之间非加性互动，限制总收益。
 

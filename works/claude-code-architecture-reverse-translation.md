@@ -506,7 +506,7 @@ Claude Code 那种“有品味”又“主动”的性格，是通过系统提�
 
 - **Skills/Agents/MCP**：同名冲突按优先级解决（Project > User > Plugin）。
 
-- **Hooks**：_所有人_都会运行。如果一个插件添加了 pre-commit hook，而你也添加了一个，两者都会执行。
+- **Hooks**：*所有*匹配该事件的钩子都会执行。如果一个插件添加了 pre-commit hook，而你也添加了一个，两者都会执行。
 
 ```
                         SAME CONTEXT              ISOLATED CONTEXT

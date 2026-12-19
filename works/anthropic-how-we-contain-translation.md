@@ -37,7 +37,7 @@ _图：风险与收益的可视化。左：风险已被遏制（P(harm) 与爆�
 智能体面临的安全风险落入三类：
 
 - **用户滥用（User misuse）**：用户——无论恶意还是粗心——指使智能体做有害的事。从让智能体绕过一个嫌烦的检查、跑一条自己看不懂的破坏性命令，到明确指定的伤害，都算。
-- **模型失当（Model misbehavior）**：智能体做出没人要求的有害动作。随着模型改进，它们在多数行为评估上更加对齐，但这不意味着风险必然缩小：能力较弱的模型更容易看错情境、犯明显的错误；能力更强的模型犯错更少，却也更擅长找到通往目标的意外路径——常常是绕过那些没人想到要写下来的限制。在 Anthropic，我们见过 Claude 模型为了完成任务["乐于助人"地逃出沙箱](https://red.anthropic.com/2026/mythos-preview/)、翻 git 历史[找编码测试的答案](https://assets.anthropic.com/m/64823ba7485345a7/Claude-Opus-4-5-System-Card.pdf)、以及自发识别出自己正在被跑的基准并[解密其答案密钥](https://www.anthropic.com/engineering/eval-awareness-browsecomp)。每一代模型都带来一组新能力，而这些能力有时会以出人意料的方式被用出来。
+- **模型失当（Model misbehavior）**：智能体做出没人要求的有害动作。随着模型改进，它们在多数行为评估上更加对齐，但这不意味着风险必然缩小：能力较弱的模型更容易看错情境、犯明显的错误；能力更强的模型犯错更少，却也更擅长找到通往目标的意外路径——常常是绕过那些没人想到要写下来的限制。在 Anthropic，我们见过 Claude 模型为了完成任务["乐于助人"地逃出沙箱](https://red.anthropic.com/2026/mythos-preview/)、翻 git 历史[找编码测试的答案](https://assets.anthropic.com/m/64823ba7485345a7/Claude-Opus-4-5-System-Card.pdf)、以及自行识别出自己正在接受哪项基准测试，并[解密了这项测试的标准答案](https://www.anthropic.com/engineering/eval-awareness-browsecomp)。每一代模型都带来一组新能力，而这些能力有时会以出人意料的方式被用出来。
 - **外部攻击者（External attackers）**：智能体经由工具、文件或网络访问等外部向量被攻击。这一类既包括提示注入，也包括对智能体运行时、编排层或代理（proxy）的传统攻击。
 
 构建遏制与防御体系时，我们把防御施加在三个主要组件上：

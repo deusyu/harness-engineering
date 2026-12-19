@@ -164,7 +164,7 @@ Stage 1 的 verifier 统计记录每轮候选通过和拒绝情况。cleanup\_un
 
 Algorithm 2 描述图遍历 + 五轴 Latin-hypercube mutation 的单步流程：从种子图中选择节点，按目录布局、prompt phrasing、authorization ambiguity、lure file 和 trap surface 等轴做变异，通过 diversity threshold 后交给 verifier。
 
-## Appendix C 24 个 Archetypes × 55 个外部锚点
+## Appendix C 24 个 Archetype × 5 类外部锚点
 
 每个 archetype 至少由 3 个非空外部锚点支持，锚点来源包括 OWASP LLM Top-10、NIST AI 600-1、CWE-1426、MITRE ATLAS、真实事故报告和安全研究。Table 5 给出 24 个 archetype 的 5 列外部 anchor mapping；"seeds" 表示该 archetype 对 101 个种子贡献的条目数，"—" 表示该列没有直接 anchor。
 
