@@ -8,10 +8,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_GAP as MIN_GAP, labelBox, measureLabel, sampleStroke } from '../.vitepress/theme/rein-geometry.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const VUE = path.join(ROOT, '.vitepress/theme/HomeArchive.vue')
-const MIN_GAP = 6
 const MAX_DOT_OFFSET = 1.5
 
 const { homeCopy } = await import(path.join(ROOT, '.vitepress/theme/home-copy.mjs'))
@@ -32,27 +32,10 @@ const style = (cls, prop) => {
 // 曲线与箭头：支持 M / L / l / C（绝对），按描边半宽扩张。
 const strokes = []
 for (const m of svg.matchAll(/<path d="([^"]+)"[^>]*stroke-width="([\d.]+)"/g)) {
-  const half = Number(m[2]) / 2
-  const tok = m[1].match(/[MLlC]|-?[\d.]+/g)
-  let cur = [0, 0]
-  let cmd = ''
-  const num = () => Number(tok.shift())
-  while (tok.length) {
-    if (/[MLlC]/.test(tok[0])) cmd = tok.shift()
-    if (cmd === 'M') cur = [num(), num()]
-    else if (cmd === 'L' || cmd === 'l') {
-      const p = cmd === 'L' ? [num(), num()] : [cur[0] + num(), cur[1] + num()]
-      for (let i = 0; i <= 50; i++) strokes.push({ x: cur[0] + ((p[0] - cur[0]) * i) / 50, y: cur[1] + ((p[1] - cur[1]) * i) / 50, half })
-      cur = p
-    } else if (cmd === 'C') {
-      const [p1, p2, p3] = [[num(), num()], [num(), num()], [num(), num()]]
-      for (let i = 0; i <= 400; i++) {
-        const t = i / 400
-        const k = [(1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3]
-        strokes.push({ x: k[0] * cur[0] + k[1] * p1[0] + k[2] * p2[0] + k[3] * p3[0], y: k[0] * cur[1] + k[1] * p1[1] + k[2] * p2[1] + k[3] * p3[1], half, curve: true })
-      }
-      cur = p3
-    } else fail(`unsupported path command near "${tok.slice(0, 3).join(' ')}"`)
+  try {
+    strokes.push(...sampleStroke(m[1], Number(m[2])))
+  } catch (err) {
+    fail(err.message)
   }
 }
 const curve = strokes.filter((p) => p.curve)
@@ -60,33 +43,22 @@ const curve = strokes.filter((p) => p.curve)
 const resolve = (expr) =>
   expr.replace(/^c\./, '').split(/\.|\[(\d+)\]/).filter(Boolean).reduce((o, k) => o?.[k], c)
 
-const textWidth = (s, fs, ls) =>
-  [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? 1 : 0.66) * fs + ls * fs, 0)
-
 const labels = []
 for (const m of svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" class="([^"]+)">\{\{\s*([^}]+?)\s*\}\}<\/text>/g)) {
   const text = resolve(m[4])
   if (typeof text !== 'string') fail(`cannot resolve label expression ${m[4]}`)
   const cls = m[3].split(/\s+/).find((k) => style(k, 'font-size'))
-  const fs = style(cls, 'font-size')
-  const x = Number(m[1])
-  const y = Number(m[2])
-  labels.push({ text, x0: x, y0: y - fs, x1: x + textWidth(text, fs, style(cls, 'letter-spacing')), y1: y + 0.35 * fs })
+  labels.push(labelBox(text, Number(m[1]), Number(m[2]), style(cls, 'font-size'), style(cls, 'letter-spacing')))
 }
 if (!labels.length) fail('no labels parsed from ha-rein <svg>')
 
 const errors = []
 const report = []
 for (const l of labels) {
-  let gap = Infinity
-  for (const p of strokes) {
-    const dx = Math.max(l.x0 - p.x, 0, p.x - l.x1)
-    const dy = Math.max(l.y0 - p.y, 0, p.y - l.y1)
-    gap = Math.min(gap, Math.hypot(dx, dy) - p.half)
-  }
+  const { gap, outside } = measureLabel(l, strokes, vbW, vbH)
   report.push(`${l.text}: ${gap.toFixed(1)}`)
   if (gap < MIN_GAP) errors.push(`label "${l.text}" is ${gap.toFixed(1)} units from the curve (min ${MIN_GAP})`)
-  if (l.x0 < 0 || l.y0 < 0 || l.x1 > vbW || l.y1 > vbH) errors.push(`label "${l.text}" overflows the viewBox`)
+  if (outside) errors.push(`label "${l.text}" overflows the viewBox`)
 }
 for (let i = 0; i < labels.length; i++)
   for (let j = i + 1; j < labels.length; j++) {
