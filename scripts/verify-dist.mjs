@@ -22,6 +22,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { computeHomeData } from '../.vitepress/theme/home-data.mjs'
 import { homeCopy } from '../.vitepress/theme/home-copy.mjs'
+import { inlineLabs } from '../.vitepress/article-labs.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const { collectPages, collectPublishedPages, SITE_HOST } = await import(
@@ -79,10 +80,6 @@ const MD = await createMarkdownRenderer(path.resolve(HERE, '..'))
 
 // 直接读 SSR 结果，避免内联脚本中的页面数据被误认成可见的正文。附属页不强制带阅读工具。
 const articles = new Set(collectPages().map(htmlOf))
-const inlineLabs = [
-  { route: 'concepts/02-mechanical-enforcement', id: 'rein-lab', component: 'ReinLab' },
-  { route: 'thinking/evaluation-elephant-in-the-room', id: 'evaluation-lab', component: 'EvaluationLab' },
-]
 const mdFile = path.join(DIST, 'index.md')
 const homeMd = fs.existsSync(mdFile)
   ? fs.readFileSync(mdFile, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\s*/, '').trim()

@@ -34,22 +34,38 @@ async function reveal(opening = false) {
 watch(() => props.step, async () => {
   const panel = content.value
   const before = panel?.offsetHeight
-  if (root.value?.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) {
-    trigger.value.focus({ preventScroll: true })
-  }
+  const active = document.activeElement
+  const keyboard = root.value?.contains(active) && active.matches(':focus-visible')
   await nextTick()
   if (!expanded.value || !panel) return
+  // 修改选项也可能让步骤回退。开关仍在时保留焦点，让键盘用户可以直接改回去。
+  const keptToggle = active === document.activeElement && active?.matches('[aria-pressed]')
+  if (keyboard && !keptToggle) trigger.value.focus({ preventScroll: true })
   // 切换步骤时，控件的增减带动后文平缓移位。
   if (panel.offsetHeight !== before && !reduceMotion()) {
     panel.animate([{ height: before + 'px' }, { height: panel.offsetHeight + 'px' }],
       { duration: 240, easing: 'cubic-bezier(.2, 0, .38, .9)' })
   }
-  reveal()
+  if (!keptToggle) reveal()
 })
-function open() {
+function open(fromLink = false) {
   visited.value = expanded.value = true
-  // 等 VitePress 处理页内锚点，再按实际导航高度定位，避免两次滚动互相覆盖。
-  requestAnimationFrame(() => reveal(true))
+  requestAnimationFrame(async () => {
+    if (!fromLink) return reveal(true)
+    // VitePress 先按通用偏移滚动。等中文字体完成排版，再对齐实验锚点。
+    // 等待期间若读者已经开始操作，保留读者的位置。
+    const controller = new AbortController()
+    const cancel = () => controller.abort()
+    for (const event of ['pointerdown', 'wheel', 'keydown']) {
+      window.addEventListener(event, cancel, { signal: controller.signal, passive: true })
+    }
+    await document.fonts.ready
+    if (controller.signal.aborted) return
+    controller.abort()
+    if (expanded.value && location.hash === '#' + props.name + '-lab') {
+      root.value?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  })
 }
 function toggle() {
   if (!expanded.value) return open()
@@ -67,7 +83,7 @@ async function resume() {
   } else trigger.value.focus()
 }
 function followLink() {
-  if (location.hash === '#' + props.name + '-lab') open()
+  if (location.hash === '#' + props.name + '-lab') open(true)
 }
 onMounted(() => {
   followLink()

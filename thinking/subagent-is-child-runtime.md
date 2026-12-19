@@ -31,6 +31,8 @@ Claude Code 逆向文把 subagent 放在“上下文经济性”里：主智能�
 
 所以，subagent 的设计难点不是“是否并行”这么简单，而是 parent 如何回答三个问题：给它什么资源、投影什么上下文、回收什么 evidence。
 
+<DelegationLab />
+
 ## 对 Harness Engineering 的补充
 
 此前几篇文章已经把 subagent 放进 Harness 组件清单：

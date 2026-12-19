@@ -19,6 +19,7 @@ import { HOME_TITLE, homeMarkdown } from './theme/home-copy.mjs'
 // @ts-ignore — 与首页数据加载器共用构建期数据
 import { computeHomeData, readingTime } from './theme/home-data.mjs'
 import { createShareCards } from './share-cards.mjs'
+import { inlineLabs } from './article-labs.mjs'
 
 const HOST = SITE_HOST
 const REPO_URL = 'https://github.com/deusyu/harness-engineering'
@@ -540,12 +541,10 @@ const IMAGE_EXT_RE = /\.(png|jpe?g|gif|svg|webp|avif)$/i
  */
 function transformCopy(pageRel: string, raw: string, absolute = false): string {
   // 纯文本副本保留实验问题和可直达的入口。
-  if (pageRel === 'concepts/02-mechanical-enforcement.md') {
-    raw = raw.replace(/^<ReinLab \/>$/m,
-      `[动手试试 · 怎样让文字不再压线？](${HOST}/concepts/02-mechanical-enforcement#rein-lab) 调整缰绳图的文字位置，再设置间距和边界检查，观察智能体如何根据反馈修正下一次改稿。`)
-  } else if (pageRel === 'thinking/evaluation-elephant-in-the-room.md') {
-    raw = raw.replace(/^<EvaluationLab \/>$/m,
-      `[动手试试 · 测试全过了，这算几行？](${HOST}/thinking/evaluation-elephant-in-the-room#evaluation-lab) 去掉末尾的换行符，比较两个计数器的结果，再切换验收标准，看看哪种实现符合预期。`)
+  const lab = inlineLabs.find(({ route }) => pageRel === `${route}.md`)
+  if (lab) {
+    raw = raw.replace(new RegExp(`^<${lab.component} />$`, 'm'),
+      `[动手试试 · ${lab.question}](${HOST}/${lab.route}#${lab.id}) ${lab.description}`)
   }
   return mapMarkdownLinks(raw, (kind: 'image' | 'link' | 'def', href: string) => {
     const c = classifyLink(pageRel, href)
