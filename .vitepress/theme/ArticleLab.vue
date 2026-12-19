@@ -34,17 +34,19 @@ async function reveal(opening = false) {
 watch(() => props.step, async () => {
   const panel = content.value
   const before = panel?.offsetHeight
-  if (root.value?.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) {
-    trigger.value.focus({ preventScroll: true })
-  }
+  const active = document.activeElement
+  const keyboard = root.value?.contains(active) && active.matches(':focus-visible')
   await nextTick()
   if (!expanded.value || !panel) return
+  // 修改选项也可能让步骤回退。开关仍在时保留焦点，让键盘用户可以直接改回去。
+  const keptToggle = active === document.activeElement && active?.matches('[aria-pressed]')
+  if (keyboard && !keptToggle) trigger.value.focus({ preventScroll: true })
   // 切换步骤时，控件的增减带动后文平缓移位。
   if (panel.offsetHeight !== before && !reduceMotion()) {
     panel.animate([{ height: before + 'px' }, { height: panel.offsetHeight + 'px' }],
       { duration: 240, easing: 'cubic-bezier(.2, 0, .38, .9)' })
   }
-  reveal()
+  if (!keptToggle) reveal()
 })
 function open() {
   visited.value = expanded.value = true
