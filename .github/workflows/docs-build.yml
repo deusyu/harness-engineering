@@ -43,3 +43,6 @@ jobs:
 
       - name: Verify dist contract (page ↔ markdown-copy parity)
         run: npm run docs:verify:dist
+
+      - name: Check inline lab interactions in Chrome
+        run: npm run docs:verify:labs

@@ -79,6 +79,10 @@ const MD = await createMarkdownRenderer(path.resolve(HERE, '..'))
 
 // 直接读 SSR 结果，避免内联脚本中的页面数据被误认成可见的正文。附属页不强制带阅读工具。
 const articles = new Set(collectPages().map(htmlOf))
+const inlineLabs = [
+  { route: 'concepts/02-mechanical-enforcement', id: 'rein-lab', component: 'ReinLab' },
+  { route: 'thinking/evaluation-elephant-in-the-room', id: 'evaluation-lab', component: 'EvaluationLab' },
+]
 const mdFile = path.join(DIST, 'index.md')
 const homeMd = fs.existsSync(mdFile)
   ? fs.readFileSync(mdFile, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\s*/, '').trim()
@@ -92,8 +96,9 @@ for (const file of actual) {
     if (!/class="[^"]*\bbook-head\b/.test(html)) problems.push(`reader missing from static article: ${file}`)
     if (html.match(/<h1\b/g)?.length !== 1) problems.push(`expected a single static article title: ${file}`)
   }
-  if (file === 'concepts/02-mechanical-enforcement.html' && !html.includes('id="rein-lab"')) {
-    problems.push('inline rein experiment missing from static article')
+  const lab = inlineLabs.find(({ route }) => file === `${route}.html`)
+  if (lab && !html.includes(`id="${lab.id}"`)) {
+    problems.push(`inline experiment #${lab.id} missing from static article: ${file}`)
   }
   if (file === 'index.html') checkHome(source, html)
 }
@@ -270,7 +275,8 @@ for (const p of pages) {
     continue
   }
   const copy = fs.readFileSync(copyAbs, 'utf8')
-  if (copyRel === 'concepts/02-mechanical-enforcement.md') checkLabLink(copy, copyRel)
+  const lab = inlineLabs.find(({ route }) => copyRel === `${route}.md`)
+  if (lab) checkLabLink(copy, copyRel, lab)
   checkLinks(copy, path.posix.dirname(copyRel), `/${copyRel}`)
 }
 
@@ -280,13 +286,13 @@ const llmsFullPath = path.join(DIST, 'llms-full.txt')
 if (fs.existsSync(llmsFullPath)) {
   const full = fs.readFileSync(llmsFullPath, 'utf8')
   if (!full.includes(homeMd)) problems.push('homepage differs between index.md and llms-full.txt')
-  checkLabLink(full, 'llms-full.txt')
+  for (const lab of inlineLabs) checkLabLink(full, 'llms-full.txt', lab)
   checkLinks(full, null, '/llms-full.txt')
 }
 
-function checkLabLink(copy, file) {
-  if (copy.includes('<ReinLab') || !copy.includes('/concepts/02-mechanical-enforcement#rein-lab)')) {
-    problems.push(`expected a readable link to the inline rein experiment in ${file}`)
+function checkLabLink(copy, file, { route, id, component }) {
+  if (copy.includes(`<${component}`) || !copy.includes(`](${SITE_HOST}/${route}#${id})`)) {
+    problems.push(`expected a readable link to #${id} in ${file}`)
   }
 }
 

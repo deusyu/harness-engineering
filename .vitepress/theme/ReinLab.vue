@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import ArticleLab from './ArticleLab.vue'
 import ReinDiagram from './ReinDiagram.vue'
 import { DEFAULT_GAP, measure } from './rein-geometry.mjs'
 
@@ -8,10 +9,7 @@ const originalY = 218
 const repairedY = 240
 const tightDraft = 233
 const overflowDraft = 248
-const root = ref(null)
-const content = ref(null)
-const expanded = ref(false)
-const visited = ref(false)
+const lab = ref(null)
 const full = ref(false)
 const step = ref(1)
 const manual = ref(originalY)
@@ -88,7 +86,7 @@ function advance() {
 let timer
 function replay() {
   clearInterval(timer)
-  if (step.value === 4) reveal()
+  if (step.value === 4) lab.value.reveal()
   full.value = false
   step.value = 4
   frame.value = reduceMotion() ? 3 : 0
@@ -115,148 +113,69 @@ function repairRule() {
   replay()
 }
 
-// 只在展开或图已滚出视野时定位，拖动、切换样稿和回放始终在原处进行。
-async function reveal(opening = false) {
-  await nextTick()
-  const el = root.value
-  if (!el || !expanded.value) return
-  const top = el.getBoundingClientRect().top
-  const offset = parseFloat(getComputedStyle(el).scrollMarginTop)
-  if (top < offset - 16 || (opening && top > offset + 16)) {
-    el.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'instant' : 'smooth' })
-  }
-}
-
-watch(step, async () => {
-  const panel = content.value
-  const before = panel?.offsetHeight
-  full.value = false
-  if (root.value?.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) {
-    root.value.querySelector('.rein-toggle').focus({ preventScroll: true })
-  }
-  await nextTick()
-  if (!expanded.value || !panel) return
-  // 图的位置不变，只有图下方控件的增减带动后文平缓移位。
-  if (panel.offsetHeight !== before && !reduceMotion()) {
-    panel.animate([{ height: before + 'px' }, { height: panel.offsetHeight + 'px' }],
-      { duration: 240, easing: 'cubic-bezier(.2, 0, .38, .9)' })
-  }
-  reveal()
-})
-function open() {
-  visited.value = expanded.value = true
-  // 等 VitePress 处理页内锚点，再按实际导航高度定位，避免两次滚动互相覆盖。
-  requestAnimationFrame(() => reveal(true))
-}
-function toggle() {
-  if (!expanded.value) return open()
-  expanded.value = false
+function stopReplay() {
   if (playing.value) {
     clearInterval(timer)
     frame.value = 3
   }
 }
-async function resume() {
-  visited.value = expanded.value = false
-  reset()
-  await nextTick()
-  const heading = root.value.nextElementSibling
-  if (heading?.matches('h2')) {
-    heading.focus({ preventScroll: true })
-    heading.scrollIntoView({ block: 'start' })
-  } else root.value.querySelector('button').focus()
-}
-function followLink() {
-  if (location.hash === '#rein-lab') open()
-}
-onMounted(() => {
-  followLink()
-  window.addEventListener('hashchange', followLink)
-})
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  window.removeEventListener('hashchange', followLink)
-})
+watch(step, () => { full.value = false })
+onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <section id="rein-lab" ref="root" class="rein-lab" aria-label="随文实验 · 缰绳图">
-    <button type="button" class="rein-toggle" :aria-expanded="expanded" aria-controls="rein-body" @click="toggle">
-      <span class="lab-heading">
-        <span class="lab-kicker">随文实验
-          <span v-if="expanded" class="steps">
-            <span class="step-number">0{{ step }}</span>
-            <span class="step-total">/ 0{{ stages.length }}</span>
-            <span class="progress" aria-hidden="true"><i v-for="n in stages.length" :key="n" :class="{ filled: n <= step }" /></span>
-          </span>
-          <span v-else class="duration">约 30 秒</span>
-        </span>
-        <span :key="step" class="lab-title appear" aria-live="polite">{{ expanded ? stages[step - 1] : stages[0] }}</span>
-      </span>
-      <span class="fold">{{ expanded ? '收起' : '展开' }}<span class="vpi-chevron-down" aria-hidden="true" /></span>
-    </button>
-    <div id="rein-body" :inert="!expanded" :class="{ expanded }">
-      <div class="lab-clip">
-        <div v-if="visited" ref="content" class="lab-content">
-          <div :key="step" class="brief appear">{{ guide }}</div>
-          <ReinDiagram v-model:full="full" :position="position" :editable="step === 1" :result="result"
-                       :clearance="minGap" :previous="fixed ? draft : null" :tone="feedback.tone"
-                       @move="manual = $event" />
+  <ArticleLab ref="lab" name="rein" label="缰绳图" :stages="stages" :step="step" :guide="guide"
+              :feedback="feedback" :replaying="step === 4" footnote="模拟改稿，间距实时计算"
+              @reset="reset" @collapse="stopReplay">
+    <ReinDiagram v-model:full="full" :position="position" :editable="step === 1" :result="result"
+                 :clearance="minGap" :previous="fixed ? draft : null" :tone="feedback.tone"
+                 @move="manual = $event" />
 
-          <div v-if="step === 2" class="comparison appear">
-            <div class="switcher" role="group" aria-label="对比两稿" :class="{ second: !compareOriginal }">
-              <button type="button" :aria-pressed="compareOriginal" @click="compareOriginal = true">你修好的图</button>
-              <button type="button" :aria-pressed="!compareOriginal" @click="compareOriginal = false">智能体改稿</button>
-            </div>
-          </div>
-          <div v-if="step === 3" class="rules appear">
-            <div class="cases">
-              <span>模拟改稿</span>
-              <div class="switcher" role="group" aria-label="模拟改稿" :class="{ second: draft === overflowDraft }">
-                <button type="button" :aria-pressed="draft === tightDraft" @click="draft = tightDraft">间距过小</button>
-                <button type="button" :aria-pressed="draft === overflowDraft" @click="draft = overflowDraft">文字越界</button>
-              </div>
-            </div>
-            <label class="minimum">最小间距
-              <input v-model.number="minGap" type="range" min="2" max="12" :style="{ '--fill': (minGap - 2) * 10 + '%' }" />
-              <output>{{ minGap }} 单位</output>
-            </label>
-            <div class="choices">
-              <label><input v-model="bounds" type="checkbox" />检查越界</label>
-              <label><input v-model="hints" type="checkbox" />给出修复建议</label>
-            </div>
-          </div>
-          <div v-if="step === 4" class="history appear" aria-label="模拟回放记录">
-            <span v-for="(item, i) in history" :key="item" :class="{ reached: frame >= i }" :aria-hidden="frame < i">
-              <span v-if="i" class="vpi-arrow-right" aria-hidden="true" />{{ item }}
-            </span>
-            <button :disabled="playing" type="button" @click="replay">重播</button>
-          </div>
-          <div class="lab-response" :class="{ replaying: step === 4 }">
-            <div class="hint" role="status" aria-atomic="true">
-              <strong :class="feedback.tone">{{ feedback.status }}</strong>{{ feedback.message }}
-            </div>
-            <div class="actions">
-              <button v-if="step === 1" type="button" :class="result.ok ? 'primary' : 'example'" @click="advance">
-                {{ result.ok ? '模拟下一次改稿' : '看修复示例' }}<span class="vpi-arrow-right" aria-hidden="true" />
-              </button>
-              <button v-else-if="step === 2" type="button" class="primary" @click="step = 3">设置提交检查<span class="vpi-arrow-right" aria-hidden="true" /></button>
-              <button v-else-if="step === 3" type="button" class="primary" @click="replay">重新提交<span class="vpi-arrow-right" aria-hidden="true" /></button>
-              <template v-else-if="!playing">
-                <button type="button" @click="step = 3">调整规则</button>
-                <button v-if="corrected" type="button" class="primary" @click="resume">继续阅读<span class="vpi-arrow-right" aria-hidden="true" /></button>
-                <button v-else type="button" class="primary" @click="repairRule">{{ !check.ok ? '补上修复建议' : check.outside ? '加上边界检查' : '恢复原间距要求' }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
-              </template>
-            </div>
-          </div>
-          <div class="footnote">
-            <span>模拟改稿，间距实时计算</span>
-            <a href="https://github.com/deusyu/harness-engineering/pull/33" target="_blank" rel="noreferrer">修复记录</a>
-            <button type="button" @click="reset">重置</button>
-          </div>
-        </div>
+    <div v-if="step === 2" class="comparison appear">
+      <div class="switcher" role="group" aria-label="对比两稿" :class="{ second: !compareOriginal }">
+        <button type="button" :aria-pressed="compareOriginal" @click="compareOriginal = true">你修好的图</button>
+        <button type="button" :aria-pressed="!compareOriginal" @click="compareOriginal = false">智能体改稿</button>
       </div>
     </div>
-  </section>
+    <div v-if="step === 3" class="rules appear">
+      <div class="cases">
+        <span>模拟改稿</span>
+        <div class="switcher" role="group" aria-label="模拟改稿" :class="{ second: draft === overflowDraft }">
+          <button type="button" :aria-pressed="draft === tightDraft" @click="draft = tightDraft">间距过小</button>
+          <button type="button" :aria-pressed="draft === overflowDraft" @click="draft = overflowDraft">文字越界</button>
+        </div>
+      </div>
+      <label class="minimum">最小间距
+        <input v-model.number="minGap" type="range" min="2" max="12" :style="{ '--fill': (minGap - 2) * 10 + '%' }" />
+        <output>{{ minGap }} 单位</output>
+      </label>
+      <div class="choices">
+        <label><input v-model="bounds" type="checkbox" />检查越界</label>
+        <label><input v-model="hints" type="checkbox" />给出修复建议</label>
+      </div>
+    </div>
+    <div v-if="step === 4" class="history appear" aria-label="模拟回放记录">
+      <span v-for="(item, i) in history" :key="item" :class="{ reached: frame >= i }" :aria-hidden="frame < i">
+        <span v-if="i" class="vpi-arrow-right" aria-hidden="true" />{{ item }}
+      </span>
+      <button :disabled="playing" type="button" @click="replay">重播</button>
+    </div>
+
+    <template #actions="{ resume }">
+      <button v-if="step === 1" type="button" :class="result.ok ? 'primary' : 'example'" @click="advance">
+        {{ result.ok ? '模拟下一次改稿' : '看修复示例' }}<span class="vpi-arrow-right" aria-hidden="true" />
+      </button>
+      <button v-else-if="step === 2" type="button" class="primary" @click="step = 3">设置提交检查<span class="vpi-arrow-right" aria-hidden="true" /></button>
+      <button v-else-if="step === 3" type="button" class="primary" @click="replay">重新提交<span class="vpi-arrow-right" aria-hidden="true" /></button>
+      <template v-else-if="!playing">
+        <button type="button" @click="step = 3">调整规则</button>
+        <button v-if="corrected" type="button" class="primary" @click="resume">继续阅读<span class="vpi-arrow-right" aria-hidden="true" /></button>
+        <button v-else type="button" class="primary" @click="repairRule">{{ !check.ok ? '补上修复建议' : check.outside ? '加上边界检查' : '恢复原间距要求' }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
+      </template>
+    </template>
+    <template #source>
+      <a href="https://github.com/deusyu/harness-engineering/pull/33" target="_blank" rel="noreferrer">修复记录</a>
+    </template>
+  </ArticleLab>
 </template>
 <style scoped src="./rein-lab.css"></style>

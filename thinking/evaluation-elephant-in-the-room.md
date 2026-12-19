@@ -68,7 +68,7 @@ Fitness Functions 可以检测架构漂移：依赖方向、模块边界、性�
 
 4. **LLM-as-judge 需要校准锚点。** LangChain 评估清单承认：LLM 做评判需要人类标注作为锚点，需要定期重新校准。这意味着评估体系本身的质量上限受人类投入的制约——**但 harness engineering 的目标恰恰是减少人类投入**。
 
----
+<EvaluationLab />
 
 ## 现有解决方案的局限
 
