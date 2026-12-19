@@ -13,7 +13,7 @@ sourceFigureCount: 6
 
 ###### 摘要
 
-大语言模型（LLM）系统的性能不仅取决于模型权重，还取决于其 Harness：决定存储、检索和呈现给模型哪些信息的代码。然而，Harness 在很大程度上仍然依赖手工设计，而现有的文本优化器（text optimizer）与该场景匹配不佳，因为它们对反馈的压缩过于激进：要么无记忆，要么仅依赖标量分数，要么将反馈限制在简短模板或摘要中。我们提出 Meta-Harness，一个通过搜索 LLM 应用的 Harness 代码来进行优化的外循环（outer loop）系统。它使用一个智能体式提议器（agentic proposer），通过文件系统（filesystem）访问所有先前候选方案的源代码、分数和执行轨迹（execution traces）。在在线文本分类（online text classification）任务上，Meta-Harness 比最先进的上下文工程（Context Engineering）管理系统提高了 7.7 个百分点，同时使用的上下文 token（context tokens）减少了 4 ×。在检索增强数学推理（retrieval-augmented math reasoning）任务上，单个发现的 Harness 在 200 道 IMO 难度的问题上平均提高了 4.7 个百分点的准确率，该结果在五个未参与搜索的模型上保持一致。在智能体编码（agentic coding）任务上，发现的 Harness 超越了最佳的手工工程化基线（baseline）。总之，这些结果表明，更丰富的先验经验访问能够赋能自动化 Harness Engineering。
+大语言模型（LLM）系统的性能不仅取决于模型权重，还取决于其 Harness：决定存储、检索和呈现给模型哪些信息的代码。然而，Harness 在很大程度上仍然依赖手工设计，而现有的文本优化器（text optimizer）与该场景匹配不佳，因为它们对反馈的压缩过于激进：要么无记忆，要么仅依赖标量分数，要么将反馈限制在简短模板或摘要中。我们提出 Meta-Harness，一个通过搜索 LLM 应用的 Harness 代码来进行优化的外循环（outer loop）系统。它使用一个智能体式提议器（agentic proposer），通过文件系统（filesystem）访问所有先前候选方案的源代码、分数和执行轨迹（execution traces）。在在线文本分类（online text classification）任务上，Meta-Harness 比最先进的上下文工程（Context Engineering）管理系统提高了 7.7 个百分点，上下文 token（context tokens）用量约为该系统的四分之一。在检索增强数学推理（retrieval-augmented math reasoning）任务上，单个发现的 Harness 在 200 道 IMO 难度的问题上平均提高了 4.7 个百分点的准确率，该结果在五个未参与搜索的模型上保持一致。在智能体编码（agentic coding）任务上，发现的 Harness 超越了最佳的手工工程化基线（baseline）。总之，这些结果表明，更丰富的先验经验访问能够赋能自动化 Harness Engineering。
 
 项目页面及交互式演示：[https://yoonholee.com/meta-harness/](https://yoonholee.com/meta-harness/)
 
@@ -49,7 +49,7 @@ Table 1：文本优化方法及其设置的比较。每行代表一种方法，�
 
 我们通过 Meta-Harness 来解决这一局限性——这是一个通过端到端搜索来优化 Harness 的智能体式 Harness（Figure 2）。其提议器（proposer）是一个编码智能体（coding agent），即一个基于语言模型的系统，能够调用开发者工具并修改代码。选择编码智能体（而非原始 LLM）至关重要，因为经验积累量很快就会超出上下文窗口（context window）的限制，因此提议器必须自主决定检查什么内容，并通过与代码库的直接交互来验证编辑。其关键设计选择是通过文件系统暴露完整历史，使得提议器能够选择性地诊断原始的先前代码和执行轨迹，而非从压缩的逐候选摘要中进行优化。对于每个先前的候选 Harness（candidate harness），文件系统存储了源代码、评估分数和执行轨迹，提议器通过标准操作（如 grep 和 cat）进行检索，而非将它们作为单个提示来消化。在实践中，在我们最高要求的设置中，提议器每次迭代中位数读取 82 个文件，每步引用超过 20 个先前候选方案（Appendix A）。在我们研究的设置中，单次评估可以产生多达 10,000,000 个 token 的诊断信息，大约比先前文本优化设置中使用的最大反馈预算高三个数量级（Table 1）。
 
-我们在在线文本分类、数学推理和智能体编码三个任务上评估 Meta-Harness。在在线文本分类任务上，Meta-Harness 发现的 Harness 比 Agentic Context Engineering（ACE，[^58]）提高了 7.7 个百分点，同时使用的上下文 token 减少了 4 ×，并且在次优文本优化器经过 60 次提议后达到的最终性能，Meta-Harness 仅用四次即可匹配（Figure 1）。在检索增强数学推理任务上，单个发现的 Harness 在 200 道 IMO 难度的问题上平均提高了 4.7 个百分点的准确率，该结果在五个未参与搜索的模型上保持一致。在 TerminalBench-2 上，发现的 Harness 超越了 Terminus-KIRA，在所有 Haiku 4.5 智能体中排名第一。
+我们在在线文本分类、数学推理和智能体编码三个任务上评估 Meta-Harness。在在线文本分类任务上，Meta-Harness 发现的 Harness 比 Agentic Context Engineering（ACE，[^58]）提高了 7.7 个百分点，上下文 token 用量约为 ACE 的四分之一，并且在次优文本优化器经过 60 次提议后达到的最终性能，Meta-Harness 仅用四次即可匹配（Figure 1）。在检索增强数学推理任务上，单个发现的 Harness 在 200 道 IMO 难度的问题上平均提高了 4.7 个百分点的准确率，该结果在五个未参与搜索的模型上保持一致。在 TerminalBench-2 上，发现的 Harness 超越了 Terminus-KIRA，在所有 Haiku 4.5 智能体中排名第一。
 
 ## 2 相关工作
 
@@ -416,7 +416,7 @@ Figure 9：发现的 TerminalBench-2 Harness。该 Harness 继承了 Terminus-KI
 
 ### C.2 数学检索语料库
 
-Table 10 列出了第 4.2 节中使用的检索语料库所包含的数据集。原始数据源包含的问题数量多于最终语料库；在合并前进行了若干筛选步骤。NuminaMath-1.5 被筛选至竞赛数学子集（AMC/AIME、奥林匹克参考题、数论、不等式及相关来源），丢弃了质量较低的网络爬取条目。OpenMathReasoning 进行了每题保留一个解答的去重（保留在独立验证器上通过率最高的解答），并在去重前移除了源匹配任何评估基准测试系列（IMO、AIME、HMMT、SMT、USAMO、Putnam）的问题。随后对整个语料库相对于所有评估基准测试和 Harness 搜索中使用的搜索集进行了数据去污染（decontamination），使用精确前缀匹配和模糊 Jaccard 相似度（阈值 0.8）；任何在两种标准下匹配评估问题的语料库问题均被丢弃。OpenMathReasoning 和 DeepMath 的解答被截断至 5,000 个字符以限制检索上下文长度。在运行时，选定的 Harness 进一步将检索限制为解答非空且短于 4,000 个字符的条目。检索到的解答在插入提示时再次被截断至 3,000 个字符。对于几何路由，Harness 还从难度大于 6 的 NuminaMath 问题中构建了一个单独的高难度参考索引。
+Table 10 列出了第 4.2 节中使用的检索语料库所包含的数据集。原始数据源包含的问题数量多于最终语料库；在合并前进行了若干筛选步骤。NuminaMath-1.5 被筛选至竞赛数学子集（AMC/AIME、奥林匹克参考题、数论、不等式及相关来源），丢弃了质量较低的网络爬取条目。OpenMathReasoning 进行了每题保留一个解答的去重（保留在独立验证器上通过率最高的解答），并在去重前移除了源匹配任何评估基准测试系列（IMO、AIME、HMMT、SMT、USAMO、Putnam）的问题。随后对整个语料库相对于所有评估基准测试和 Harness 搜索中使用的搜索集进行了数据去污染（decontamination），使用精确前缀匹配和模糊 Jaccard 相似度（阈值 0.8）；只要语料库中的问题按其中任一标准与评估问题匹配，就将其从语料库中剔除。OpenMathReasoning 和 DeepMath 的解答被截断至 5,000 个字符以限制检索上下文长度。在运行时，选定的 Harness 进一步将检索限制为解答非空且短于 4,000 个字符的条目。检索到的解答在插入提示时再次被截断至 3,000 个字符。对于几何路由，Harness 还从难度大于 6 的 NuminaMath 问题中构建了一个单独的高难度参考索引。
 
 | 数据集 | 问题数 | 解答长度 | 证明 |
 | --- | --- | --- | --- |
