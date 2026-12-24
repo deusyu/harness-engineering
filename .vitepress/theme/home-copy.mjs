@@ -23,11 +23,11 @@ export const recommendations = [
     excerpt: '同一个错误出现两次，怎样在第三次拦住它？',
   },
   {
-    category: '实践',
-    href: '/practice/01-ralph-demo/README',
-    title: '用 Ralph 跑一个完整的编排循环',
-    excerpt: '跟着四轮迭代，看看智能体如何修正自己的错误。',
-    action: '查看实验',
+    category: '实验',
+    href: '/thinking/evaluation-elephant-in-the-room#evaluation-lab',
+    title: '七项测试全过了，这算几行？',
+    excerpt: '删掉末尾的换行符，试着给 Ralph 的计数器写第八项测试。',
+    action: '约 30 秒',
   },
 ]
 
@@ -90,7 +90,7 @@ export function homeCopy(stats) {
       intro: `导航与下面每一个数字，都在构建时由脚本从仓库文件系统清点生成，再由 C1–C${stats.checks} 一致性检查守护，不随文档腐烂而漂移。这不是营销数据，是一座档案馆的总目。`,
       rows: [
         { title: '文章索引', sub: 'references/articles.md · 深度摘要', value: stats.articles, unit: '篇', link: '/references/articles' },
-        { title: '一手翻译', sub: 'works/*-translation.md', value: stats.translations, unit: '篇', link: '/works/harness-engineering-chinese-interpretation' },
+        { title: '一手翻译', sub: 'works/*-translation.md', value: stats.translations, unit: '篇', link: '/works/translations' },
         { title: '概念笔记', sub: 'concepts/', value: stats.concepts, unit: '篇', link: '/concepts/00-overview' },
         { title: '独立思考', sub: 'thinking/', value: stats.thinking, unit: '篇', link: '/thinking/why-this-project-exists' },
         {

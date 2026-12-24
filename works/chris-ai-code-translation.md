@@ -1,6 +1,6 @@
 ---
 sourceTitle: "How I Use AI to Code"
-sourceUrl: "https://chrismdp.com/coding-with-ai/"
+sourceUrl: "https://www.chrismdp.com/coding-with-ai-april-2026/"
 sourceRequestedUrl: "https://www.chrismdp.com/coding-with-ai/"
 sourceAuthor: "Chris Parsons"
 sourceCoverImage: "https://chrismdp.com/assets/img/ai-coding-superbikes-motif.jpg"

@@ -3,7 +3,7 @@ title: "深入脚手架内部：编码智能体架构的源代码级分类法"
 sourceTitle: "Inside the Scaffold: A Source-Code Taxonomy of Coding Agent Architectures"
 sourceUrl: "https://arxiv.org/html/2604.03515v1"
 sourceAuthor: "Benjamin Rombaut (Centre for Software Excellence, Huawei Canada)"
-sourcePublishedAt: "2026-04-04"
+sourcePublishedAt: "2026-04-03"
 translationMethod: "baoyu-translate skill (refined mode)"
 language: "zh-CN"
 sourceFigureCount: 1

@@ -1,5 +1,5 @@
 import { recommendations } from './home-copy.mjs'
-import { computeHomeData } from './home-data.mjs'
+import { computeHomeData, recommendationFile } from './home-data.mjs'
 
 export default {
   watch: [
@@ -9,7 +9,7 @@ export default {
     '../../thinking/*.md',
     '../../feedback/*.md',
     '../../scripts/check-consistency.sh',
-    ...recommendations.map(({ href }) => `../..${href}.md`),
+    ...recommendations.map(({ href }) => '../../' + recommendationFile(href)),
   ],
   load: computeHomeData,
 }
