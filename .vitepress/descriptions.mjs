@@ -22,6 +22,8 @@ export const pageDescriptions = {
   'concepts/07-spec-as-product.md':
     '把同一份规范交给智能体，用不同语言实现，哪些歧义会暴露出来？看 OpenAI Symphony 如何用 SPEC.md 和 WORKFLOW.md 约定任务边界与团队流程。',
 
+  'thinking/constraint-strength-ladder.md':
+    '类型检查、测试、模型检查和形式化证明，各自能挡住哪种错，又会漏掉什么？从最怕的那种错开始选，再故意弄错一次，确认检查真的会报错。',
   'thinking/cross-article-insights.md':
     '对照多家团队的工程实践和 Ralph 实验，梳理它们对智能体瓶颈的不同判断。模型升级时，哪些约束该调整，怎样验证改动有效？',
   'thinking/cs329z-two-layers-of-harness.md':
