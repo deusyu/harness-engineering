@@ -25,7 +25,7 @@ after(async () => {
   server?.httpServer.close()
 })
 
-async function openLab(t, name, width, reducedMotion) {
+async function openLab(t, name, width, reducedMotion, { viaHome = false } = {}) {
   const mobile = width < 960
   const page = await browser.newPage({
     baseURL: server.resolvedUrls.local[0],
@@ -33,7 +33,15 @@ async function openLab(t, name, width, reducedMotion) {
   })
   t.after(() => page.close())
   page.setDefaultTimeout(8000)
-  await page.goto(routes[name])
+  if (viaHome) {
+    await page.goto('/')
+    const entry = page.locator(`a.reading-row[href="${routes[name]}"]`)
+    if (mobile) await entry.tap()
+    else await entry.click()
+    await page.waitForURL(routes[name])
+  } else {
+    await page.goto(routes[name])
+  }
   const lab = page.locator('#' + name + '-lab')
   await lab.locator('.lab-content').waitFor()
   await page.evaluate(() => document.fonts.ready)
@@ -134,6 +142,15 @@ test('委派时区分浏览器权限与验收目标，回传时按选择提供�
   await tap('重置')
   assert.ok(!(await goal.isChecked()))
 })
+
+for (const width of [390, 1280]) {
+  test(`首页推荐 · ${width}px · 点击后展开行数实验并对齐顶部`, async t => {
+    const { lab } = await openLab(t, 'evaluation', width, 'no-preference', { viaHome: true })
+    assert.equal(await lab.locator('.lab-toggle').getAttribute('aria-expanded'), 'true')
+    await settle(lab)
+    await assertFits(lab)
+  })
+}
 
 test('第八项测试保留样本，只有末行缺少换行时切换标准才改变预期', async t => {
   const { lab, tap } = await openLab(t, 'evaluation', 390, 'reduce')

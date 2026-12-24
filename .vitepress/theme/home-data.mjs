@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { assertContentFile, collectPublishedFiles, computeStats, extractTitle } from '../sidebar.mjs'
 import { recommendations } from './home-copy.mjs'
 
+export const recommendationFile = href => href.slice(1).split('#')[0] + '.md'
+
 export function readingTime(relativePath) {
   const raw = readFileSync(assertContentFile(relativePath), 'utf8')
     .replace(/^---[\s\S]*?\n---/, '')
@@ -15,7 +17,7 @@ export function readingTime(relativePath) {
 export function computeHomeData() {
   const published = new Set(collectPublishedFiles())
   const readings = recommendations.map((item) => {
-    const file = item.href.slice(1) + '.md'
+    const file = recommendationFile(item.href)
     if (!published.has(file)) throw new Error(`首页推荐目标未发布：${item.href}`)
     return {
       ...item,

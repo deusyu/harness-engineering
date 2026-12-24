@@ -2,7 +2,7 @@
 title: "StarHarness：用分层搜索为企业环境演化 Harness"
 sourceTitle: "StarHarness: Evolving Harnesses with Stratified Search for Enterprise Environments"
 sourceUrl: "https://arxiv.org/abs/2608.24804"
-sourceAuthor: "Esakkivel Esakkiraja et al.（ServiceNow；Mila；Université de Montréal）"
+sourceAuthor: "Esakkivel Esakkiraja, Denis Akhiyarov, Vikas Yadav, Sai Rajeswar, Patrice Bechard, Sridhar Nemala, Sagar Davasam（ServiceNow；Mila；Université de Montréal）"
 sourcePublishedAt: "2026-08-25"
 sourceSiteName: "arXiv"
 summary: "ServiceNow 系团队提出 StarHarness：模型权重固定，只演化环境特定的 harness（提示词、工具接口、skills、MCP provider、subagent、agent-loop 配置）。按基线失败模式分层抽样出紧凑演化池，并把 proposer 可见搜索集、proposer 不可见选择集与留出评估集三层隔离。在 ITBench SRE、EnterpriseOps-Gym ITSM、AutomationBench Finance 上，每环境仅 4–12 个被接受变更即带来 20–35 个百分点的全基准提升；增益在留出任务上保持，并免重演化跨 GPT 与 Qwen 模型家族迁移（12 组迁移全为正，+10.7~+46.3 pp），单任务成本反降 17–53%。轨迹分析把增益归为接口修复、环境惯例与压缩搜索的运营知识三类。"

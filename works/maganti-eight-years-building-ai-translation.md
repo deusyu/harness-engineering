@@ -1,5 +1,5 @@
 ---
-sourceTitle: "Eight years of wanting, three months of building with AI - Lalit Maganti"
+sourceTitle: "Eight years of wanting, three months of building with AI"
 sourceUrl: "https://lalitm.com/post/building-syntaqlite-ai/"
 sourceRequestedUrl: "https://lalitm.com/post/building-syntaqlite-ai/"
 sourceAuthor: "Lalit Maganti"

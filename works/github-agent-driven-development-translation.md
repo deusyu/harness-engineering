@@ -1,5 +1,5 @@
 ---
-sourceTitle: "Agent-driven development in Copilot Applied Science - The GitHub Blog"
+sourceTitle: "Agent-driven development in Copilot Applied Science"
 sourceUrl: "https://github.blog/ai-and-ml/github-copilot/agent-driven-development-in-copilot-applied-science/"
 sourceAuthor: "Tyler McGoffin"
 sourceCoverImage: "https://github.blog/wp-content/uploads/2026/01/generic-mona-copilot-logo.png?fit=1920%2C1080"

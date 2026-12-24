@@ -10,9 +10,9 @@
 
 > 一个从概念理解到独立实践的 Harness Engineering 深度学习档案
 
-**[harness.dyu.sh](https://harness.dyu.sh/) 改版了，欢迎回来读读。** 这次重做了首页，长文的排版也更清爽了。我们也以「信、达、雅」为目标，润色了部分译文，尽量保留原文的意思和语气，让中文读起来更自然流畅。
+**七项测试全过了，文件到底有几行？** 我让 Ralph 和 Claude Code 写了个计数器。给它两行文字，删掉末尾的换行符，它就只算一行。换个算法把最后一行也算进去，按实验记录复原的七项测试照样全过。
 
-如果你在本地阅读，建议把仓库更新到最新版。也可以直接从新版首页的「推荐阅读」里挑一篇。
+[花 30 秒写出第八项测试](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab)，决定怎样才算一行。也可以回看 [Ralph 的四轮开发记录](practice/01-ralph-demo/README.md)。
 
 **这个档案本身就是驭缰工程的实战案例**：每个目录都有 `AGENTS.md` 当地图；[`scripts/check-consistency.sh`](scripts/check-consistency.sh) 的 C1–C14 机械检查由 pre-commit 钩子和 CI（`consistency / check`）把关。
 
@@ -189,7 +189,7 @@ harness-engineering/
 | [Encoding Team Standards](works/fowler-encoding-team-standards-translation.md) | Rahul Garg | Martin Fowler |
 | [Feedback Flywheel](works/fowler-feedback-flywheel-translation.md) | Rahul Garg | Martin Fowler |
 | [Scaling Managed Agents](works/anthropic-managed-agents-translation.md) | Lance Martin 等 | Anthropic |
-| [Agent Evaluation Checklist](works/langchain-agent-evaluation-checklist-translation.md) | LangChain 团队 | LangChain |
+| [Agent Evaluation Checklist](works/langchain-agent-evaluation-checklist-translation.md) | Victor Moreira | LangChain |
 | [Agent-driven Development](works/github-agent-driven-development-translation.md) | Tyler McGoffin | GitHub |
 | [Continual Learning](works/langchain-continual-learning-translation.md) | Harrison Chase | LangChain |
 | [Codex 编排开源规范 Symphony](works/openai-codex-symphony-translation.md) | Kotliarskyi 等 | OpenAI |

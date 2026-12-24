@@ -12,7 +12,7 @@
 | `deck/deck.pptx` | PPT 成品（嵌入字体，可直接演示） |
 | `poster/poster.pptd` + `poster/pages/` | 海报的 PPTD 源（1 页，3:4 竖版） |
 | `poster/poster.pptx` | 海报成品 |
-| `poster/style.md` | 海报的设计简报（按 skill 的 general-poster 规范） |
+| [`poster/style.md`](poster/style.md) | 海报的设计简报（按 skill 的 general-poster 规范） |
 | `cover.jpg` | 封面渲染图（1600×900，供根 README 引用；由 deck 封面页导出） |
 | `lo-render.py` | LibreOffice 核对渲染脚本（UNO；关闭中西文自动间距，见 2026-11-23 修订） |
 

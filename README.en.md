@@ -10,9 +10,9 @@
 
 > A deep-dive learning archive on Harness Engineering — from concept to practice
 
-**[harness.dyu.sh](https://harness.dyu.sh/) has a new look.** We redesigned the homepage and gave longer articles a cleaner layout. Guided by the ideal of 信、达、雅 (fidelity, clarity, and elegance), we revised some of the Chinese translations to read more naturally while preserving the meaning and tone of the originals.
+**Seven tests passed. How many lines are in the file?** I asked Ralph and Claude Code to build a word counter. Remove the final newline from a two-line sample and the original counts one line. A second implementation counts two. Both pass all seven tests reconstructed from the experiment log.
 
-If you read offline, update your local copy to get the latest revisions. Online, you can start with a pick from 推荐阅读 (Recommended Reading) on the homepage.
+[Write the eighth test in 30 seconds](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab) to decide what counts as a line, or [follow Ralph through four iterations](practice/01-ralph-demo/README.md). Both links are in Chinese.
 
 **This archive is itself a worked example of harness engineering**: every directory has an `AGENTS.md` as its map, and the C1–C14 mechanical checks in [`scripts/check-consistency.sh`](scripts/check-consistency.sh) are enforced by a pre-commit hook and CI (`consistency / check`).
 
@@ -190,7 +190,7 @@ See [references/articles.md](references/articles.md) — each article includes c
 | [Encoding Team Standards](works/fowler-encoding-team-standards-translation.md) | Rahul Garg | Martin Fowler |
 | [Feedback Flywheel](works/fowler-feedback-flywheel-translation.md) | Rahul Garg | Martin Fowler |
 | [Scaling Managed Agents](works/anthropic-managed-agents-translation.md) | Lance Martin et al. | Anthropic |
-| [Agent Evaluation Checklist](works/langchain-agent-evaluation-checklist-translation.md) | LangChain Team | LangChain |
+| [Agent Evaluation Checklist](works/langchain-agent-evaluation-checklist-translation.md) | Victor Moreira | LangChain |
 | [Agent-driven Development](works/github-agent-driven-development-translation.md) | Tyler McGoffin | GitHub |
 | [Continual Learning](works/langchain-continual-learning-translation.md) | Harrison Chase | LangChain |
 | [Codex Orchestration Spec: Symphony](works/openai-codex-symphony-translation.md) | Kotliarskyi et al. | OpenAI |

@@ -13,6 +13,7 @@ import {
   findForbiddenSymlinks,
   mapMarkdownLinks,
   SITE_HOST,
+  worksSection,
 } from './sidebar.mjs'
 // @ts-ignore — 首页文案唯一事实源（HomeArchive.vue 消费同一模块）
 import { HOME_TITLE, homeMarkdown } from './theme/home-copy.mjs'
@@ -20,23 +21,26 @@ import { HOME_TITLE, homeMarkdown } from './theme/home-copy.mjs'
 import { computeHomeData, readingTime } from './theme/home-data.mjs'
 import { createShareCards } from './share-cards.mjs'
 import { inlineLabs } from './article-labs.mjs'
+import { pageDescriptions } from './descriptions.mjs'
+import { markdownText, translationSource, withTranslationSource } from './translation-source.mjs'
 
 const HOST = SITE_HOST
 const REPO_URL = 'https://github.com/deusyu/harness-engineering'
 const RAW_URL = 'https://raw.githubusercontent.com/deusyu/harness-engineering/main'
 const SITE_TITLE = 'Harness Engineering'
-const SITE_DESC = '驭缰工程中文学习档案——概念笔记、独立思考、系统性翻译与实践记录'
+const SITE_DESC = pageDescriptions['index.md']
 const AUTHOR = { '@type': 'Person', name: 'deusyu', url: 'https://github.com/deusyu' }
 const DESC_MAX = 160
 
-/** 每页描述：frontmatter.description → summary → sourceSummary → 全站描述，压成单行并截断。 */
-function pageDescription(fm: Record<string, unknown>): string {
-  const raw = [fm.description, fm.summary, fm.sourceSummary].find(
+/** 明确撰写的导读优先。长摘要尽量取完整的句子，不从单词中间截断。 */
+function pageDescription(file: string, fm: Record<string, unknown>): string {
+  const raw = [fm.description, pageDescriptions[file], fm.summary, fm.sourceSummary].find(
     (v): v is string => typeof v === 'string' && v.trim() !== ''
   )
-  if (!raw) return SITE_DESC
+  if (!raw) throw new Error(`缺少页面简介：${file}`)
   const text = raw.replace(/\s+/g, ' ').trim()
-  return text.length > DESC_MAX ? `${text.slice(0, DESC_MAX - 1)}…` : text
+  if (text.length <= DESC_MAX) return text
+  return text.slice(0, DESC_MAX).match(/^.*[。！？]/u)?.[0] ?? text
 }
 
 /** JSON-LD 内联进 <script>：转义 '<'，防止正文里的 </script> 提前闭合标签。 */
@@ -48,6 +52,31 @@ const jsonLd = (data: object) =>
   ]
 
 const isTranslation = (rel: string) => /^works\/[^/]+-translation\.md$/.test(rel)
+const essay = 'works/harness-engineering-chinese-interpretation.md'
+const isOriginal = (rel: string) => /^(concepts|thinking|feedback)\//.test(rel) ||
+  [essay, 'practice/01-ralph-demo/README.md', 'tools/harnesses/ralph-orchestrator.md'].includes(rel)
+
+// 纯文本导出沿用 VitePress 已解析的署名字段，避免再次解析 YAML。
+const translationFields = new Map<string, Record<string, unknown>>()
+function enrichMarkdown(file: string, raw: string, fm = translationFields.get(file)): string {
+  if (isTranslation(file)) {
+    if (!fm) throw new Error(`缺少译文信息：${file}`)
+    return withTranslationSource(raw, fm)
+  }
+  if (file !== 'works/translations.md') return raw
+  const lines: string[] = []
+  for (const group of worksSection().items) {
+    const translations = group.items?.filter(p => isTranslation(p.file))
+    if (!translations?.length) continue
+    lines.push(`## ${group.text}`, '')
+    for (const { title, file } of translations) {
+      lines.push(`- [${markdownText(title)}](./${encodePath(path.posix.basename(file))})`)
+    }
+    lines.push('')
+  }
+  // 仓库里显示阅读站入口，阅读站和纯文本导出展开完整目录。
+  return raw.replace(/<!-- translation-list -->[\s\S]*?<!-- \/translation-list -->/, () => lines.join('\n'))
+}
 
 // 门闩：config 一被加载（dev 与 build 皆然）就拒绝任何 symlink。Vite 会解引用
 // public/ 下的软链，Markdown 图片管线会读取链接目标——参与发布的每一个字节都
@@ -192,6 +221,11 @@ export default defineConfig({
   markdown: {
     image: { lazy: true },
     config(md) {
+      md.core.ruler.before('block', 'ha_sources', (state) => {
+        const { relativePath, frontmatter } = state.env
+        if (relativePath) state.src = enrichMarkdown(relativePath, state.src, frontmatter)
+      })
+
       // Some documents only declare a frontmatter title. Generate the same H1 for
       // the static page, the local search index and client-side navigation.
       md.core.ruler.after('inline', 'ha_document_title', (state) => {
@@ -291,6 +325,12 @@ export default defineConfig({
     ['link', { rel: 'alternate', type: 'application/rss+xml', title: `${SITE_TITLE} RSS`, href: `${HOST}/feed.xml` }],
   ],
 
+  // VitePress 1.x 的默认模板直接插入 description，英文双引号会截断属性。
+  // 用 head 渲染器覆盖默认标签，由它统一转义，保留原始的页面数据。
+  transformHead({ description }) {
+    return [['meta', { name: 'description', content: description }]]
+  },
+
   async transformPageData(pageData) {
     const fm = pageData.frontmatter
     const cleanPath = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
@@ -300,15 +340,20 @@ export default defineConfig({
       ? await cards.render(pageData)
       : cards.fallback
     // 写回 pageData.description，<meta name="description"> 与 og:description 同源。
-    pageData.description = pageDescription(fm)
+    const file = pageData.relativePath
+    const source = isTranslation(file) ? translationSource(fm) : null
+    if (source) translationFields.set(file, fm)
+    const article = !!source || isOriginal(file)
+    pageData.description = file === '404.md' ? SITE_DESC : pageDescription(file, fm)
     fm.head ??= []
     fm.head.push(
       // GitHub Pages 下 /x 与 /x.html 同时 200，只能靠 canonical 合并重复 URL。
       ['link', { rel: 'canonical', href: url }],
+      ['link', { rel: 'alternate', type: 'text/markdown', href: isHome ? `${HOST}/index.md` : `${url}.md` }],
       ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | ${SITE_TITLE}` : `${SITE_TITLE} 学习档案` }],
       ['meta', { property: 'og:description', content: pageData.description }],
       ['meta', { property: 'og:url', content: url }],
-      ['meta', { property: 'og:type', content: isHome ? 'website' : 'article' }],
+      ['meta', { property: 'og:type', content: article ? 'article' : 'website' }],
       ...shareTags(image),
     )
     if (isHome) {
@@ -319,19 +364,14 @@ export default defineConfig({
           name: '驭缰工程 · Harness Engineering 中文学习档案',
           alternateName: ['驭缰工程', SITE_TITLE],
           url: `${HOST}/`,
-          description: SITE_DESC,
+          description: pageData.description,
           inLanguage: 'zh-CN',
           image: image.url,
           publisher: AUTHOR,
         })
       )
-    } else if (isTranslation(pageData.relativePath)) {
-      const source: Record<string, unknown> = { '@type': 'CreativeWork' }
-      if (fm.sourceTitle) source.name = fm.sourceTitle
-      if (fm.sourceUrl) source.url = fm.sourceUrl
-      if (fm.sourceAuthor) source.author = { '@type': 'Person', name: fm.sourceAuthor }
-      if (fm.sourcePublishedAt) source.datePublished = String(fm.sourcePublishedAt)
-      if (fm.sourceLanguage) source.inLanguage = fm.sourceLanguage
+    } else if (article) {
+      const author = file === essay ? { '@type': 'Person', name: 'Rainman' } : AUTHOR
       fm.head.push(
         jsonLd({
           '@context': 'https://schema.org',
@@ -343,11 +383,11 @@ export default defineConfig({
           inLanguage: 'zh-CN',
           image: image.url,
           ...(pageData.lastUpdated ? { dateModified: new Date(pageData.lastUpdated).toISOString() } : {}),
-          author: AUTHOR,
-          translator: AUTHOR,
+          author: source?.author ?? author,
           publisher: AUTHOR,
           isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: `${HOST}/` },
-          ...(source.name || source.url ? { isBasedOn: source } : {}),
+          // translationMethod 只说明翻译方式，不能据此推断具体译者。
+          ...(source ? { translationOfWork: source } : {}),
         })
       )
     }
@@ -457,6 +497,10 @@ export default defineConfig({
       '',
       '本站每个页面都有同路径的 Markdown 版本：在页面 URL 后追加 `.md` 即可获取纯文本（首页为 `/index.md`）。',
       '',
+      '## 随文实验',
+      '',
+      ...inlineLabs.map(({ question, route, id }) => `- [${question}](${HOST}/${route}#${id})`),
+      '',
       ...model,
       ...(extras.length
         ? ['## 附属页面', '', ...extras.map((p) => `- [${p.text}](${pageUrl(p.link)}.md)`), '']
@@ -540,6 +584,7 @@ const IMAGE_EXT_RE = /\.(png|jpe?g|gif|svg|webp|avif)$/i
  *     根相对路由补上 host。
  */
 function transformCopy(pageRel: string, raw: string, absolute = false): string {
+  raw = enrichMarkdown(pageRel, raw)
   // 纯文本副本保留实验问题和可直达的入口。
   const lab = inlineLabs.find(({ route }) => pageRel === `${route}.md`)
   if (lab) {

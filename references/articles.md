@@ -284,7 +284,7 @@
 
 - **标题：** Scaling Managed Agents: Decoupling the brain from the hands
 - **链接：** [anthropic.com](https://www.anthropic.com/engineering/managed-agents)
-- **作者：** Lance Martin, Gabe Cemaj, Michael Cohen | **日期：** 2026-02-04
+- **作者：** Lance Martin, Gabe Cemaj, Michael Cohen | **日期：** 2026-04-08
 - **翻译：** [works/anthropic-managed-agents-translation.md](../works/anthropic-managed-agents-translation.md)
 - **核心：** 不再讨论"如何设计 harness"，而是追问"如何让 harness 本身成为可替换的基础设施"——提出 meta-harness 概念
 
@@ -341,7 +341,7 @@
 - **系列：** Patterns for Reducing Friction in AI-Assisted Development
 - **链接：** [martinfowler.com](https://martinfowler.com/articles/reduce-friction-ai/encoding-team-standards.html)
 - **翻译：** [works/fowler-encoding-team-standards-translation.md](../works/fowler-encoding-team-standards-translation.md)
-- **作者：** Rahul Garg (Thoughtworks) | **日期：** 2026-04-01
+- **作者：** Rahul Garg (Thoughtworks) | **日期：** 2026-03-31
 - **核心：** 将团队隐性编码标准显式化为可机器执行的规范，从自然语言 → 示例 → 自动化检查三层渐进
 - **关键洞察：**
   - 团队标准分三类：语言/框架惯用法、项目特有约定、架构决策
@@ -357,7 +357,7 @@
 - **系列：** Patterns for Reducing Friction in AI-Assisted Development
 - **链接：** [martinfowler.com](https://martinfowler.com/articles/reduce-friction-ai/feedback-flywheel.html)
 - **翻译：** [works/fowler-feedback-flywheel-translation.md](../works/fowler-feedback-flywheel-translation.md)
-- **作者：** Rahul Garg (Thoughtworks) | **日期：** 2026-04-01
+- **作者：** Rahul Garg (Thoughtworks) | **日期：** 2026-04-08
 - **核心：** 构建从 AI 失败中持续学习的反馈闭环——观察失败 → 根因分析 → 编码修复 → 验证效果 → 迭代
 - **关键洞察：**
   - 反馈飞轮四步：发现模式 → 诊断根因 → 系统性修复（而非一次性补丁）→ 衡量改善
@@ -372,7 +372,7 @@
 - **标题：** Agent Evaluation Readiness Checklist
 - **链接：** [blog.langchain.com](https://blog.langchain.com/agent-evaluation-readiness-checklist/)
 - **翻译：** [works/langchain-agent-evaluation-checklist-translation.md](../works/langchain-agent-evaluation-checklist-translation.md)
-- **作者：** LangChain 团队 | **日期：** 2026-04-08
+- **作者：** Victor Moreira (LangChain) | **日期：** 2026-03-27
 - **核心：** 从零到一构建智能体评估体系的分阶段清单——定义 → 数据集 → 评估器 → 实验 → 持续集成
 - **关键洞察：**
   - 评估五阶段：定义成功标准 → 构建评估数据集 → 选择评估器 → 运行实验 → CI 集成
@@ -420,7 +420,7 @@
 - **标题：** Inside the Scaffold: A Source-Code Taxonomy of Coding Agent Architectures
 - **链接：** [arxiv.org](https://arxiv.org/html/2604.03515v1)
 - **翻译：** [works/inside-the-scaffold-paper-translation.md](../works/inside-the-scaffold-paper-translation.md)
-- **作者：** Benjamin Rombaut (Huawei Canada) | **日期：** 2026-04-04
+- **作者：** Benjamin Rombaut (Huawei Canada) | **日期：** 2026-04-03
 - **核心：** 对 13 个开源编码智能体的脚手架代码进行源代码级分析，提出 12 维度 × 3 层次的架构分类法
 - **关键洞察：**
   - 五种循环原语（ReAct、生成-测试-修复、计划-执行、多次重试、树搜索）是可组合的构建块，11/13 智能体组合多种原语
@@ -487,7 +487,7 @@
 - **标题：** Claude Code Architecture (Reverse Engineered)
 - **链接：** [vrungta.substack.com](https://vrungta.substack.com/p/claude-code-architecture-reverse)
 - **翻译：** [works/claude-code-architecture-reverse-translation.md](../works/claude-code-architecture-reverse-translation.md)
-- **作者：** Vikash Rungta | **日期：** 2025-11-01
+- **作者：** Vikash Rungta | **日期：** 2026-02-17
 - **性质：** 外部逆向分析，非 Anthropic 官方架构文档
 - **核心：** 把 Claude Code 解释为模型无关的本地运行外壳：模型负责推理，外壳提供 shell、文件系统、工具原语、记忆、权限、hooks、MCP、skills、子智能体和智能体团队，把自主循环约束在可治理边界内。
 
@@ -727,9 +727,9 @@
 ### 26. Chris Parsons — 我是如何用 AI 写代码的
 
 - **标题：** How I Use AI to Code
-- **链接：** [chrismdp.com](https://chrismdp.com/coding-with-ai/)
+- **链接：** [chrismdp.com](https://www.chrismdp.com/coding-with-ai-april-2026/)
 - **中文译文：** [works/chris-ai-code-translation.md](../works/chris-ai-code-translation.md)
-- **作者：** Chris Parsons | **日期：** 2026-05（更新版）
+- **作者：** Chris Parsons | **日期：** 2026-04（作者归档版）
 - **核心：** 资深从业者的一手实践复盘。硬区分 Vibe Coding 与"智能体化工程"，提出"从批准者到训练者"的角色转变，归纳四要素 Harness（常驻指令 / skill files / 验证循环 / 反馈循环），并主张"spec the problem, not the solution"。带 7 条带注解脚注（a16z、Karpathy、METR/MIT、Greenblatt serial speed-up 等）。
 
 - **关键洞察：**

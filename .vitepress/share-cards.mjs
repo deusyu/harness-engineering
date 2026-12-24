@@ -5,7 +5,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { SITE_HOST, assertContentFile, buildModel } from './sidebar.mjs'
 import { homeCopy, recommendations } from './theme/home-copy.mjs'
-import { computeHomeData } from './theme/home-data.mjs'
+import { computeHomeData, recommendationFile } from './theme/home-data.mjs'
 import { fitTitle } from './card-title.mjs'
 
 const ink = '#18263a', blue = '#48698b', muted = '#46596d'
@@ -136,7 +136,7 @@ export function createShareCards() {
     const num = path.basename(file).match(/^(\d{1,3})-/)?.[1]
     const section = /-translation\.md$/.test(file) ? '译文' : sections.get(file.split('/')[0])
     const label = [section ?? hero.kicker, num].filter(Boolean).join('  ·  ')
-    const item = recommendations.find(r => r.href.slice(1) + '.md' === file)
+    const item = recommendations.find(r => recommendationFile(r.href) === file)
     const summary = [item?.excerpt, fm.description, fm.summary, fm.sourceSummary]
       .find(s => typeof s === 'string' && s.trim())
     return { title: plain(title), label, summary: plain(summary) }
