@@ -71,14 +71,14 @@
   - LangChain "The Anatomy of an Agent Harness"（2026-03）/ "Continual Learning for AI Agents"（2026-04-05）/ "Agent Evaluation Readiness Checklist"
   - Anthropic "Harness design for long-running application development"（2026-03-24）
   - Anthropic / Lance Martin "Harnessing Claude's intelligence"（2026-04-02，三大模式与性能数据）
-  - Anthropic "Scaling Managed Agents"（2026-02-04，meta-harness 与基础设施解耦）
+  - Anthropic "Scaling Managed Agents"（2026-04-08，meta-harness 与基础设施解耦）
   - HumanLayer "Skill Issue"（2026-03，六杠杆与避坑）
-  - Fowler / Rahul Garg "Encoding team standards"（2026-03）/ "Feedback flywheel"（2026-03）
+  - Fowler / Rahul Garg "Encoding team standards"（2026-03-31）/ "Feedback flywheel"（2026-04-08）
   - Meta-Harness 论文（自动化 Harness 优化）
   - GitHub / Tyler McGoffin "Agent-Driven Development"（实战）
   - "Inside the Scaffold" 论文（编码智能体脚手架的源代码级分类法）
   - Lalit Maganti "渴望八年，用 AI 三个月造出来"
-  - Vikash Rungta "Claude Code Architecture (Reverse Engineered)"（2025-11-01，Claude Code 运行外壳、TAOR 循环、工具原语、权限与上下文管理的外部逆向分析）
+  - Vikash Rungta "Claude Code Architecture (Reverse Engineered)"（2026-02-17，Claude Code 运行外壳、TAOR 循环、工具原语、权限与上下文管理的外部逆向分析）
   - 马东锡 NLP "Harness 系列文章之 7：关于 subagent"（2026-06-22，subagent = tool call 入口 + child runtime，区分 session/context/subagent，与 Claude Code 逆向互证）
   - Fowler/Böckeler "Maintainability sensors for coding agents"（2026-05-20，计算性 vs 推理性传感器谱系 + 失败案例 + AI 评审作为垃圾回收）
   - Fowler "Structured-Prompt-Driven Development (SPDD)"（2026-04-28，REASONS Canvas 七维 + prompt 即一等交付物 + 双向闭环）
@@ -87,7 +87,7 @@
   - Anthropic 工程团队 "An update on recent Claude Code quality reports"（2026-04-23，三起独立变更叠加成质量退化的第一手复盘）
   - Agentic Harness Engineering 论文（arXiv 2604.25850，复旦/北大/奇绩，可观测性驱动的 Harness 自动演化 + 可证伪契约）
   - Overeager Coding Agents 论文（arXiv 2605.18583，越界动作测量 + 提示声明授权反而降低边界推断）
-  - Chris Parsons "How I Use AI to Code"（2026-05，四要素 Harness + 从批准者到训练者 + 反馈是新瓶颈；含译者注，2026 数据未独立核实）
+  - Chris Parsons "How I Use AI to Code"（2026-04 归档版，四要素 Harness + 从批准者到训练者 + 反馈是新瓶颈；含译者注，2026 数据未独立核实）
   - LangChain / Palash Shah "How we built LangSmith Engine"（2026-05-19，用智能体改进智能体，trace→轨迹骨架 + screener/investigator 两阶段闭环）
   - Geoffrey Huntley "Ralph Wiggum as a software engineer"（2025-07）+ "everything is a ralph loop"（2026-01-17，bash 循环 + 干净上下文 + 背压 + 单体反多智能体论）
   - Mitchell Hashimoto "My AI Adoption Journey"（2026-02-05，六步采纳路线 + "harness engineering" 命名出处）

@@ -134,6 +134,8 @@ if __name__ == "__main__":
 | TestNoArgs | no_args_exits_nonzero | 无参数退出码 |
 | TestNoArgs | no_args_prints_usage | 使用说明 |
 
+这七项测试能区分两种行数算法吗？删掉样本末尾的换行符，`wc.py` 数出一行，把非空末行也算进去就有两行。两种实现都通过了[复原的测试](test_wc.py)。[动手写第八项测试](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab)，看看你的验收标准会让哪个实现通过。
+
 ### CLI 运行效果
 
 ```

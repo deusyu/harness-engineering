@@ -305,22 +305,24 @@ const WORKS_GROUPS = [
   { text: '社区博客', match: () => true },
 ]
 
-function worksSection() {
+export function worksSection() {
   const groups = WORKS_GROUPS.map((g) => ({ text: g.text, match: g.match, items: [] }))
+  const index = []
   for (const rel of listMd('works')) {
+    if (rel === 'works/translations.md') {
+      index.push({ ...page(rel), text: '中文译文目录' })
+      continue
+    }
     groups.find((g) => g.match(path.basename(rel))).items.push(page(rel))
   }
   // 子目录作品与平铺文件走同一套匹配规则（按目录名），同样受兜底组保护。
   for (const rel of subdirReadmes('works')) {
     groups.find((g) => g.match(path.basename(path.dirname(rel)))).items.push(page(rel))
   }
-  return {
-    text: '翻译与作品',
-    collapsed: true,
-    items: groups
-      .filter((g) => g.items.length > 0)
-      .map((g) => ({ text: g.text, collapsed: true, items: g.items })),
-  }
+  const sections = groups
+    .filter((g) => g.items.length > 0)
+    .map((g) => ({ text: g.text, collapsed: true, items: g.items }))
+  return { text: '翻译与作品', collapsed: true, items: [...index, ...sections] }
 }
 
 export function articlesCount() {

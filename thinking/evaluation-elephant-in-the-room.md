@@ -68,6 +68,17 @@ Fitness Functions 可以检测架构漂移：依赖方向、模块边界、性�
 
 4. **LLM-as-judge 需要校准锚点。** LangChain 评估清单承认：LLM 做评判需要人类标注作为锚点，需要定期重新校准。这意味着评估体系本身的质量上限受人类投入的制约——**但 harness engineering 的目标恰恰是减少人类投入**。
 
+### 七项测试全过了，末行算不算？
+
+在 [Ralph 实验](../practice/01-ralph-demo/README.md)里，我让智能体统计文件的行数、单词数和字符数。[原实现](../practice/01-ralph-demo/wc.py)把换行符 `\n` 的个数当作行数。如果最后一行有文字却没有换行符，把它也算进去，结果会变吗？
+
+| 文件内容（用 `\n` 表示换行） | 只数换行符 | 非空末行也算 |
+|---|---:|---:|
+| `hello world\nsecond line\n` | 2 行 | 2 行 |
+| `hello world\nsecond line` | 1 行 | 2 行 |
+
+这两种实现都通过了[按实验记录复原的七项测试](../practice/01-ralph-demo/test_wc.py)。当时负责复查的 Critic 还手动试过没有换行符的文件。可下次有人改代码时，光看这七项测试，仍然不知道该保留哪种行为。**第八项测试要写清楚的，正是第二个样本应该返回几行。**
+
 <EvaluationLab />
 
 ## 现有解决方案的局限

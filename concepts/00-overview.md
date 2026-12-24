@@ -1,11 +1,13 @@
 # Harness Engineering 概念总览
 
-> 来源：OpenAI 2026-02-11，作者 Ryan Lopopolo
+> 来源：[OpenAI](https://openai.com/zh-Hans-CN/index/harness-engineering/) 2026-02-11，作者 Ryan Lopopolo
 > 背景：3人团队用 Codex 从空仓库到100万行代码，5个月，零手写代码
 
 ## 一句话定义
 
-Harness Engineering = 工程师不再写代码，而是**设计环境、明确意图、构建反馈回路**，让 AI 智能体可靠地完成工作。
+Harness Engineering（驭缰工程）是工程师通过**设计环境、明确意图、构建反馈回路**，让 AI 智能体可靠地完成工作的实践。
+
+[Agent Harness](06-harness-definition.md) 给模型提供工具、记忆和执行循环。Harness Engineering 还要解决团队怎样把要求写清楚、检查结果、纠正偏差。一个例子是[斯坦福 CS329Z 的讲义和作业](../thinking/cs329z-two-layers-of-harness.md)。讲义教你搭建智能体，作业仓库则示范了哪些要求能交给测试，哪些判断需要人来解释。
 
 ## 六大核心概念
 

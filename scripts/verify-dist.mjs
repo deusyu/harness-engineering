@@ -1,5 +1,5 @@
 /**
- * 构建产物契约校验（C14 在产物侧的延伸）—— 对 .vitepress/dist 断言七件事：
+ * 构建产物契约校验（C14 在产物侧的延伸）：
  *
  *   1. 页面一一对应：dist 中的 .html 页面集合与发布页面模型
  *      （sidebar.mjs collectPublishedPages）完全一致。多出的页面意味着源目录
@@ -12,6 +12,7 @@
  *   5. 智能体出口存在：llms.txt / llms-full.txt / feed.xml / sitemap.xml。
  *   6. 正式主题直接出现在静态页面中，首页推荐和机器可读副本一致，产物不含预览控件。
  *   7. 分享图元数据、文件指纹和 PNG 尺寸一致，/og.png 保留首页图片的兼容副本。
+ *   8. 各页简介完整且唯一，译文目录和原作出处在 HTML、Markdown、合订本里一致。
  *
  * 用法：npm run docs:build && node scripts/verify-dist.mjs
  * CI 在 build 与 upload 之间调用；任何断言失败都以非零码阻断部署。
@@ -23,6 +24,7 @@ import { fileURLToPath } from 'node:url'
 import { computeHomeData } from '../.vitepress/theme/home-data.mjs'
 import { homeCopy } from '../.vitepress/theme/home-copy.mjs'
 import { inlineLabs } from '../.vitepress/article-labs.mjs'
+import { pageDescriptions } from '../.vitepress/descriptions.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const { collectPages, collectPublishedPages, SITE_HOST } = await import(
@@ -77,6 +79,17 @@ for (const h of expected) {
 }
 
 const MD = await createMarkdownRenderer(path.resolve(HERE, '..'))
+const descriptions = new Map()
+const translations = pages.filter(p => /^works\/[^/]+-translation\.md$/.test(p.file))
+const llmsFullPath = path.join(DIST, 'llms-full.txt')
+const full = fs.existsSync(llmsFullPath) ? fs.readFileSync(llmsFullPath, 'utf8') : ''
+const chapters = new Map(full.split(/\n\n---\ntitle: /).slice(1).map(chunk => {
+  const [, url, content] = chunk.split(/\nurl: (\S+)\n---\n\n/, 3)
+  return [url, content]
+}))
+for (const file of Object.keys(pageDescriptions)) {
+  if (!pages.some(p => p.file === file)) problems.push(`stale page description: ${file}`)
+}
 
 // 直接读 SSR 结果，避免内联脚本中的页面数据被误认成可见的正文。附属页不强制带阅读工具。
 const articles = new Set(collectPages().map(htmlOf))
@@ -88,7 +101,7 @@ for (const file of actual) {
   const source = fs.readFileSync(path.join(DIST, file), 'utf8')
   const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
   if (previewOnly.test(source)) problems.push(`local design preview leaked into ${file}`)
-  checkShareCard(file, source, html)
+  checkHead(file, source, html)
   if (articles.has(file)) {
     if (!/class="[^"]*\bbook-head\b/.test(html)) problems.push(`reader missing from static article: ${file}`)
     if (html.match(/<h1\b/g)?.length !== 1) problems.push(`expected a single static article title: ${file}`)
@@ -100,7 +113,7 @@ for (const file of actual) {
   if (file === 'index.html') checkHome(source, html)
 }
 
-function checkShareCard(file, source, html) {
+function checkHead(file, source, html) {
   // 只查静态 head，排除正文示例和内联页面数据。
   const tags = html.split('</head>', 1)[0].match(/<meta\b[^>]*>/gi) ?? []
   const meta = (key) => {
@@ -122,9 +135,12 @@ function checkShareCard(file, source, html) {
     problems.push(`incorrect share image dimensions in ${file}`)
   }
   const head = source.split('</head>', 1)[0]
+  const schemas = []
   for (const [, json] of head.matchAll(/<script\b[^>]*\btype="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
-      if (JSON.parse(json).image !== image) problems.push(`JSON-LD image mismatch in ${file}`)
+      const data = JSON.parse(json)
+      schemas.push(data)
+      if (data.image !== image) problems.push(`JSON-LD image mismatch in ${file}`)
     } catch {
       problems.push(`invalid JSON-LD in ${file}`)
     }
@@ -133,6 +149,27 @@ function checkShareCard(file, source, html) {
   if (file === '404.html') {
     if (image !== `${SITE_HOST}/og.png`) problems.push('404 must use the homepage share image')
     return
+  }
+  const description = MD.utils.unescapeAll(meta('description'))
+  if (description !== MD.utils.unescapeAll(meta('og:description')) ||
+      schemas.some(data => data.description !== description)) {
+    problems.push(`truncated or inconsistent description: ${file}`)
+  }
+  if (descriptions.has(description)) problems.push(`same description in ${descriptions.get(description)} and ${file}`)
+  descriptions.set(description, file)
+  const url = meta('og:url')
+  const markdown = file === 'index.html' ? `${SITE_HOST}/index.md` : `${url}.md`
+  if (!head.includes(`rel="canonical" href="${url}"`) ||
+      !head.includes(`rel="alternate" type="text/markdown" href="${markdown}"`)) {
+    problems.push(`canonical or Markdown URL mismatch in ${file}`)
+  }
+  const article = schemas.find(data => data['@type'] === 'Article')
+  if (meta('og:type') === 'article' && (!article?.author || article.url !== url)) {
+    problems.push(`incomplete Article metadata: ${file}`)
+  }
+  if (file === 'works/translations.html' || translations.some(p => htmlOf(p) === file)) {
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? ''
+    checkTranslation(file, main, article, chapters.get(url) ?? '')
   }
   if (file !== 'index.html') {
     const title = meta('og:title').replace(/ \| Harness Engineering$/, '')
@@ -164,6 +201,36 @@ function checkShareCard(file, source, html) {
     if (!fs.lstatSync(alias, { throwIfNoEntry: false })?.isFile() || !bytes.equals(fs.readFileSync(alias))) {
       problems.push('og.png must be a copy of the homepage share image')
     }
+  }
+}
+
+function checkTranslation(file, main, article, chapter) {
+  const md = path.join(DIST, file.replace(/\.html$/, '.md'))
+  if (!fs.existsSync(md)) return // 副本缺失单独报错
+  const copy = fs.readFileSync(md, 'utf8')
+  if (file === 'works/translations.html') {
+    for (const { link } of translations) {
+      const slug = path.posix.basename(link)
+      if (!main.includes(`href="./${slug}"`) || !copy.includes(`](./${slug}.md)`) ||
+          !chapter.includes(`](${SITE_HOST}${link}.md)`)) problems.push(`missing translation in catalog: ${link}`)
+    }
+    return
+  }
+  const env = {}
+  const header = copy.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/)?.[0] ?? ''
+  MD.render(header, env)
+  const source = article?.translationOfWork
+  const original = env.frontmatter?.sourceUrl
+  if (!source?.author || !URL.canParse(original) || source.url !== new URL(original).href ||
+      JSON.stringify(source.author) !== JSON.stringify(article.author)) {
+    problems.push(`incorrect translation attribution: ${file}`)
+    return
+  }
+  const url = source.url.replaceAll('(', '%28').replaceAll(')', '%29')
+  const credit = main.match(/<blockquote>([\s\S]*?)<\/blockquote>/)?.[1] ?? ''
+  if (!credit.includes(`href="${MD.utils.escapeHtml(url)}"`) ||
+      ![copy.slice(header.length), chapter].every(text => text.trimStart().split(/\r?\n\r?\n/, 2).join('\n').includes(`](${url})`))) {
+    problems.push(`missing original link in HTML, Markdown or llms-full: ${file}`)
   }
 }
 
@@ -279,9 +346,7 @@ for (const p of pages) {
 
 // llms-full.txt：合并文档没有所在目录，其中不允许任何相对链接（baseDir=null
 // 时 classifyHref 直接判违规）；站内绝对链接照常在 dist 内校验。
-const llmsFullPath = path.join(DIST, 'llms-full.txt')
 if (fs.existsSync(llmsFullPath)) {
-  const full = fs.readFileSync(llmsFullPath, 'utf8')
   if (!full.includes(homeMd)) problems.push('homepage differs between index.md and llms-full.txt')
   for (const lab of inlineLabs) checkLabLink(full, 'llms-full.txt', lab)
   checkLinks(full, null, '/llms-full.txt')
