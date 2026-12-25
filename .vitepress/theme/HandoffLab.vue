@@ -109,8 +109,8 @@ function reset() {
 
 <style scoped>
 .board {
-  --gap: 5px;
-  padding: 18px 24px;
+  --gap: var(--space-4);
+  padding: var(--space-16) var(--space-24);
   border-radius: var(--corner-block);
   background: var(--tint);
   text-align: center;
@@ -121,28 +121,28 @@ function reset() {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   align-items: center;
-  padding-bottom: 14px;
+  padding-bottom: var(--space-16);
   border-bottom: 1px solid var(--he-hairline);
 }
 .file {
-  margin: 7px auto 0;
+  margin: var(--space-8) auto 0;
   width: max-content;
-  font: 16px/1.6 var(--mono);
+  font: var(--type-16)/1.6 var(--mono);
   text-align: left;
   white-space: nowrap;
   color: var(--he-ink);
 }
 .result { border-left: 1px solid var(--he-hairline); font-variant-numeric: tabular-nums; }
 .value, .file span, .source-path { color: var(--he-rein-strong); }
-.value { margin-top: 7px; font-size: 15px; }
+.value { margin-top: var(--space-8); font-size: var(--type-15); }
 .value.missing { color: var(--lab-warning); }
 .number {
   display: inline-block;
-  font: 500 42px/1.2 var(--he-serif);
+  font: 500 var(--type-figure)/1.2 var(--he-serif);
   font-variant-numeric: lining-nums tabular-nums;
   vertical-align: -3px;
 }
-.source-path { margin-top: 12px; }
+.source-path { margin-top: var(--space-12); }
 .wires, .options { margin-inline: calc(0px - var(--gap)); }
 .wires { display: block; width: calc(100% + 2 * var(--gap)); height: 32px; fill: none; }
 .wires path {
@@ -156,23 +156,23 @@ function reset() {
 .option {
   position: relative;
   display: grid;
-  gap: 2px;
+  gap: var(--space-2);
   justify-items: center;
   margin-inline: var(--gap);
-  padding-block: 13px 10px;
+  padding-block: var(--space-12);
   min-width: 0;
   border: 1px solid var(--he-hairline);
-  border-radius: 8px;
+  border-radius: var(--corner-block);
   background: var(--he-paper);
   color: var(--he-ink-2);
-  font-size: 14px;
+  font-size: var(--type-14);
   line-height: 1.6;
   touch-action: manipulation;
 }
 .option svg {
   width: 21px;
   height: 21px;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-4);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.55;
@@ -184,8 +184,8 @@ function reset() {
   border-color: var(--he-rein);
   color: var(--he-rein-strong);
 }
-.detail { font-size: 12px; color: var(--quiet); }
-.mark { position: absolute; top: 5px; right: 9px; font-size: 15px; font-weight: 500; }
+.detail { font-size: var(--type-12); color: var(--quiet); }
+.mark { position: absolute; top: 5px; right: 9px; font-size: var(--type-15); font-weight: 500; }
 @media (hover: hover) {
   .option:hover { border-color: var(--he-rein); }
   .option:hover svg { transform: translateY(-1px); }
@@ -198,22 +198,21 @@ function reset() {
   @keyframes readout { from { opacity: .3; transform: translateY(3px); } }
 }
 @container lab (width < 520px) {
-  .board { --gap: 3px; padding: 14px; font-size: 12px; }
-  .file { font-size: 14px; }
-  .number { font-size: 38px; }
-  .option { font-size: 13px; }
-  .mark { right: 5px; font-size: 13px; }
+  .board { --gap: var(--space-2); padding: var(--space-12); font-size: var(--type-12); }
+  .file { font-size: var(--type-14); }
+  .option { font-size: var(--type-13); }
+  .mark { right: 5px; font-size: var(--type-13); }
 }
 @container lab (width < 330px) {
-  .board { padding-inline: 12px; }
-  .file { font-size: 13px; }
-  .detail { font-size: 11px; }
+  .board { padding-inline: var(--space-12); }
+  .file { font-size: var(--type-13); }
+  .detail { font-size: var(--type-12); }
 }
 @media (max-height: 600px) {
-  .board { padding-block: 10px; }
-  .sample { padding-bottom: 8px; }
-  .source-path { margin-top: 6px; }
+  .board { padding-block: var(--space-10); }
+  .sample { padding-bottom: var(--space-8); }
+  .source-path { margin-top: var(--space-6); }
   .wires { height: 24px; }
-  .option { padding-block: 10px 7px; }
+  .option { padding-block: var(--space-10) var(--space-8); }
 }
 </style>

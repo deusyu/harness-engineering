@@ -25,15 +25,15 @@
   display: flex;
   align-items: baseline;
   width: 100%;
-  font-size: 13px;
+  font-size: var(--type-13);
   font-weight: 700;
   letter-spacing: .04em;
   color: var(--he-ink-2);
 }
 
 .ha-side-en {
-  margin-left: 7px;
-  font-size: 10px;
+  margin-left: var(--space-8);
+  font-size: var(--type-12);
   font-weight: 400;
   letter-spacing: .08em;
   color: var(--he-ink-3);
@@ -41,7 +41,7 @@
 
 .ha-side-count {
   margin-left: auto;
-  font-size: 10px;
+  font-size: var(--type-12);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--he-ink-3);
@@ -51,7 +51,7 @@
 .ha-side-num {
   display: inline-block;
   min-width: 26px;
-  font-size: 11px;
+  font-size: var(--type-12);
   letter-spacing: 0.06em;
   color: var(--he-ink-3);
   font-variant-numeric: tabular-nums;
@@ -70,7 +70,7 @@
   background-color: var(--he-rein);
 }
 
-:root .VPNavBarTitle a.title { font-size: 18px; font-weight: 600; }
+:root .VPNavBarTitle a.title { font-size: var(--type-18); font-weight: 600; }
 :root .VPNavBar:not(.has-sidebar).top:not(.screen-open) { border-color: transparent; }
 :root .VPNav:has(.top:not(.has-sidebar)) { border-color: transparent; }
 :root .VPNavBar:not(.has-sidebar) .container { max-width: var(--measure); }
@@ -79,7 +79,7 @@
   position: relative;
   color: var(--he-ink-2);
   font-weight: 400;
-  font-size: 15px;
+  font-size: var(--type-15);
 }
 :root .VPNavBarMenu a.VPNavBarMenuLink:is(.active,:hover) { color: var(--he-rein); }
 :root .VPNavBarMenuLink::after {
@@ -100,7 +100,7 @@
   .VPNavBarMenuLink::after { transition: transform .22s var(--ease-out); }
 }
 /* The logo, section links and search share a single baseline on both layouts. */
-:root .VPNavBarTitle .nav-mark { width: 24px; height: 24px; margin-right: 7px; }
+:root .VPNavBarTitle .nav-mark { width: 24px; height: 24px; margin-right: var(--space-8); }
 :root .VPNavBar .DocSearch-Button .DocSearch-Search-Icon {
   top: 0;
   margin: 0;
@@ -110,20 +110,20 @@
 :root .VPNavBar .DocSearch-Button:is(:hover,:focus-visible) { color: var(--he-rein); }
 @media (min-width: 768px) {
   html:root .VPNavBar .content-body {
-    & .menu { order: -1; gap: 8px; }
-    & .search { flex: none; padding-left: 8px; }
+    & .menu { order: -1; gap: var(--space-8); }
+    & .search { flex: none; padding-left: var(--space-8); }
     & .DocSearch-Button {
       justify-content: center;
       background: transparent;
       border: 0;
-      padding: 0 12px;
-      height: 44px;
+      padding: 0 var(--space-12);
+      height: var(--touch);
     }
-    & .DocSearch-Button-Container { gap: 7px; }
+    & .DocSearch-Button-Container { gap: var(--space-8); }
     & .DocSearch-Button-Placeholder {
       padding: 0;
       margin: 0;
-      font: 400 15px/24px var(--vp-font-family-base);
+      font: 400 var(--type-15)/24px var(--vp-font-family-base);
       color: inherit;
     }
     & .DocSearch-Button-Keys { display: none; }
@@ -132,12 +132,12 @@
 
 @media (min-width: 960px) {
   :root .VPNavBar.has-sidebar .container > .title,
-  :root .VPSidebar { padding-right: 24px; }
-  :root .VPSidebar .curtain { margin-right: -24px; }
+  :root .VPSidebar { padding-right: var(--space-24); }
+  :root .VPSidebar .curtain { margin-right: calc(-1 * var(--space-24)); }
   :root .VPSidebar .group { width: auto; }
 }
 @media (max-width: 959px) {
-  :root .VPSidebar { padding-inline: 24px; }
+  :root .VPSidebar { padding-inline: var(--space-24); }
 }
 :root {
   & .VPSidebarItem.is-link .link,
@@ -146,10 +146,10 @@
     display: flex;
     align-items: baseline;
     line-height: 1.6;
-    padding-block: 6px;
+    padding-block: var(--space-6);
     overflow-wrap: anywhere;
   }
-  & .ha-side-num { flex: none; min-width: 26px; padding-right: 8px; white-space: nowrap; }
+  & .ha-side-num { flex: none; min-width: 26px; padding-right: var(--space-8); white-space: nowrap; }
   & .side-caption { flex: 1; min-width: 0; }
   /* A subtitle that does not fit wraps as a unit below the first line.
      The complete text remains available to screen readers and keyboard focus. */
@@ -168,31 +168,31 @@
   & .VPSidebarItem.is-link .link:is(:hover,:focus-visible) .text { color: var(--he-rein); }
 
   /* Close the reading column with a short rule and the author's signature. */
-  & .VPFooter { border: 0; padding: 0 32px 40px; background: var(--he-paper); }
+  & .VPFooter { border: 0; padding: 0 var(--space-32) var(--space-40); background: var(--he-paper); }
   & .VPFooter .container {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
+    gap: var(--space-16);
     max-width: var(--column);
     border-top: 1px solid var(--he-hairline);
-    padding-top: 26px;
+    padding-top: var(--space-24);
     text-align: left;
   }
   & .VPFooter :is(.message,.copyright) {
-    font: 400 15px/1.65 var(--he-serif);
+    font: 400 var(--type-15)/1.65 var(--he-serif);
     color: var(--he-ink-2);
     letter-spacing: .015em;
   }
   & .VPFooter .rights {
     display: block;
-    margin-top: 6px;
-    font-size: 13px;
+    margin-top: var(--space-6);
+    font-size: var(--type-13);
     line-height: 1.9;
     text-wrap: balance;
     color: var(--quiet);
   }
-  & .VPFooter .series { display: block; font-size: 13px; color: var(--quiet); }
+  & .VPFooter .series { display: block; font-size: var(--type-13); color: var(--quiet); }
   & .VPFooter .copyright { white-space: nowrap; }
   & .VPFooter a {
     color: var(--he-rein);
@@ -207,35 +207,33 @@
 }
 @media (max-width: 767px) {
   html:root {
-    --gutter: clamp(16px, 5.2vw, 28px);
-    --vp-nav-height: 56px;
-    & .VPNavBar .wrapper { padding-inline: var(--gutter) calc(var(--gutter) - 16px); }
-    & .VPNavBar .DocSearch-Button { width: 44px; height: 44px; justify-content: center; padding: 0; }
+    & .VPNavBar .wrapper { padding-inline: var(--gutter) calc(var(--gutter) - var(--space-16)); }
+    & .VPNavBar .DocSearch-Button { width: var(--touch); height: var(--touch); justify-content: center; padding: 0; }
     & .VPNavBar .DocSearch-Search-Icon { width: 17px; height: 17px; }
     & .VPNavBar .content-body { column-gap: 0; }
     & .VPNavScreen { padding-inline: var(--gutter); }
-    & .VPNavScreen .container { max-width: 440px; padding-top: 12px; }
-    & .VPNavScreen :is(.VPNavScreenMenuLink,.VPNavScreenAppearance .text) { font-size: 15px; font-weight: 400; }
+    & .VPNavScreen .container { max-width: 440px; padding-top: var(--space-12); }
+    & .VPNavScreen :is(.VPNavScreenMenuLink,.VPNavScreenAppearance .text) { font-size: var(--type-15); font-weight: 400; }
     & .VPNavScreen .appearance { background: var(--tint); }
     & .VPLocalNav { border-color: var(--he-hairline-soft); }
     & .VPLocalNav .VPLocalNavOutlineDropdown { padding: 0; }
     & .VPLocalNav :is(.menu, .VPLocalNavOutlineDropdown button) {
-      padding: 10px var(--gutter);
-      font-size: 13px;
+      padding: var(--space-10) var(--gutter);
+      font-size: var(--type-13);
       font-weight: 400;
     }
     & .VPLocalNav .items { top: 44px; inset-inline: var(--gutter); border-radius: var(--corner-block); }
     & .VPLocalNav .outline-link {
       white-space: normal;
       overflow-wrap: anywhere;
-      padding-block: 9px;
+      padding-block: var(--space-12);
       line-height: 22px;
     }
     & .VPLocalNav .nested .nested { padding-right: 0; }
     & .VPSidebar { padding-inline: var(--gutter); }
-    & .VPSidebarItem.is-link .link .text { font-size: 14px; padding-block: 10px; }
-    & .VPFooter { padding: 0 var(--gutter) 32px; }
-    & .VPFooter .container { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+    & .VPSidebarItem.is-link .link .text { font-size: var(--type-14); padding-block: var(--space-12); }
+    & .VPFooter { padding: 0 var(--gutter) var(--space-32); }
+    & .VPFooter .container { flex-direction: column; align-items: center; text-align: center; gap: var(--space-12); }
     & .VPFooter .rights { max-width: 18em; }
     & .VPFooter .rights span { display: block; }
   }

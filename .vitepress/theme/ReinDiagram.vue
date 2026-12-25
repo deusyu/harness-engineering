@@ -141,18 +141,18 @@ function update(event) {
   display: flex;
   align-items: center;
 }
-.diagram-bar { justify-content: space-between; padding: 6px 16px 0 20px; }
-.gap-readout { gap: 9px; }
-.was { gap: 7px; color: var(--quiet); }
-.reading { color: var(--he-ink); font: 500 21px/1.25 var(--he-serif); font-variant-numeric: lining-nums tabular-nums; }
+.diagram-bar { justify-content: space-between; padding: var(--space-6) var(--space-16) 0 var(--space-20); }
+.gap-readout { gap: var(--space-8); }
+.was { gap: var(--space-8); color: var(--quiet); }
+.reading { color: var(--he-ink); font: 500 var(--type-20)/1.25 var(--he-serif); font-variant-numeric: lining-nums tabular-nums; }
 .warn { color: var(--lab-warning); }
 .pass { color: var(--lab-good); }
-.goal { padding-left: 14px; margin-left: 5px; color: var(--quiet); border-left: 1px solid var(--he-hairline); line-height: 1.15; }
-.zoom, .position-controls button { color: var(--he-rein-strong); min-height: 44px; padding-inline: 5px; }
+.goal { padding-left: var(--space-12); margin-left: var(--space-4); color: var(--quiet); border-left: 1px solid var(--he-hairline); line-height: 1.15; }
+.zoom, .position-controls button { color: var(--he-rein-strong); min-height: var(--touch); padding-inline: var(--space-4); }
 .paper { position: relative; user-select: none; -webkit-user-select: none; overflow: hidden; }
 .paper svg { display: block; width: 100%; min-width: 464px; }
-.paper text { font: 400 11.5px var(--vp-font-family-base); letter-spacing: .06em; fill: var(--quiet); }
-.paper .actor { font-size: 15px; font-weight: 650; letter-spacing: 0; fill: var(--he-ink); }
+.paper text { font: 400 11.5px var(--vp-font-family-base); letter-spacing: .06em; fill: var(--quiet); } /* token-ok: SVG viewBox 单位 */
+.paper .actor { font-size: 15px; font-weight: 650; letter-spacing: 0; fill: var(--he-ink); } /* token-ok: SVG viewBox 单位 */
 .ruler { color: color-mix(in srgb, var(--he-rein) 40%, transparent); }
 .origin.warn text { fill: currentColor; }
 .origin:not(.warn) { color: var(--he-rein-strong); }
@@ -162,17 +162,17 @@ function update(event) {
 .handle { transform-box: fill-box; transform-origin: center; }
 .origin:hover .handle, .origin:active .handle { transform: scale(1.13); }
 .position-controls {
-  margin-inline: 20px;
-  padding-block: 3px;
-  gap: 14px;
+  margin-inline: var(--space-20);
+  padding-block: var(--space-4);
+  gap: var(--space-12);
   border-top: 1px solid var(--he-hairline-soft);
   white-space: nowrap;
 }
-.position-controls button { gap: 4px; margin-inline: -5px; }
+.position-controls button { gap: var(--space-4); margin-inline: calc(-1 * var(--space-4)); }
 .position-controls button:disabled { opacity: .45; }
-.position-controls button span { font-size: 15px; }
+.position-controls button span { font-size: var(--type-15); }
 .position-controls input { flex: 1; min-width: 0; }
-.position-controls output { font: 12px/1.4 var(--mono); color: var(--quiet); }
+.position-controls output { font: var(--type-12)/1.4 var(--mono); color: var(--quiet); }
 .pan-note { display: none; }
 .full svg { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -186,29 +186,29 @@ function update(event) {
   .zoom:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 @container diagram (width >= 570px) {
-  .full text:not(.actor, .origin text) { font-size: 16px; letter-spacing: 0; }
-  .full text.actor:not(.origin text) { font-size: 18px; }
+  .full text:not(.actor, .origin text) { font-size: 16px; letter-spacing: 0; } /* token-ok: SVG viewBox 单位 */
+  .full text.actor:not(.origin text) { font-size: 18px; } /* token-ok: SVG viewBox 单位 */
 }
 @container diagram (width < 570px) {
   .full .paper { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
   .full svg { min-width: 884px; }
-  .pan-note { display: block; position: absolute; top: 14px; left: 16px; color: var(--quiet); font-size: 12px; }
+  .pan-note { display: block; position: absolute; top: 14px; left: 16px; color: var(--quiet); font-size: var(--type-12); }
 }
 @container diagram (width < 448px) {
   .diagram:not(.full) .milestone { display: none; }
-  .diagram-bar { padding: 3px 9px 0 14px; }
-  .reading { font-size: 19px; }
-  .gap-readout { gap: 6px; }
-  .goal { padding-left: 9px; margin-left: 3px; }
-  .position-controls { margin-inline: 14px; gap: 10px; padding-block: 1px; }
-  .position-controls button { gap: 2px; }
+  .diagram-bar { padding: var(--space-4) var(--space-8) 0 var(--space-12); }
+  .reading { font-size: var(--type-18); }
+  .gap-readout { gap: var(--space-6); }
+  .goal { padding-left: var(--space-8); margin-left: var(--space-4); }
+  .position-controls { margin-inline: var(--space-12); gap: var(--space-10); padding-block: 1px; }
+  .position-controls button { gap: var(--space-2); }
 }
 @container diagram (width < 340px) {
   .position-controls output { display: none; }
-  .diagram-bar { font-size: 12px; padding-inline: 10px 5px; }
-  .reading { font-size: 17px; }
-  .was { gap: 3px; }
-  .gap-readout { gap: 4px; }
-  .goal { padding-left: 6px; }
+  .diagram-bar { font-size: var(--type-12); padding-inline: var(--space-10) var(--space-4); }
+  .reading { font-size: var(--type-17); }
+  .was { gap: var(--space-4); }
+  .gap-readout { gap: var(--space-4); }
+  .goal { padding-left: var(--space-6); }
 }
 </style>

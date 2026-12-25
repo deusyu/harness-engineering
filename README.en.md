@@ -14,7 +14,7 @@
 
 [Write the eighth test in 30 seconds](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab) to decide what counts as a line, or [follow Ralph through four iterations](practice/01-ralph-demo/README.md). Both links are in Chinese.
 
-**This archive is itself a worked example of harness engineering**: every directory has an `AGENTS.md` as its map, and the C1–C14 mechanical checks in [`scripts/check-consistency.sh`](scripts/check-consistency.sh) are enforced by a pre-commit hook and CI (`consistency / check`).
+**This archive is itself a worked example of harness engineering**: every directory has an `AGENTS.md` as its map, and the C1–C15 mechanical checks in [`scripts/check-consistency.sh`](scripts/check-consistency.sh) are enforced by a pre-commit hook and CI (`consistency / check`).
 
 Listed in [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational) under Tutorials & Educational — [maintainer's note](https://github.com/ai-boost/awesome-harness-engineering/pull/460#issuecomment-7096382171): "The translations archive plus the repo's own AGENTS.md/CI consistency checks make it a solid worked example for the section."
 
@@ -250,7 +250,7 @@ The "Ralph Wiggum Loop" is the core implementation pattern of Harness Engineerin
 
 ## 🛠️ Development Notes
 
-The repo ships with a consistency checker, `scripts/check-consistency.sh`, guarding against count and fidelity drift across fourteen layers of checks:
+The repo ships with a consistency checker, `scripts/check-consistency.sh`, guarding against count and fidelity drift across fifteen layers of checks:
 
 - **C1-C2** — `references/articles.md` article count + its 4 downstream claim sites (README × 2 badges, `prompts/deep-research-tracker.md` header, `references/AGENTS.md` overview)
 - **C3** — actual `*.md` file counts in `concepts/` / `thinking/` / `feedback/` match the README "X 篇" claims
@@ -270,6 +270,7 @@ The repo ships with a consistency checker, `scripts/check-consistency.sh`, guard
   - `npm run docs:verify:dist` also checks image URLs in Open Graph, X and existing structured data, plus dimensions, content hashes and alt text.
   - `npm run docs:verify:dist` checks that the cover, article titles and reading controls render in static HTML. It checks homepage exports, one Markdown copy per page, working links and images in those copies, and the absence of symlinks and preview controls.
   - If the sailboat image fails to load, the homepage shows the rein illustration. `npm run docs:verify:rein` checks that labels clear the curve by at least 6 viewBox units, nodes sit on the curve, and labels neither overlap nor overflow the viewBox.
+- **C15** — Site styles use only the design tokens and breakpoints defined in [`DESIGN.md`](DESIGN.md). Hard-coded spacing, type sizes and corner radii fail the check; exceptions need a reason on the same line. `npm run docs:verify:design` opens the built site in Chrome, checks overflow, alignment, minimum type size, touch height and line length, and saves screenshots for review.
 
 **Enable the pre-commit hook after first clone:**
 
@@ -277,7 +278,7 @@ The repo ships with a consistency checker, `scripts/check-consistency.sh`, guard
 git config core.hooksPath .githooks
 ```
 
-Once enabled, every commit touching the README, `AGENTS.md`, `references/articles.md`, `references/AGENTS.md`, `index.md`, `.vitepress/`, `scripts/check-consistency.sh`, or any `*.md` (nested included) under `concepts/` / `thinking/` / `feedback/` / `works/` / `practice/` / `tools/` / `prompts/` runs the checks automatically; staging a symlink at any path is rejected outright (the repo-wide C14 ban, judged on the staged state). Unrelated commits are left alone.
+Once enabled, every commit touching the README, `AGENTS.md`, `references/articles.md`, `references/AGENTS.md`, `index.md`, `.vitepress/`, `DESIGN.md`, `scripts/check-consistency.sh`, the C15 checker and its baseline, or any `*.md` (nested included) under `concepts/` / `thinking/` / `feedback/` / `works/` / `practice/` / `tools/` / `prompts/` runs the checks automatically; staging a symlink at any path is rejected outright (the repo-wide C14 ban, judged on the staged state). Unrelated commits are left alone.
 
 **Run manually:** `bash scripts/check-consistency.sh`
 
@@ -289,7 +290,7 @@ See the "机械化检查" section of the root `AGENTS.md` for details.
 
 > This archive now curates itself.
 >
-> Bringing in outside research no longer runs on vibes — it follows a pipeline frozen into a skill, [`curate-research`](.claude/skills/curate-research/SKILL.md): review is automated by parallel agents (the feedback loop), `scripts/check-consistency.sh` keeps counts and fidelity from drifting via C1–C14 (the mechanical rail), and whether something gets in is always a human gate (humans steer, agents execute).
+> Bringing in outside research no longer runs on vibes — it follows a pipeline frozen into a skill, [`curate-research`](.claude/skills/curate-research/SKILL.md): review is automated by parallel agents (the feedback loop), `scripts/check-consistency.sh` keeps counts and fidelity from drifting via C1–C15 (the mechanical rail), and whether something gets in is always a human gate (humans steer, agents execute).
 >
 > So the constraints themselves became the product — exactly what [concepts/07-spec-as-product.md](concepts/07-spec-as-product.md) argues, except this time the subject is the repo itself.
 

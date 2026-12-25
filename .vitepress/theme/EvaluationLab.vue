@@ -118,7 +118,7 @@ function advance() {
 
 <style scoped>
 .sample {
-  padding: 16px 20px 0;
+  padding: var(--space-16) var(--space-20) 0;
   background: var(--tint);
   border-radius: var(--corner-block);
   color: var(--he-ink-2);
@@ -131,10 +131,10 @@ function advance() {
   display: grid;
   grid-template-columns: max-content max-content;
   grid-template-rows: 44px 44px;
-  margin: 14px 0 18px;
-  padding-left: 16px;
+  margin: var(--space-16) 0;
+  padding-left: var(--space-16);
   border-left: 2px solid var(--lab-track);
-  font: 17px/1.4 var(--mono);
+  font: var(--type-17)/1.4 var(--mono);
   color: var(--he-ink);
   white-space: nowrap;
   font-variant-ligatures: none;
@@ -145,7 +145,7 @@ function advance() {
   flex-direction: column;
   justify-content: center;
   min-height: 88px;
-  font: 14px/1.8 var(--mono);
+  font: var(--type-14)/1.8 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -155,8 +155,8 @@ function advance() {
 .line button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--touch);
+  height: var(--touch);
   color: var(--he-rein-strong);
   touch-action: manipulation;
 }
@@ -165,33 +165,33 @@ function advance() {
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 7px;
+  border-radius: var(--corner-block);
   background: var(--he-rein-soft);
-  font: 20px/1 var(--vp-font-family-base);
+  font: var(--type-20)/1 var(--vp-font-family-base);
 }
 .line button[aria-pressed=false] span {
   background: transparent;
   border: 1px dashed var(--quiet);
-  font-size: 16px;
+  font-size: var(--type-16);
 }
 .results {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding-block: 15px;
+  padding-block: var(--space-16);
   border-top: 1px solid var(--he-hairline-soft);
 }
-.count { justify-content: space-between; gap: 3px; }
-.count:first-child { padding-right: 24px; }
-.count + .count { padding-left: 24px; border-left: 1px solid var(--he-hairline); }
-.reading { gap: 5px; color: var(--he-ink); white-space: nowrap; }
+.count { justify-content: space-between; gap: var(--space-4); }
+.count:first-child { padding-right: var(--space-24); }
+.count + .count { padding-left: var(--space-24); border-left: 1px solid var(--he-hairline); }
+.reading { gap: var(--space-4); color: var(--he-ink); white-space: nowrap; }
 .number {
-  font: 500 23px/1.25 var(--he-serif);
+  font: 500 var(--type-24)/1.25 var(--he-serif);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.verdict { margin-left: 6px; font-weight: 550; }
+.verdict { margin-left: var(--space-6); font-weight: 550; }
 .warn .reading { color: var(--lab-warning); }
 .pass .reading { color: var(--lab-good); }
-.criteria { justify-content: center; padding-top: 12px; gap: 14px; font-size: 14px; }
+.criteria { justify-content: center; padding-top: var(--space-12); gap: var(--space-12); font-size: var(--type-14); }
 @media (hover: hover) {
   .line button:hover span { transform: scale(1.08); color: var(--he-ink); }
 }
@@ -203,30 +203,30 @@ function advance() {
 }
 @container lab (width < 590px) {
   .count { flex-direction: column; align-items: flex-start; }
-  .count:first-child { padding-right: 14px; }
-  .count + .count { padding-left: 16px; }
-  .sample { padding: 12px 14px 0; }
-  .text { font-size: 16px; margin-block: 10px 14px; padding-left: 10px; }
-  .results { padding-block: 11px; }
-  .criteria { padding-top: 6px; }
+  .count:first-child { padding-right: var(--space-12); }
+  .count + .count { padding-left: var(--space-16); }
+  .sample { padding: var(--space-12) var(--space-12) 0; }
+  .text { font-size: var(--type-16); margin-block: var(--space-10) var(--space-12); padding-left: var(--space-10); }
+  .results { padding-block: var(--space-12); }
+  .criteria { padding-top: var(--space-6); }
 }
 @container lab (width < 360px) {
-  .criteria { gap: 8px; font-size: 13px; }
-  .sample { font-size: 12px; padding-inline: 12px; }
-  .count:first-child { padding-right: 5px; }
-  .count + .count { padding-left: 10px; }
-  .number { font-size: 21px; }
+  .criteria { gap: var(--space-8); font-size: var(--type-13); }
+  .sample { font-size: var(--type-12); padding-inline: var(--space-12); }
+  .count:first-child { padding-right: var(--space-4); }
+  .count + .count { padding-left: var(--space-10); }
+  .number { font-size: var(--type-20); }
 }
 /* 小屏合行时保留两个 44px 的触控区，按常规字宽排样本。 */
 @container lab (width < 345px) {
-  .text { font-family: var(--vp-font-family-base); font-size: min(16px, 5.2cqi); }
+  .text { font-family: var(--vp-font-family-base); font-size: min(var(--type-16), 5.2cqi); }
 }
 @container lab (width < 400px) {
-  .text.test { padding-left: 6px; font-size: clamp(12px, 4cqi, 14px); letter-spacing: -.025em; }
+  .text.test { padding-left: var(--space-6); font-size: clamp(var(--type-12), 4cqi, var(--type-14)); letter-spacing: -.025em; }
 }
 @media (max-height: 600px) {
-  .sample { padding-top: 8px; }
-  .text { margin-block: 4px 6px; }
-  .results { padding-block: 6px; }
+  .sample { padding-top: var(--space-8); }
+  .text { margin-block: var(--space-4) var(--space-6); }
+  .results { padding-block: var(--space-6); }
 }
 </style>

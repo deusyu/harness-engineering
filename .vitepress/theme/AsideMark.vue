@@ -11,8 +11,8 @@
 
 <style>
 .ha-aside-mark {
-  margin-top: 28px;
-  padding-top: 18px;
+  margin-top: var(--space-28);
+  padding-top: var(--space-16);
   border-top: 1px solid var(--he-hairline-soft);
 }
 
@@ -23,8 +23,8 @@
 
 .ha-aside-mark span {
   display: block;
-  margin-top: 8px;
-  font-size: 10px;
+  margin-top: var(--space-8);
+  font-size: var(--type-12);
   letter-spacing: 0.12em;
   color: var(--he-ink-3);
 }

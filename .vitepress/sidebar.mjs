@@ -4,7 +4,7 @@
  * 注意：本文件不能带 shebang——VitePress 用 esbuild 打包 config.ts 时会把
  * 本文件拼接进 bundle，`#!` 不在文件首字节即语法错误。
  *
- * 本仓库的方法论是机械化一致性检查（C1–C14），手写侧边栏会成为检查覆盖
+ * 本仓库的方法论是机械化一致性检查（C1–C15），手写侧边栏会成为检查覆盖
  * 不到的漂移面。因此：
  *   - 侧边栏永远不手写。新增内容文件自动进入侧边栏；works/ 下未匹配到
  *     任何分组前缀的新文件落入「社区博客」兜底组 —— 宁可分组不准，
@@ -39,6 +39,7 @@ export const SRC_EXCLUDE = [
   'README.md',
   'README.en.md',
   'CLAUDE.md',
+  'DESIGN.md',
   'translate/**',
   'private/**',
   'output/**',
@@ -223,7 +224,7 @@ export function findForbiddenSymlinks() {
 /** SRC_EXCLUDE 的谓词形式：collectPublishedFiles 用它判断一个文件是否被站点排除。 */
 function isExcludedFromSite(rel) {
   if (path.basename(rel) === 'AGENTS.md') return true
-  if (rel === 'README.md' || rel === 'README.en.md' || rel === 'CLAUDE.md') return true
+  if (['README.md', 'README.en.md', 'CLAUDE.md', 'DESIGN.md'].includes(rel)) return true
   return ['translate/', 'private/', 'output/', '.claude/'].some((p) => rel.startsWith(p))
 }
 

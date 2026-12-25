@@ -111,7 +111,7 @@ function reset() {
 
 <style scoped>
 .sheet {
-  padding: 16px 20px 18px;
+  padding: var(--space-16) var(--space-20);
   border-radius: var(--corner-block);
   background: var(--tint);
   color: var(--quiet);
@@ -120,11 +120,11 @@ function reset() {
 }
 .legend, .nav, .position, .options, .options label, .modes { display: flex; align-items: center; }
 .legend, .nav, .position { justify-content: space-between; }
-.legend { gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.legend { gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-12); }
 .legend span:first-child { color: var(--he-rein-strong); font-weight: 500; }
-.viewport, .receipt { border-radius: 7px; background: var(--he-paper); }
+.viewport, .receipt { border-radius: var(--corner-block); background: var(--he-paper); }
 .viewport { position: relative; height: calc(var(--measured) + 41px); }
-.nav { height: 45px; padding-inline: 12px; border-bottom: 1px solid var(--he-hairline-soft); }
+.nav { height: 45px; padding-inline: var(--space-12); border-bottom: 1px solid var(--he-hairline-soft); }
 .target, .position { position: absolute; inset-inline: 12px; color: var(--he-rein-strong); }
 .target { top: var(--target); border-top: 1px dashed currentColor; }
 .target span { position: absolute; right: 0; bottom: 2px; line-height: 18px; }
@@ -136,43 +136,43 @@ function reset() {
   border-left: 1px solid;
   border-bottom: 1px solid;
 }
-.position { top: var(--measured); border-top: 1px solid var(--he-hairline); padding-top: 3px; }
+.position { top: var(--measured); border-top: 1px solid var(--he-hairline); padding-top: var(--space-4); }
 .position.offset { color: var(--lab-warning); }
-.position span:first-child { font: 500 16px/1.5 var(--he-serif); color: var(--he-ink); }
+.position span:first-child { font: 500 var(--type-16)/1.5 var(--he-serif); color: var(--he-ink); }
 .empty { display: grid; place-items: center; height: 100%; }
-.options, .modes { justify-content: center; font-size: 14px; }
-.options { gap: 0 24px; flex-wrap: wrap; padding-top: 10px; }
-.options label { min-height: 44px; gap: 8px; cursor: pointer; }
+.options, .modes { justify-content: center; font-size: var(--type-14); }
+.options { gap: 0 var(--space-24); flex-wrap: wrap; padding-top: var(--space-10); }
+.options label { min-height: var(--touch); gap: var(--space-8); cursor: pointer; }
 .options input { width: 17px; height: 17px; margin: 0; accent-color: var(--he-rein); cursor: pointer; }
 .options input:focus-visible { outline-offset: 3px; }
-.modes { padding-bottom: 10px; }
+.modes { padding-bottom: var(--space-10); }
 .modes .switcher { grid-template-columns: repeat(3, 1fr); }
 .modes .switcher::after { width: calc((100% - 6px) / 3); transform: translateX(calc(var(--mode) * 100%)); }
-.receipt { padding: 4px 14px; }
+.receipt { padding: var(--space-4) var(--space-12); }
 .entry {
   display: grid;
   grid-template-columns: 2.2em 1fr;
-  gap: 12px;
+  gap: var(--space-12);
   align-items: baseline;
-  padding-block: 8px;
-  font-size: 14px;
+  padding-block: var(--space-8);
+  font-size: var(--type-14);
   color: var(--he-ink-2);
 }
 .entry + .entry { border-top: 1px solid var(--he-hairline-soft); }
 .entry span:first-child { font-size: var(--caption); color: var(--quiet); }
-.entry:first-child span:last-child { font: 500 17px/1.5 var(--he-serif); color: var(--he-ink); }
+.entry:first-child span:last-child { font: 500 var(--type-17)/1.5 var(--he-serif); color: var(--he-ink); }
 @media (prefers-reduced-motion: no-preference) {
   .position { transition: color .14s; }
 }
 @container lab (width < 520px) {
-  .sheet { padding: 12px 14px 14px; }
-  .modes { padding-bottom: 6px; }
-  .options { padding-top: 6px; }
+  .sheet { padding: var(--space-12); }
+  .modes { padding-bottom: var(--space-6); }
+  .options { padding-top: var(--space-6); }
 }
 @container lab (width < 360px) {
-  .sheet { padding-inline: 12px; font-size: 12px; }
-  .options, .entry { gap: 10px; font-size: 13px; }
-  .modes .switcher button { padding-inline: 8px; }
-  .receipt { padding-inline: 10px; }
+  .sheet { padding-inline: var(--space-12); font-size: var(--type-12); }
+  .options, .entry { gap: var(--space-10); font-size: var(--type-13); }
+  .modes .switcher button { padding-inline: var(--space-8); }
+  .receipt { padding-inline: var(--space-10); }
 }
 </style>

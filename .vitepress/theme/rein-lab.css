@@ -2,15 +2,15 @@
   display: flex;
   align-items: center;
 }
-.comparison, .rules, .history { font-size: 14px; padding-top: 12px; }
+.comparison, .rules, .history { font-size: var(--type-14); padding-top: var(--space-12); }
 .comparison { display: flex; justify-content: center; }
-.rules { display: grid; grid-template-columns: auto 1fr; column-gap: 26px; }
-.cases, .minimum { gap: 14px; }
-.minimum { min-height: 44px; }
+.rules { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-24); }
+.cases, .minimum { gap: var(--space-12); }
+.minimum { min-height: var(--touch); }
 .minimum output { min-width: 3.8em; font-variant-numeric: tabular-nums; text-align: right; color: var(--he-rein-strong); }
 .minimum input { flex: 1; width: 0; }
-.choices { grid-column: 1 / -1; gap: 0 24px; flex-wrap: wrap; }
-.choices label { gap: 8px; cursor: pointer; min-height: 44px; }
+.choices { grid-column: 1 / -1; gap: 0 var(--space-24); flex-wrap: wrap; }
+.choices label { gap: var(--space-8); cursor: pointer; min-height: var(--touch); }
 .choices input {
   appearance: none;
   display: grid;
@@ -19,7 +19,7 @@
   height: 17px;
   margin: 0;
   border: 1px solid var(--quiet);
-  border-radius: 4px;
+  border-radius: var(--corner-small);
   cursor: pointer;
 }
 .choices input:checked { background: var(--he-rein); border-color: var(--he-rein); }
@@ -31,19 +31,19 @@
   border-width: 0 1.6px 1.6px 0;
   transform: translateY(-1px) rotate(45deg);
 }
-.history { flex-wrap: wrap; min-height: 56px; gap: 0 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.history > span { gap: 10px; white-space: nowrap; opacity: 0; }
+.history { flex-wrap: wrap; min-height: 56px; gap: 0 var(--space-10); font-size: var(--type-13); font-variant-numeric: tabular-nums; }
+.history > span { gap: var(--space-10); white-space: nowrap; opacity: 0; }
 .history .vpi-arrow-right { opacity: .5; }
 .history .reached { opacity: 1; color: var(--he-rein-strong); font-weight: 550; }
 .history .reached .vpi-arrow-right { opacity: 1; }
 .history button {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--touch);
   color: var(--he-rein-strong);
   font-size: inherit;
   margin-left: auto;
-  min-width: 44px;
+  min-width: var(--touch);
   justify-content: flex-end;
 }
 .history button:disabled { visibility: hidden; }
@@ -54,7 +54,7 @@
   appearance: none;
   margin: 0;
   min-width: 0;
-  height: 44px;
+  height: var(--touch);
   background: var(--rail) center / 100% 3px no-repeat;
   cursor: pointer;
   touch-action: pan-y;
@@ -94,14 +94,14 @@
   .cases { justify-content: space-between; }
 }
 @container lab (width < 520px) {
-  .history, .comparison, .rules { padding-top: 6px; }
-  .history { gap: 3px 7px; min-height: 50px; }
-  .history > span { gap: 6px; }
-  .history button { font-size: 12px; }
+  .history, .comparison, .rules { padding-top: var(--space-6); }
+  .history { gap: var(--space-4) var(--space-6); min-height: 50px; }
+  .history > span { gap: var(--space-6); }
+  .history button { font-size: var(--type-12); }
 }
 @container lab (width < 360px) {
-  .choices, .cases, .minimum { font-size: 13px; }
-  .history { font-size: 12px; gap: 0 5px; }
-  .history > span { gap: 4px; }
-  .choices { gap: 16px; }
+  .choices, .cases, .minimum { font-size: var(--type-13); }
+  .history { font-size: var(--type-12); gap: 0 var(--space-4); }
+  .history > span { gap: var(--space-4); }
+  .choices { gap: var(--space-16); }
 }

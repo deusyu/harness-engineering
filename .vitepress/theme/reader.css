@@ -1,17 +1,3 @@
-/* Typography choices affect prose, never the frontispiece, navigation or code. */
-html:root {
-  --prose: var(--vp-font-family-base);
-  --body-size: 17px;
-  --leading: 32px;
-  --para: 18px;
-  --subhead: 24px;
-  --quote: 17px;
-}
-html:root[data-book-body] {
-  --prose: var(--he-serif);
-  --body-size: 18px;
-  --leading: 34px;
-}
 :root {
   & .book-head, & .book-tools, & .book-head .ha-docmeta {
     display: flex;
@@ -20,19 +6,19 @@ html:root[data-book-body] {
   & .book-head {
     justify-content: space-between;
     flex-wrap: wrap;
-    padding-bottom: 12px;
+    padding-bottom: var(--space-12);
     border-bottom: 1px solid var(--he-hairline);
-    margin-bottom: 28px;
-    gap: 4px 24px;
+    margin-bottom: var(--space-28);
+    gap: var(--space-4) var(--space-24);
     color: var(--quiet);
     font-size: var(--caption);
     line-height: 28px;
   }
-  & .book-head .ha-docmeta { gap: 8px; letter-spacing: .02em; }
+  & .book-head .ha-docmeta { gap: var(--space-8); letter-spacing: .02em; }
   & .ha-crumb-root { color: var(--he-rein); font-weight: 600; }
   & .ha-crumb-num { font-variant-numeric: tabular-nums; }
-  & .book-head .ha-docmeta-right { display: flex; gap: 16px; margin-left: 8px; white-space: nowrap; letter-spacing: 0; }
-  & .book-tools { gap: 14px; font-size: var(--caption); }
+  & .book-head .ha-docmeta-right { display: flex; gap: var(--space-16); margin-left: var(--space-8); white-space: nowrap; letter-spacing: 0; }
+  & .book-tools { gap: var(--space-16); font-size: var(--caption); }
   & .book-tools button { position: relative; color: var(--quiet); }
   & .book-tools :is(button:hover,button[aria-pressed=true],.book-focus[aria-expanded=false]) { color: var(--he-rein); }
   & .book-tools button::after {
@@ -44,22 +30,22 @@ html:root[data-book-body] {
     transform: scaleX(0);
   }
   & .book-tools :is(button[aria-pressed=true],.book-focus[aria-expanded=false])::after { transform: scaleX(1); }
-  & .book-tools .book-focus { margin-left: 14px; }
+  & .book-tools .book-focus { margin-left: var(--space-16); }
   & .book-focus::before {
     content: '';
     position: absolute;
     top: 25%;
     bottom: 25%;
-    left: -14px;
+    left: calc(-1 * var(--space-16));
     border-left: 1px solid var(--he-hairline);
   }
 
   /* Reduce competition from the two navigations while retaining both directories. */
   & .VPSidebar { border-color: var(--he-hairline-soft); }
   & .VPSidebarItem.level-1 .item .text {
-    font-size: 13px;
+    font-size: var(--type-13);
     line-height: 1.7;
-    padding-block: 5px;
+    padding-block: var(--space-6);
     font-weight: 400;
     color: var(--quiet);
     text-wrap: pretty;
@@ -67,7 +53,7 @@ html:root[data-book-body] {
   & .VPSidebarItem.level-1:is(.is-active,:hover) > .item .text,
   & .VPDocAsideOutline .outline-link.active { font-weight: 550; color: var(--he-rein); }
   & .VPDocAsideOutline .content { border-color: var(--he-hairline-soft); }
-  & .VPDocAsideOutline .outline-link { font-size: 13px; font-weight: 400; }
+  & .VPDocAsideOutline .outline-link { font-size: var(--type-13); font-weight: 400; }
   & .VPDocAsideOutline .outline-title { font-size: var(--caption); font-weight: 550; }
 
   & .vp-doc ul > li::marker { color: var(--he-rein); }
@@ -91,15 +77,15 @@ html:root[data-book-body] {
     overflow-wrap: anywhere;
   }
   & .vp-doc h1 {
-    font-size: clamp(28px, 2.4vw, 34px);
+    font-size: var(--type-h1);
     line-height: 1.45;
-    margin: 0 0 24px;
+    margin: 0 0 var(--space-24);
     text-wrap: balance;
   }
   & .vp-doc h2 {
     font-size: var(--subhead);
     line-height: 1.5;
-    margin: 48px 0 16px;
+    margin: var(--space-48) 0 var(--space-16);
     padding: 0;
     border: 0;
   }
@@ -108,28 +94,28 @@ html:root[data-book-body] {
     content: counter(ha-sec, decimal-leading-zero);
     display: inline-block;
     color: var(--he-rein);
-    font: italic 16px/1.4 Georgia, serif;
+    font: italic var(--type-16)/1.4 Georgia, serif;
     letter-spacing: .01em;
-    margin: 0 14px 0 0;
+    margin: 0 var(--space-12) 0 0;
     vertical-align: .1em;
   }
   & .vp-doc h2 .header-anchor { top: 0; }
-  & .vp-doc h3 { font-size: 20px; line-height: 1.6; margin: 32px 0 10px; }
-  & .vp-doc h2 + h3 { margin-top: 20px; }
-  & .vp-doc h4 { font: 600 17px/1.65 var(--vp-font-family-base); margin-top: 26px; }
+  & .vp-doc h3 { font-size: var(--type-20); line-height: 1.6; margin: var(--space-32) 0 var(--space-10); }
+  & .vp-doc h2 + h3 { margin-top: var(--space-20); }
+  & .vp-doc h4 { font: 600 var(--type-17)/1.65 var(--vp-font-family-base); margin-top: var(--space-24); }
   & .vp-doc :is(p,li) { line-height: var(--leading); text-wrap: pretty; }
   & .vp-doc :is(p,ul,ol,blockquote) { margin-block: var(--para); }
   & .vp-doc :is(h2,h3,h4) + :is(p,ul,ol,blockquote) { margin-top: 0; }
-  & .vp-doc :is(li,blockquote) :is(p,ul,ol) { margin-block: 6px; }
-  & .vp-doc li + li { margin-top: 6px; }
+  & .vp-doc :is(li,blockquote) :is(p,ul,ol) { margin-block: var(--space-6); }
+  & .vp-doc li + li { margin-top: var(--space-6); }
   & .vp-doc blockquote {
     border-left: 2px solid color-mix(in srgb, var(--he-rein) 55%, var(--he-paper));
-    padding-left: 20px;
+    padding-left: var(--space-20);
     color: var(--he-ink-2);
     font-family: var(--he-serif);
   }
   & .vp-doc blockquote p { font-size: var(--quote); line-height: 1.85; text-wrap: balance; }
-  & .vp-doc h1 + blockquote p { font: 400 14px/1.85 var(--vp-font-family-base); color: var(--quiet); }
+  & .vp-doc h1 + blockquote p { font: 400 var(--type-14)/1.85 var(--vp-font-family-base); color: var(--quiet); }
   & .vp-doc :is(a, :not(pre) > code) { overflow-wrap: anywhere; }
   & .vp-doc :not(pre) > code {
     background: var(--tint);
@@ -137,36 +123,36 @@ html:root[data-book-body] {
     padding: .13em .3em;
     border-radius: var(--corner-small);
   }
-  & .vp-doc div[class*='language-'] { margin-block: 24px; border: 0; background: var(--tint); }
+  & .vp-doc div[class*='language-'] { margin-block: var(--space-24); border: 0; background: var(--tint); }
   & .vp-doc :is(div[class*='language-'], .custom-block, table) { border-radius: var(--corner-block); }
   & .vp-doc .vp-code-group div[class*='language-'] { border-start-start-radius: 0; border-start-end-radius: 0; }
-  & .vp-doc pre code { font: 400 14px/1.8 var(--mono); }
+  & .vp-doc pre code { font: 400 var(--type-14)/1.8 var(--mono); }
   & .vp-doc :is(table,pre) { max-width: 100%; overflow-x: auto; }
-  & .vp-doc table { margin-block: 24px; font-family: var(--vp-font-family-base); }
+  & .vp-doc table { margin-block: var(--space-24); font-family: var(--vp-font-family-base); }
   & .vp-doc :is(td,th) {
-    padding: 12px 16px;
+    padding: var(--space-12) var(--space-16);
     border: 0;
     border-bottom: 1px solid var(--he-hairline-soft);
-    font-size: 14px;
+    font-size: var(--type-14);
     line-height: 1.75;
     vertical-align: top;
     min-width: 6em;
   }
   & .vp-doc th { font-family: inherit; background: var(--tint); }
   & .vp-doc td :is(p,li) { line-height: 1.75; }
-  & .vp-doc img { margin: 28px auto; }
-  & .vp-doc hr { margin: 36px 0; border-color: var(--he-hairline-soft); }
+  & .vp-doc img { margin: var(--space-28) auto; }
+  & .vp-doc hr { margin: var(--space-36) 0; border-color: var(--he-hairline-soft); }
   & .vp-doc hr + h2 { margin-top: 0; }
   & .VPDocFooter .pager { min-width: 0; }
   & .VPDocFooter .pager-link {
     border-radius: var(--corner-block);
     border-color: var(--he-hairline);
-    padding: 16px 20px;
+    padding: var(--space-16) var(--space-20);
   }
   & .VPDocFooter .pager-link .desc { color: var(--quiet); font-weight: 400; }
   & .VPDocFooter .pager-link .title {
-    margin-top: 4px;
-    font: 600 17px/1.6 var(--he-serif);
+    margin-top: var(--space-4);
+    font: 600 var(--type-17)/1.6 var(--he-serif);
     color: var(--he-ink);
     overflow-wrap: anywhere;
   }
@@ -181,12 +167,12 @@ html:root[data-book-body] {
     & :is(.VPSidebar, .VPDoc .aside, .VPLocalNav) { display: none; }
     & .VPContent.has-sidebar { padding-inline: 0; }
     & .VPDoc .content { padding-inline: 0; min-width: 0; }
-    & .VPDoc .content-container { max-width: 688px; }
+    & .VPDoc .content-container { max-width: var(--reading); }
     & .VPNavBar.has-sidebar .divider { padding-left: 0; }
     & .VPNavBarTitle.has-sidebar a.title { border-color: transparent; }
   }
 }
-@media (max-width: 1199px) {
+@media (max-width: 1199px) { /* token-ok: 侧栏展开、正文最窄的区间，元信息只留一项 */
   :root .book-head .ha-docmeta-right span + span { display: none; }
 }
 @media (max-width: 959px) {
@@ -194,51 +180,44 @@ html:root[data-book-body] {
 }
 @media (max-width: 767px) {
   html:root {
-    --subhead: 21px;
-    --body-size: 16px;
-    --leading: 30px;
-    --quote: 16px;
-    --para: 16px;
-    & .VPDoc { padding: 12px var(--gutter) 40px; }
+    & .VPDoc { padding: var(--space-12) var(--gutter) var(--space-40); }
     & .VPDoc .content { padding-bottom: 0; }
-    & .book-head { align-items: center; gap: 0 8px; padding-bottom: 6px; margin-bottom: 20px; }
-    & .book-head .ha-docmeta { gap: 4px; font-size: 12px; line-height: 22px; letter-spacing: 0; }
+    & .book-head { align-items: center; gap: 0 var(--space-8); padding-bottom: var(--space-6); margin-bottom: var(--space-20); }
+    & .book-head .ha-docmeta { gap: var(--space-4); font-size: var(--type-12); line-height: 22px; letter-spacing: 0; }
     & .book-head .ha-crumb-root, & .book-head .ha-crumb-root + span { display: none; }
-    & .book-tools { gap: 2px; margin-right: -8px; font-size: 14px; }
-    & .book-tools button { min-width: 44px; line-height: 44px; }
+    & .book-tools { gap: var(--space-2); margin-right: calc(-1 * var(--space-8)); font-size: var(--type-14); }
+    & .book-tools button { min-width: var(--touch); line-height: var(--touch); }
     & .book-tools button::after { inset: auto 8px 5px; }
     & .vp-doc h1 {
-      font-size: clamp(23px, 6.5vw, 28px);
       line-height: 1.42;
-      margin-bottom: 16px;
+      margin-bottom: var(--space-16);
       word-break: keep-all;
       text-wrap: pretty;
     }
-    & .vp-doc h2 { margin-top: 32px; margin-bottom: 12px; }
-    & .vp-doc h2::before { font-size: 15px; margin-right: 10px; }
-    & .vp-doc h3 { margin-top: 24px; font-size: 18px; }
+    & .vp-doc h2 { margin-top: var(--space-32); margin-bottom: var(--space-12); }
+    & .vp-doc h2::before { font-size: var(--type-15); margin-right: var(--space-10); }
+    & .vp-doc h3 { margin-top: var(--space-24); font-size: var(--type-18); }
     & .vp-doc :is(h2,h3) { line-break: strict; }
     & .vp-doc .book-term {
       display: block;
-      margin: 4px 0 0 -.5em;
+      margin: var(--space-4) 0 0 -.5em;
       color: var(--quiet);
       font: 400 .78em/1.5 var(--he-serif);
       letter-spacing: 0;
       text-wrap: balance;
     }
-    & .vp-doc blockquote { padding-left: 12px; }
+    & .vp-doc blockquote { padding-left: var(--space-12); }
     & .vp-doc blockquote p { text-wrap: pretty; }
     & .vp-doc :is(ul,ol) { padding-left: 1.2em; }
     & .vp-doc div[class*='language-'] { margin-inline: 0; }
-    & .vp-doc pre code { font-size: 13px; padding-inline: 16px; }
-    & .vp-doc :is(td,th) { padding: 10px 12px; min-width: 7em; }
-    & .VPDocFooter .pager-link { padding: 14px 16px; }
-    & .VPDocFooter .pager-link .title { font-size: 16px; text-wrap: pretty; }
+    & .vp-doc pre code { font-size: var(--type-13); padding-inline: var(--space-16); }
+    & .vp-doc :is(td,th) { padding: var(--space-10) var(--space-12); min-width: 7em; }
+    & .VPDocFooter .pager-link { padding: var(--space-16); }
+    & .VPDocFooter .pager-link .title { font-size: var(--type-16); text-wrap: pretty; }
   }
-  html:root[data-book-body] { --body-size: 17px; --leading: 32px; }
 }
-@media (max-width: 359px) {
-  html:root .book-head .ha-docmeta-right { margin-left: 2px; }
+@media (max-width: 374px) {
+  html:root .book-head .ha-docmeta-right { margin-left: var(--space-2); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

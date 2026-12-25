@@ -11,8 +11,9 @@ set -u
 # scripts/check-consistency.sh sources: C1-C13 read the README/AGENTS/tracker,
 # content markdown (any depth — nested works/practice/tools files count), and
 # the images referenced by translations (C10 checks works/imgs/* existence);
-# C14 additionally reads index.md, .vitepress/**, and the check script itself.
-WATCHED_REGEX='^(references/(articles|AGENTS)\.md$|README(\.en)?\.md$|AGENTS\.md$|index\.md$|\.vitepress/|works/imgs/|scripts/check-consistency\.sh$|(concepts|thinking|feedback|works|practice|tools|prompts)/.+\.md$)'
+# C14 additionally reads index.md, .vitepress/**, and the check script itself;
+# C15 reads DESIGN.md, the token checker and its baseline.
+WATCHED_REGEX='^(references/(articles|AGENTS)\.md$|README(\.en)?\.md$|AGENTS\.md$|index\.md$|\.vitepress/|works/imgs/|DESIGN\.md$|scripts/(check-consistency\.sh|check-design-tokens\.mjs|design-tokens-baseline\.json)$|(concepts|thinking|feedback|works|practice|tools|prompts)/.+\.md$)'
 
 # --no-renames: a rename lists only the destination path by default, letting
 # `git mv README.md elsewhere` slip past the watch list unseen.
