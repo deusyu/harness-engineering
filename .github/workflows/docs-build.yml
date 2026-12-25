@@ -38,6 +38,9 @@ jobs:
       - name: Verify homepage rein labels clear the curve
         run: npm run docs:verify:rein
 
+      - name: Verify design tokens and their guard (C15)
+        run: npm run docs:verify:tokens
+
       - name: Build site
         run: npm run docs:build
 

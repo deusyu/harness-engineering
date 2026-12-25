@@ -217,7 +217,7 @@ onUnmounted(() => entrance?.disconnect())
 
 .ha-rein-t {
   font-family: var(--vp-font-family-base);
-  font-size: 15px;
+  font-size: 15px; /* token-ok: SVG viewBox 单位；verify-rein-labels.mjs 按字面量解析 */
   font-weight: 700;
   fill: var(--he-ink);
 }
@@ -228,7 +228,7 @@ onUnmounted(() => entrance?.disconnect())
 
 .ha-rein-s {
   font-family: var(--vp-font-family-base);
-  font-size: 11.5px;
+  font-size: 11.5px; /* token-ok: SVG viewBox 单位；verify-rein-labels.mjs 按字面量解析 */
   letter-spacing: 0.06em;
   fill: var(--he-ink-3);
 }

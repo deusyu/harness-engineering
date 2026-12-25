@@ -1,35 +1,35 @@
 /* The cover aligns with the masthead, the chapters with the reading list. */
 .ha {
-  --chapter: 26px;
-  --entry: 20px;
-  --section-gap: 64px;
-  --block-gap: 24px;
-  --text-gap: 16px;
+  --chapter: var(--type-24);
+  --entry: var(--type-20);
+  --section-gap: var(--space-64);
+  --block-gap: var(--space-24);
+  --text-gap: var(--space-16);
   width: calc(100% - 64px);
   max-width: var(--measure);
   margin-inline: auto;
 }
 .ha a { text-decoration: none; color: inherit; }
 .ha :is(.ha-sec, .ha-band-in, .reading) { max-width: var(--column); margin-inline: auto; }
-.ha-hero { padding-top: clamp(46px, 7vh, 84px); text-align: center; }
+.ha-hero { padding-top: clamp(var(--space-48), 7vh, var(--space-80)); text-align: center; }
 .ha-title {
-  font: 600 clamp(36px, 4.2vw, 54px)/1.32 var(--he-serif);
+  font: 600 var(--type-cover)/1.32 var(--he-serif);
   letter-spacing: .055em;
   text-wrap: balance;
-  margin: 0 0 19px;
+  margin: 0 0 var(--space-20);
 }
 .ha-kicker {
   display: block;
-  font: 400 19px/1.4 Georgia, serif;
+  font: 400 var(--type-20)/1.4 Georgia, serif;
   color: var(--he-rein);
   letter-spacing: .16em;
-  margin-bottom: 17px;
+  margin-bottom: var(--space-16);
 }
 .ha-title-main { display: block; }
 .ha-title-main em { font-style: normal; white-space: nowrap; }
-.ha-lede { margin: 0; font-size: 17px; line-height: 1.9; color: var(--he-ink-2); text-wrap: pretty; }
+.ha-lede { margin: 0; font-size: var(--type-17); line-height: 1.9; color: var(--he-ink-2); text-wrap: pretty; }
 .ha-lede span { white-space: nowrap; }
-.ha-entry { margin-top: 36px; }
+.ha-entry { margin-top: var(--space-36); }
 .seascape { display: block; overflow: hidden; }
 .seascape img {
   width: 100%;
@@ -46,35 +46,35 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-16);
   margin-bottom: var(--block-gap);
 }
 .reading header { color: var(--he-rein); }
-.reading h2 { margin: 0; font: 600 22px/1.5 var(--he-serif); letter-spacing: .02em; }
-.reading header a { font-size: 14px; }
+.reading h2 { margin: 0; font: 600 var(--type-22)/1.5 var(--he-serif); letter-spacing: .02em; }
+.reading header a { font-size: var(--type-14); }
 .reading header a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .reading-row {
   display: grid;
   grid-template-columns: 64px fit-content(68%) 1fr auto;
   grid-template-areas: 'kind title dots time' '. excerpt excerpt excerpt';
-  gap: 4px var(--text-gap);
+  gap: var(--space-4) var(--text-gap);
   align-items: baseline;
   line-height: 1.6;
 }
 .reading-row + .reading-row { margin-top: var(--block-gap); }
-.reading-kind, .reading-time { font-size: 14px; color: var(--quiet); white-space: nowrap; }
+.reading-kind, .reading-time { font-size: var(--type-14); color: var(--quiet); white-space: nowrap; }
 .reading-kind { grid-area: kind; }
-.reading-row strong { grid-area: title; font: 500 20px/1.5 var(--he-serif); overflow-wrap: anywhere; }
+.reading-row strong { grid-area: title; font: 500 var(--type-20)/1.5 var(--he-serif); overflow-wrap: anywhere; }
 .reading-row::after {
   content: '';
   grid-area: dots;
-  margin: 0 6px;
+  margin: 0 var(--space-6);
   border-bottom: 2px dotted var(--he-hairline);
   transform: translateY(-4px);
 }
 .reading-time { grid-area: time; }
-.reading-arrow { display: inline-block; margin-left: 6px; font-size: 18px; line-height: 1; }
-.reading-excerpt { grid-area: excerpt; font-size: 15px; line-height: 24px; color: var(--he-ink-2); text-wrap: balance; }
+.reading-arrow { display: inline-block; margin-left: var(--space-6); font-size: var(--type-18); line-height: 1; }
+.reading-excerpt { grid-area: excerpt; font-size: var(--type-15); line-height: 24px; color: var(--he-ink-2); text-wrap: balance; }
 .reading-row:has(.reading-arrow) .reading-time,
 .reading-row:is(:hover,:focus-visible) strong { color: var(--he-rein); }
 
@@ -92,7 +92,7 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   border-bottom: 1px solid var(--he-hairline);
 }
-.ha-ledger-main { gap: 4px; }
+.ha-ledger-main { gap: var(--space-4); }
 .ha-ledger-sub { overflow-wrap: anywhere; color: var(--quiet); }
 .ha-ledger-unit { color: var(--quiet); }
 .ha-ledger-value { font-variant-numeric: tabular-nums; }
@@ -114,21 +114,18 @@
 }
 .ha-phase-n-filled { background: var(--he-rein); color: var(--he-paper); }
 
-@media (max-width: 860px) {
+@media (max-width: 767px) {
+  .ha { --section-gap: var(--space-48); --block-gap: var(--space-20); --text-gap: var(--space-12); }
   .ha-sec-en { display: none; }
   .ha-band-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 680px) {
-  .ha { --section-gap: 48px; --block-gap: 20px; --text-gap: 14px; }
-  .ha-title { font-size: clamp(25px, 8vw, 36px); }
-  .ha-kicker { margin-bottom: 14px; }
+  .ha-kicker { margin-bottom: var(--space-12); }
   .reading-row {
     grid-template-columns: auto 1fr;
     grid-template-areas: 'kind time' 'title title' 'excerpt excerpt';
     column-gap: 0;
   }
   .reading-row::after { display: none; }
-  .reading-time::before { content: '·'; margin-inline: 8px; }
+  .reading-time::before { content: '·'; margin-inline: var(--space-8); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ha-hero .ha-reveal, .reading { animation: cover-in 420ms var(--ease-out) backwards; }
@@ -156,27 +153,27 @@
     text-wrap: balance;
   }
   & .ha-sec-num, & .ha-card-num {
-    font: italic 17px/1.5 Georgia, serif;
+    font: italic var(--type-17)/1.5 Georgia, serif;
     color: var(--he-rein);
     letter-spacing: .02em;
     vertical-align: .08em;
   }
-  & .ha-sec-en { font-size: 11px; letter-spacing: .13em; }
-  & .ha-sec-head:has(+ .ha-sec-intro) { margin-bottom: 12px; }
+  & .ha-sec-en { font-size: var(--type-12); letter-spacing: .13em; }
+  & .ha-sec-head:has(+ .ha-sec-intro) { margin-bottom: var(--space-12); }
   & :is(.ha-sec-intro, .ha-band-note) {
-    font-size: 15px;
+    font-size: var(--type-15);
     line-height: 1.85;
     color: var(--quiet);
   }
 
   /* Keep the code-writing step aligned across both workflows. */
   & .ha-sec-head:has(+ .ha-shift-note) {
-    margin-bottom: 10px;
+    margin-bottom: var(--space-10);
     & .ha-sec-en { letter-spacing: .12em; }
   }
   & .ha-shift-note {
-    margin-bottom: 17px;
-    font-size: 15px;
+    margin-bottom: var(--space-16);
+    font-size: var(--type-15);
     line-height: 1.8;
     color: var(--he-ink-2);
     text-wrap: pretty;
@@ -184,7 +181,7 @@
   & .ha-shift-note span { display: inline-block; }
   & .ha-shift-note em { font-style: normal; font-weight: 500; color: var(--he-rein-strong); }
   & .ha-shift {
-    --shift-gap: 48px;
+    --shift-gap: var(--space-48);
     container-type: inline-size;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -199,14 +196,14 @@
     background: var(--he-hairline);
   }
   & .ha-shift h3 {
-    margin-bottom: 8px;
-    font: 600 18px/1.45 var(--he-serif);
+    margin-bottom: var(--space-8);
+    font: 600 var(--type-18)/1.45 var(--he-serif);
     letter-spacing: .012em;
   }
   & .ha-shift :is(ol, li) { display: flex; align-items: center; margin: 0; padding: 0; }
   & .ha-shift ol {
     list-style: none;
-    font-size: clamp(14px, 1.97cqw, 16px);
+    font-size: clamp(var(--type-14), 1.97cqw, var(--type-16));
     line-height: 1.65;
     color: var(--he-ink-2);
   }
@@ -223,14 +220,14 @@
   }
 
   /* Six short entries with the number, title and existing arrow on one line. */
-  & .ha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  & .ha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-48); }
   & .ha-card {
     position: relative;
     grid-template-columns: 28px 1fr auto;
     grid-template-rows: auto 1fr;
     align-items: baseline;
-    gap: 8px 12px;
-    padding: 22px 0;
+    gap: var(--space-8) var(--space-12);
+    padding: var(--space-24) 0;
   }
   & .ha-card-num { grid-area: 1/1; }
   & .ha-card-title { grid-area: 1/2; }
@@ -240,39 +237,39 @@
     font: 600 var(--entry)/1.5 var(--he-serif);
   }
   & :is(.ha-card-desc, .ha-band-card-desc, .ha-phase-desc) {
-    font-size: 15px;
+    font-size: var(--type-15);
     line-height: 1.8;
     text-wrap: pretty;
     color: var(--he-ink-2);
   }
-  & .ha-card-arrow { font-size: 17px; opacity: .62; }
+  & .ha-card-arrow { font-size: var(--type-17); opacity: .62; }
   & .ha-card:is(:hover,:focus-visible) .ha-card-arrow { opacity: 1; transform: none; }
-  & .ha-sec:has(.ha-grid) { margin-bottom: -22px; }
+  & .ha-sec:has(.ha-grid) { margin-bottom: calc(-1 * var(--space-24)); }
 
   /* Archive rows align the paths, counts and units in separate columns. */
   & .ha-ledger .ha-ledger-row {
     position: relative;
     align-items: baseline;
-    column-gap: 8px;
-    padding-block: 17px;
+    column-gap: var(--space-8);
+    padding-block: var(--space-16);
   }
   & .ha-ledger-main { grid-template-columns: 152px 1fr; align-items: baseline; }
-  & .ha-ledger-sub { font: 12px/1.7 var(--mono); letter-spacing: 0; }
-  & .ha-ledger-value { font: 400 24px/1.25 Georgia, serif; }
+  & .ha-ledger-sub { font: var(--type-12)/1.7 var(--mono); letter-spacing: 0; }
+  & .ha-ledger-value { font: 400 var(--type-24)/1.25 Georgia, serif; }
   & .ha-ledger-unit { font-size: var(--caption); }
 
   /* A softer inset chapter and a continuous route back into the archive. */
   & .ha-band { background: var(--tint); margin-top: var(--section-gap); }
-  & .ha-band-in { padding-block: 48px; }
-  & .ha-band-title { font: 500 22px/1.65 var(--he-serif); text-wrap: balance; }
-  & .ha-band-card { background: transparent; gap: 10px; padding-top: 20px; }
-  & .ha-band-tag { font-size: 11px; letter-spacing: .11em; }
-  & .ha-band-note { margin-top: 28px; }
+  & .ha-band-in { padding-block: var(--space-48); }
+  & .ha-band-title { font: 500 var(--type-22)/1.65 var(--he-serif); text-wrap: balance; }
+  & .ha-band-card { background: transparent; gap: var(--space-10); padding-top: var(--space-20); }
+  & .ha-band-tag { font-size: var(--type-12); letter-spacing: .11em; }
+  & .ha-band-note { margin-top: var(--space-28); }
   & .ha-route .ha-phase {
     position: relative;
     border: 0;
-    gap: 20px;
-    padding: 0 0 28px;
+    gap: var(--space-20);
+    padding: 0 0 var(--space-28);
     align-items: start;
   }
   & .ha-route .ha-phase:last-child { padding-bottom: 0; }
@@ -288,16 +285,16 @@
   & .ha-phase-n {
     margin: 0;
     border: 1px solid var(--he-hairline);
-    font: italic 16px/1 Georgia, serif;
+    font: italic var(--type-16)/1 Georgia, serif;
   }
   & .ha-phase-body {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 6px 12px;
+    gap: var(--space-6) var(--space-12);
     align-items: baseline;
   }
   & .ha-phase-title { grid-area: 1/1; }
-  & .ha-phase-meta { grid-area: 1/2; color: var(--quiet); letter-spacing: .02em; font-size: 12px; }
+  & .ha-phase-meta { grid-area: 1/2; color: var(--quiet); letter-spacing: .02em; font-size: var(--type-12); }
   & .ha-phase-desc { grid-column: 1/-1; text-wrap: pretty; }
   & .ha-phase:is(:hover,:focus-visible) .ha-phase-n { border-color: var(--he-rein); background: var(--he-rein); color: var(--he-paper); }
   & :is(.ha-phase,.ha-card,.ha-ledger-row):is(:hover,:focus-visible) :is(.ha-phase-title,.ha-card-title,.ha-ledger-title) { color: var(--he-rein); }
@@ -313,83 +310,81 @@
   & :is(.ha-card,.ha-ledger-row):is(:hover,:focus-visible)::after { transform: scaleX(1); }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 959px) {
   .ha {
-    & .ha-shift { --shift-gap: 32px; }
-    & .ha-grid { column-gap: 28px; }
-    & .ha-card-desc { grid-column: 1/-1; }
+    & .ha-shift { --shift-gap: var(--space-32); }
   }
 }
 @media (max-width: 767px) {
   .ha {
     & { width: calc(100% - 2 * var(--gutter)); }
-    & .ha-hero { padding-top: clamp(32px, 10vw, 52px); }
-    & .ha-kicker { font-size: clamp(16px, 4.2vw, 18px); }
-    & .ha-title { margin-bottom: 14px; }
-    & .ha-lede { font-size: 15px; line-height: 1.8; }
-    & .ha-entry { margin-top: 24px; }
+    & .ha-hero { padding-top: clamp(var(--space-32), 10vw, var(--space-48)); }
+    & .ha-kicker { font-size: clamp(var(--type-16), 4.2vw, var(--type-18)); }
+    & .ha-title { margin-bottom: var(--space-16); }
+    & .ha-lede { font-size: var(--type-15); line-height: 1.8; }
+    & .ha-entry { margin-top: var(--space-24); }
     & .seascape img { aspect-ratio: 2.7; max-height: 180px; }
-    & .reading { margin-top: 36px; }
-    & .reading header a { padding-block: 10px; margin-block: -10px; }
-    & .reading h2 { font-size: 21px; }
+    & .reading { margin-top: var(--space-36); }
+    & .reading header a { padding-block: var(--space-10); margin-block: calc(-1 * var(--space-10)); }
+    & .reading h2 { font-size: var(--type-20); }
   }
 }
 /* Below this measure the arrows run down each column instead of wrapping a step. */
 @container (width < 702px) {
-  .ha .ha-shift h3 { text-align: center; margin-bottom: 7px; }
+  .ha .ha-shift h3 { text-align: center; margin-bottom: var(--space-8); }
   .ha .ha-shift :is(ol, li) { flex-direction: column; }
-  .ha .ha-shift ol { font-size: clamp(14px, 3.85vw, 16px); line-height: 1.55; }
-  .ha .ha-shift-arrow { transform: rotate(90deg); font-size: 16px; width: 18px; height: 18px; }
+  .ha .ha-shift ol { font-size: clamp(var(--type-14), 3.85vw, var(--type-16)); line-height: 1.55; }
+  .ha .ha-shift-arrow { transform: rotate(90deg); font-size: var(--type-16); width: 18px; height: 18px; }
 }
-@media (max-width: 680px) {
+@media (max-width: 767px) {
   .ha {
-    --chapter: clamp(20px, 5.6vw, 22px);
-    --entry: 18px;
-    & .reading-row { row-gap: 3px; }
-    & .reading-row strong { font-size: 19px; }
-    & .reading-excerpt { font-size: 14.5px; line-height: 1.7; }
-    & :is(.reading-kind,.reading-time) { font-size: 12px; line-height: 20px; }
-    & .reading-row + .reading-row { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--he-hairline-soft); }
-    & .ha-sec-num { font-size: 16px; margin-right: 10px; }
-    & .ha-sec-head:has(+ .ha-shift-note) { margin-bottom: 12px; }
-    & .ha-shift-note { margin-bottom: 16px; font-size: 14.5px; line-height: 1.72; }
-    & .ha-shift { --shift-gap: 20px; grid-template-columns: 1fr 1.19fr; }
-    & .ha-shift h3 { font-size: clamp(14px, 3.85vw, 17px); line-height: 1.5; letter-spacing: 0; }
+    --chapter: clamp(var(--type-20), 5.6vw, var(--type-22));
+    --entry: var(--type-18);
+    & .reading-row { row-gap: var(--space-4); }
+    & .reading-row strong { font-size: var(--type-18); }
+    & .reading-excerpt { font-size: var(--type-15); line-height: 1.7; }
+    & :is(.reading-kind,.reading-time) { font-size: var(--type-12); line-height: 20px; }
+    & .reading-row + .reading-row { margin-top: var(--space-16); padding-top: var(--space-16); border-top: 1px solid var(--he-hairline-soft); }
+    & .ha-sec-num { font-size: var(--type-16); margin-right: var(--space-10); }
+    & .ha-sec-head:has(+ .ha-shift-note) { margin-bottom: var(--space-12); }
+    & .ha-shift-note { margin-bottom: var(--space-16); font-size: var(--type-15); line-height: 1.72; }
+    & .ha-shift { --shift-gap: var(--space-20); grid-template-columns: 1fr 1.19fr; }
+    & .ha-shift h3 { font-size: clamp(var(--type-14), 3.85vw, var(--type-17)); line-height: 1.5; letter-spacing: 0; }
     & .ha-grid { grid-template-columns: 1fr; }
-    & .ha-card { grid-template-columns: 22px 1fr auto; gap: 6px 10px; padding: 18px 0; }
+    & .ha-card { grid-template-columns: 22px 1fr auto; gap: var(--space-6) var(--space-10); padding: var(--space-20) 0; }
     & .ha-card-desc { grid-column: 2/-1; }
-    & .ha-sec:has(.ha-grid) { margin-bottom: -18px; }
-    & .ha-ledger .ha-ledger-row { row-gap: 4px; padding: 16px 0; }
+    & .ha-sec:has(.ha-grid) { margin-bottom: calc(-1 * var(--space-20)); }
+    & .ha-ledger .ha-ledger-row { row-gap: var(--space-4); padding: var(--space-16) 0; }
     & .ha-ledger-main { display: contents; }
     & .ha-ledger-sub { grid-area: 2/1/3/-1; }
-    & .ha-ledger-value { font-size: 22px; }
-    & .ha-band-in { padding-block: 32px; }
-    & .ha-band-title { font-size: 20px; }
-    & .ha-band-card { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px; }
+    & .ha-ledger-value { font-size: var(--type-22); }
+    & .ha-band-in { padding-block: var(--space-32); }
+    & .ha-band-title { font-size: var(--type-20); }
+    & .ha-band-card { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--space-6); }
     & .ha-band-card-title { grid-area: 1/1; }
     & .ha-band-card-desc { grid-column: 1/-1; }
-    & .ha-route .ha-phase { gap: 10px; }
-    & .ha-phase-body { grid-template-columns: minmax(0,1fr); gap: 4px; }
+    & .ha-route .ha-phase { gap: var(--space-10); }
+    & .ha-phase-body { grid-template-columns: minmax(0,1fr); gap: var(--space-4); }
     & .ha-phase-meta { grid-area: 2/1; }
   }
 }
-@media (max-width: 364px) {
-  .ha .ha-shift { --shift-gap: 14px; grid-template-columns: 1fr 1.27fr; }
-  .ha .ha-shift h3 { font-size: 13.5px; }
+@media (max-width: 374px) {
+  .ha .ha-shift { --shift-gap: var(--space-12); grid-template-columns: 1fr 1.27fr; }
+  .ha .ha-shift h3 { font-size: var(--type-13); }
 }
-@media (max-width: 350px) {
+@media (max-width: 374px) {
   .ha {
-    & .ha-sec-num { font-size: 15px; margin-right: 8px; }
-    & .ha-band-heading { font-size: 19px; letter-spacing: 0; }
+    & .ha-sec-num { font-size: var(--type-15); margin-right: var(--space-8); }
+    & .ha-band-heading { font-size: var(--type-18); letter-spacing: 0; }
   }
 }
 
-@media (max-width: 319px) {
+@media (max-width: 319px) { /* token-ok: 低于支持下限 320，仅作放大网页时的单列兜底 */
   .ha .ha-shift { grid-template-columns: 1fr; }
   .ha .ha-shift-column + .ha-shift-column::before { display: none; }
   .ha .ha-shift h3 { text-align: left; }
   .ha .ha-shift :is(ol, li) { flex-direction: row; }
-  .ha .ha-shift ol { flex-wrap: wrap; font-size: 12px; }
+  .ha .ha-shift ol { flex-wrap: wrap; font-size: var(--type-12); }
   .ha .ha-shift-arrow { transform: none; width: 1.25em; height: auto; }
 }
 

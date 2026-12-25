@@ -9,6 +9,8 @@
     "docs:preview": "vitepress preview",
     "docs:verify": "node .vitepress/sidebar.mjs --verify",
     "docs:verify:dist": "node scripts/verify-dist.mjs && node --test scripts/test-card-title.mjs scripts/test-evaluation.mjs scripts/test-translation-source.mjs",
+    "docs:verify:tokens": "node scripts/check-design-tokens.mjs && node --test scripts/test-design-tokens.mjs",
+    "docs:verify:design": "node scripts/verify-design.mjs",
     "docs:verify:labs": "node --test scripts/test-article-labs.mjs",
     "docs:verify:rein": "node scripts/verify-rein-labels.mjs && node --test scripts/test-rein-geometry.mjs"
   },

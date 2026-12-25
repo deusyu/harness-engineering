@@ -14,7 +14,7 @@
 
 [花 30 秒写出第八项测试](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab)，决定怎样才算一行。也可以回看 [Ralph 的四轮开发记录](practice/01-ralph-demo/README.md)。
 
-**这个档案本身就是驭缰工程的实战案例**：每个目录都有 `AGENTS.md` 当地图；[`scripts/check-consistency.sh`](scripts/check-consistency.sh) 的 C1–C14 机械检查由 pre-commit 钩子和 CI（`consistency / check`）把关。
+**这个档案本身就是驭缰工程的实战案例**：每个目录都有 `AGENTS.md` 当地图；[`scripts/check-consistency.sh`](scripts/check-consistency.sh) 的 C1–C15 机械检查由 pre-commit 钩子和 CI（`consistency / check`）把关。
 
 已被 [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational) 收录于 Tutorials & Educational 段，[维护者评语](https://github.com/ai-boost/awesome-harness-engineering/pull/460#issuecomment-7096382171)：译文档案加上仓库自己的 AGENTS.md / CI 一致性检查，是这一段的扎实实战案例。
 
@@ -249,7 +249,7 @@ harness-engineering/
 
 ## 🛠️ 开发须知
 
-仓库自带一致性检查脚本 `scripts/check-consistency.sh`，守护数量与保真类漂移，覆盖十四层校验：
+仓库自带一致性检查脚本 `scripts/check-consistency.sh`，守护数量与保真类漂移，覆盖十五层校验：
 
 - **C1-C2** — `references/articles.md` 文章数 + 下游 4 处引用（README × 2 badges、`prompts/deep-research-tracker.md` 头部、`references/AGENTS.md` 概览）
 - **C3** — `concepts/` / `thinking/` / `feedback/` 三个目录的 `*.md` 实际数与 README "X 篇" 声明一致
@@ -269,6 +269,7 @@ harness-engineering/
   - `npm run docs:verify:dist` 还会比对 Open Graph、X 和已有结构化数据中的图片地址，检查图片尺寸、内容指纹和替代文本。
   - `npm run docs:verify:dist` 检查远帆封面、文章标题和阅读设置是否已写入静态页面，并检查首页导出内容、页面与 Markdown 副本的一一对应关系、链接与图片可达性，以及产物中是否有软链或预览控件。
   - 远帆图片加载失败时，首页回退到缰绳插图。`npm run docs:verify:rein` 检查每个标签离曲线描边至少 6 个 viewBox 单位、节点圆心落在曲线上、标签互不重叠且不越界。
+- **C15** — 文档站样式只用 [`DESIGN.md`](DESIGN.md) 规定的 Design Tokens 和断点，写死的间距、字号和圆角会被拦下，例外须在同一行写明原因。`npm run docs:verify:design` 在真实 Chrome 里检查溢出、对齐、字号下限、触控高度和行长，并输出截图供人查看。
 
 **首次 clone 后启用 pre-commit hook：**
 
@@ -276,7 +277,7 @@ harness-engineering/
 git config core.hooksPath .githooks
 ```
 
-启用后，每次 commit 涉及 README、`AGENTS.md`、`references/articles.md`、`references/AGENTS.md`、`index.md`、`.vitepress/`、`scripts/check-consistency.sh`、或 `concepts/` / `thinking/` / `feedback/` / `works/` / `practice/` / `tools/` / `prompts/` 下（含嵌套目录）的 `*.md` 时会自动跑检查；此外任何路径下 stage 了 symlink 会被直接拒绝提交（C14 全仓禁令，按暂存区状态判定）。不涉及则不打扰。
+启用后，每次 commit 涉及 README、`AGENTS.md`、`references/articles.md`、`references/AGENTS.md`、`index.md`、`.vitepress/`、`DESIGN.md`、`scripts/check-consistency.sh`、C15 的检查脚本与基线、或 `concepts/` / `thinking/` / `feedback/` / `works/` / `practice/` / `tools/` / `prompts/` 下（含嵌套目录）的 `*.md` 时会自动跑检查；此外任何路径下 stage 了 symlink 会被直接拒绝提交（C14 全仓禁令，按暂存区状态判定）。不涉及则不打扰。
 
 **手动跑：** `bash scripts/check-consistency.sh`
 
@@ -288,7 +289,7 @@ git config core.hooksPath .githooks
 
 > 这个仓库开始策展自己了。
 >
-> 收录外部调研不再靠手感——它走一条固化成 skill 的流水线 [`curate-research`](.claude/skills/curate-research/SKILL.md)：评审由并行 agent 自动完成（反馈回路），`scripts/check-consistency.sh` 的 C1–C14 守着计数与保真不漂移（机械护栏），而"收不收进来"始终是一道人类闸门（人类掌舵、智能体执行）。
+> 收录外部调研不再靠手感——它走一条固化成 skill 的流水线 [`curate-research`](.claude/skills/curate-research/SKILL.md)：评审由并行 agent 自动完成（反馈回路），`scripts/check-consistency.sh` 的 C1–C15 守着计数与保真不漂移（机械护栏），而"收不收进来"始终是一道人类闸门（人类掌舵、智能体执行）。
 >
 > 于是约束本身成了产品——正是本仓库 [concepts/07-spec-as-product.md](concepts/07-spec-as-product.md) 讲的东西，只不过这次的实验对象是仓库自己。
 

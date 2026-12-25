@@ -58,6 +58,13 @@
 #         via node .vitepress/sidebar.mjs --verify. SKIPs when the site
 #         scaffold is absent; the verify half additionally SKIPs when node is
 #         unavailable.
+#   C15 — design tokens. Styles under .vitepress/theme/ must use the spacing,
+#         type, radius and touch-size tokens defined in custom.css and
+#         documented in DESIGN.md (names are cross-checked both ways); media
+#         queries stick to the documented breakpoints. Lab components that
+#         predate the rule are held by a ratchet baseline that only goes down.
+#         Runs scripts/check-design-tokens.mjs (Node stdlib only). SKIPs when
+#         the theme is absent or node is unavailable.
 #
 # Locale pitfall (do NOT reintroduce): bracket expressions containing multibyte
 # characters — e.g. [├└] or [^。] — silently break under LC_ALL=C with BSD grep:
@@ -583,6 +590,30 @@ if [ -n "${CONSISTENCY_EXPORT:-}" ]; then
     echo "TRACK2=$TRACK2"
     echo "TRACK3=$TRACK3"
   } > "$CONSISTENCY_EXPORT"
+fi
+
+# ─── C15 ───────────────────────────────────────────────────────────────
+# Design tokens: raw pixel values are the visual counterpart of hardcoded
+# counts — each one looks harmless, together they drift.
+echo "[C15] theme styles use the design tokens documented in DESIGN.md"
+if [ ! -f .vitepress/theme/custom.css ]; then
+  echo "  $(yellow SKIP) — no .vitepress/theme/custom.css (docs site theme not present)"
+elif ! command -v node >/dev/null 2>&1; then
+  echo "  $(yellow SKIP) — node unavailable"
+else
+  c15_out=$(node scripts/check-design-tokens.mjs 2>&1)
+  if [ $? -eq 0 ]; then
+    echo "  $(green PASS) — $c15_out"
+  else
+    while IFS= read -r c15_line; do
+      [ -z "$c15_line" ] && continue
+      echo "  $(red FAIL) — $c15_line"
+    done <<C15EOF
+$c15_out
+C15EOF
+    echo "    fix: 规则与例外写法见 DESIGN.md 第 3、6 节"
+    FAIL=1
+  fi
 fi
 
 # ─── Summary ───────────────────────────────────────────────────────────

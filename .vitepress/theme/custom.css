@@ -1,5 +1,45 @@
-/* Shared across the archive, articles and VitePress's teleported search. */
+/* Shared across the archive, articles and VitePress's teleported search.
+   Every raw number lives here. The rules are in DESIGN.md, enforced by
+   scripts/check-design-tokens.mjs (C15). A primitive's name is its value. */
 :root {
+  /* Spacing: Fluent 2's 4px ramp. 2, 6 and 10 are for optical alignment inside a control.
+     64 and 80 extend the ramp for the gaps between chapters. */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+
+  /* Type: nothing is set below 12px. */
+  --type-12: 12px;
+  --type-13: 13px;
+  --type-14: 14px;
+  --type-15: 15px;
+  --type-16: 16px;
+  --type-17: 17px;
+  --type-18: 18px;
+  --type-20: 20px;
+  --type-22: 22px;
+  --type-24: 24px;
+  --type-cover: clamp(36px, 4.2vw, 54px);
+  --type-h1: clamp(28px, 2.4vw, 34px);
+  --type-figure: 40px;
+
+  /* Controls: 44px wherever a finger may land, 36px for pointer-only controls. */
+  --touch: 44px;
+  --control: 36px;
+
   --he-paper: #fff;
   --he-ink: #18263a;
   --he-rein: #48698b;
@@ -19,8 +59,9 @@
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --measure: 928px;
   --column: 820px;
-  --caption: 13px;
-  --corner-small: 5px;
+  --reading: 688px;
+  --caption: var(--type-13);
+  --corner-small: 4px;
   --corner-block: 10px;
   --corner-dialog: 16px;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
@@ -61,6 +102,35 @@
   --he-paper: #151c27;
   --he-ink: #e0e7ef;
   --he-rein: #97b8dc;
+}
+
+/* Reading preferences affect prose, never the frontispiece, navigation or code. */
+html:root {
+  --prose: var(--vp-font-family-base);
+  --body-size: var(--type-17);
+  --leading: 32px;
+  --para: var(--space-20);
+  --subhead: var(--type-24);
+  --quote: var(--type-17);
+}
+html:root[data-book-body] {
+  --prose: var(--he-serif);
+  --body-size: var(--type-18);
+  --leading: 34px;
+}
+@media (max-width: 767px) {
+  html:root {
+    --gutter: clamp(16px, 5.2vw, 28px);
+    --vp-nav-height: 56px;
+    --type-cover: clamp(24px, 8vw, 36px);
+    --type-h1: clamp(22px, 6.5vw, 28px);
+    --body-size: var(--type-16);
+    --leading: 30px;
+    --para: var(--space-16);
+    --subhead: var(--type-20);
+    --quote: var(--type-16);
+  }
+  html:root[data-book-body] { --body-size: var(--type-17); --leading: 32px; }
 }
 
 ::selection { background: var(--he-rein-soft); }

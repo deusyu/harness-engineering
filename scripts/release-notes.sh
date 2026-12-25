@@ -7,7 +7,7 @@
 # there with CONSISTENCY_EXPORT set, and reads back the authority values the
 # checks already guard (C1 article N, C3 concepts/thinking/feedback, C4
 # translations, C7 per-track split, number of checks). A red check aborts —
-# numbers from a tree that fails C1–C14 are not authoritative.
+# numbers from a tree that fails C1–C15 are not authoritative.
 #
 # A few figures no check covers (practice projects, originals, external
 # captures, deck pages, extended reading) are counted here from the same

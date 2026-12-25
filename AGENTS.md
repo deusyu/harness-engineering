@@ -32,6 +32,10 @@
 每个子目录都有自己的 AGENTS.md，说明该目录的用途、内容组织方式和写作约定。
 从任何一个目录开始，都能找到下一步该看什么。
 
+## 前端改动
+
+新建或修改文档站的页面、组件或样式之前，**必须先读 [`DESIGN.md`](DESIGN.md)**，并按 [`site-design`](.claude/skills/site-design/SKILL.md) 的流程走完：用 token 实现、构建、真实渲染、打开截图检查对齐、留白、层级和移动端，有问题修到通过。没有渲染过的前端改动不算完成。
+
 ## 机械化检查
 
 `scripts/check-consistency.sh` 守护"漂移"问题：
@@ -50,6 +54,8 @@
 - **C12** — 条目字段完整性：`references/articles.md` 每个 `### N.` 编号条目必须带 **作者：** 与 **日期：** 字段
 - **C13** — 零插图声明须留痕：C10 只能证伪"多报"（嵌图数 < 声明数才 FAIL），因此 `sourceFigureCount: 0` 在本地**永远无法被证伪**——不管你有没有真去核对原文，它都是绿的。2026-07-27 就是这个洞放行了一个假 0（原文实有 4 张配图）。C10 刻意零网络、无法回查原文，所以改为要求留痕：**声明 0 的译文必须同时带 `sourceFigureAudit` 字段，值里要有 `YYYY-MM-DD` 核对日期**，写清怎么核对的、结论是什么。`null` 仍然 SKIP——它本来就自陈未审计
 - **C14** — 文档站防漂移：VitePress 站点（部署到 harness.dyu.sh）的侧边栏与首页统计一律由 `.vitepress/sidebar.mjs` 在构建时从文件系统生成，不手写。三条不变量：站点源码（`index.md`、`.vitepress/`）不得出现裸计数（"N 篇"），数字只能来自 `computeStats()`；每个一等内容文件必须在生成的侧边栏中恰好出现一次；仓库内禁止任何 symlink——Vite 会解引用 `public/` 下的软链、图片管线会读取链接目标，一条软链即可把仓库外文件带进公开产物（后两条经 `node .vitepress/sidebar.mjs --verify` 执行）。构建产物侧另有 `scripts/verify-dist.mjs` 断言页面与 `.md` 副本一一对应、副本链接可达、dist 无 symlink。首页缰绳插图另有 `scripts/verify-rein-labels.mjs`（`npm run docs:verify:rein`，在 PR 的 `docs-build` 工作流里跑）：沿曲线与箭头路径采样、按保守字宽估算标签外框，断言每个标签离描边 ≥ 6 个 viewBox 单位、节点圆心落在曲线上、标签互不重叠且不越出 viewBox。站点脚手架不存在时 SKIP；node 不可用时 verify 半边 SKIP、裸计数 grep 照常执行
+
+- **C15** — 设计 token：`.vitepress/theme/` 的间距、字号、圆角和触控高度一律引用 `custom.css` 定义的 token，`@media` 只用 `DESIGN.md` 列出的宽度，token 名字在两处双向核对。例外须在同一行写 `token-ok: 原因`。早于规范的随文实验记在 `scripts/design-tokens-baseline.json`，只降不升。由 `scripts/check-design-tokens.mjs` 执行（零依赖）；主题不存在或 node 不可用时 SKIP
 
 站点分享图由 `.vitepress/share-cards.mjs` 在构建时生成，使用页面完整标题。排版规则见 `.vitepress/card-title.mjs`。不手工维护逐篇图和短标题。C14 产物校验同时检查分享图引用、替代文本、尺寸与文件指纹。
 
