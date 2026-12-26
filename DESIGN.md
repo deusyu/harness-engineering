@@ -102,4 +102,4 @@ SVG 内的字号是 viewBox 单位，不是屏幕像素，始终写字面量。�
 | `npm run docs:verify:design` | 渲染后的溢出、左边线、字号下限、触控高度、行长，并输出截图 | 改前端时手动跑 |
 | 打开截图看 | 层级、节奏、整体观感 | 机器不下结论，必须看 |
 
-**存量**：少数随文实验还没迁移，文件名和违规数记在 `scripts/design-tokens-baseline.json`，只降不升。新组件不进基线，从第一天起就用 token。
+**存量**：已清零。`scripts/design-tokens-baseline.json` 是空的，应当一直空着；新组件从第一天起就用 token，不要往里加。

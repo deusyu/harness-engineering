@@ -77,7 +77,7 @@ async function resume() {
   emit('reset')
   await nextTick()
   const heading = root.value.nextElementSibling
-  if (heading?.matches('h2')) {
+  if (heading?.matches('h2, h3')) {
     heading.focus({ preventScroll: true })
     heading.scrollIntoView({ block: 'start' })
   } else trigger.value.focus()

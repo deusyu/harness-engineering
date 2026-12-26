@@ -71,9 +71,13 @@ export default {
   }),
   enhanceApp({ app }) {
     app.component('HomeArchive', HomeArchive)
+    app.component('CleanupLab', defineAsyncComponent(() => import('./CleanupLab.vue')))
     app.component('DelegationLab', defineAsyncComponent(() => import('./DelegationLab.vue')))
     app.component('EvaluationLab', defineAsyncComponent(() => import('./EvaluationLab.vue')))
+    app.component('GlossaryLab', defineAsyncComponent(() => import('./GlossaryLab.vue')))
     app.component('HandoffLab', defineAsyncComponent(() => import('./HandoffLab.vue')))
+    app.component('MergeLab', defineAsyncComponent(() => import('./MergeLab.vue')))
     app.component('ReinLab', defineAsyncComponent(() => import('./ReinLab.vue')))
+    app.component('StartupLab', defineAsyncComponent(() => import('./StartupLab.vue')))
   },
 } satisfies Theme
