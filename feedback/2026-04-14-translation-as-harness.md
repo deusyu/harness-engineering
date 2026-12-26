@@ -44,6 +44,8 @@ chunk_max_words: 5000
 
 和代码 linter 一样，术语表不告诉 AI "怎么翻译"，而是设置**不变量**："无论你怎么翻，这些术语必须这样处理"。这是背压（back-pressure），不是规定（prescription）。
 
+<GlossaryLab />
+
 ### 五轮流水线 = Feedback Flywheel
 
 baoyu-translate 的 refined 模式有五个阶段：

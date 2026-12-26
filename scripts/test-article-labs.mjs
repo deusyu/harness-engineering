@@ -3,13 +3,9 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { inlineLabs } from '../.vitepress/article-labs.mjs'
 
-const routes = {
-  handoff: '/concepts/01-repo-as-source-of-truth#handoff-lab',
-  delegation: '/thinking/subagent-is-child-runtime#delegation-lab',
-  evaluation: '/thinking/evaluation-elephant-in-the-room#evaluation-lab',
-  rein: '/concepts/02-mechanical-enforcement#rein-lab',
-}
+const routes = Object.fromEntries(inlineLabs.map(({ id, route }) => [id.replace(/-lab$/, ''), `/${route}#${id}`]))
 const mobileTop = 68
 let browser, server
 before(async () => {
@@ -71,11 +67,11 @@ async function settle(lab) {
 
 async function assertFits(lab) {
   const overflow = await lab.evaluate(el => {
-    const items = [document.documentElement, ...el.querySelectorAll('.lab-content, .board, .sheet, .detail, button, label')]
+    const items = [document.documentElement, ...el.querySelectorAll('.lab-content, .board, .sheet, .detail, .chart, .matrix, .labels span, button, label')]
     return items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.className || item.tagName)
   })
   assert.deepEqual(overflow, [])
-  const wrapped = await lab.locator('.option .detail, .switcher button').evaluateAll(nodes => {
+  const wrapped = await lab.locator('.option .detail, .switcher button, .labels span').evaluateAll(nodes => {
     return nodes.filter(node => {
       const range = document.createRange()
       range.selectNodeContents(node)
@@ -181,7 +177,91 @@ test('第八项测试保留样本，只有末行缺少换行时切换标准才�
   assert.deepEqual(await lab.locator('.verdict').allInnerTexts(), ['未通过', '通过'])
 })
 
+test('清理积压 · 提前清理减少照抄，关闭照抄后两种安排都能清零', async t => {
+  const { lab, tap } = await openLab(t, 'cleanup', 320, 'reduce')
+  const counts = () => lab.locator('.number').allInnerTexts()
+  await assertFits(lab)
+  assert.deepEqual(await counts(), ['1', '3', '5', '7', '4'])
+  await tap('周一')
+  assert.deepEqual(await counts(), ['0', '1', '3', '5', '3'])
+  await tap('每天清一处')
+  assert.deepEqual(await counts(), ['0', '0', '0', '0', '0'])
+  await tap('对比两种安排')
+  assert.deepEqual(await counts(), ['4', '0'])
+  await tap('不再照抄')
+  assert.deepEqual(await counts(), ['0', '0'])
+  await assertFits(lab)
+  await tap('返回日历')
+  await tap('重置')
+  assert.deepEqual(await counts(), ['1', '3', '5', '7', '4'])
+})
+
+test('译文校验 · 统一译名保留语义偏差，修订后返回术语表保留选择', async t => {
+  const { lab, tap } = await openLab(t, 'glossary', 320, 'reduce')
+  const text = () => lab.locator('.translation').last().innerText()
+  await assertFits(lab)
+  await tap('统一为 Harness')
+  assert.match(await text(), /Harness 不得/)
+  await tap('模拟重试')
+  assert.match(await lab.locator('.verdict').innerText(), /译文禁止/)
+  await tap('不必')
+  assert.match(await lab.locator('.verdict').innerText(), /译文允许/)
+  await assertFits(lab)
+  await tap('返回术语表')
+  await tap('撤销规则')
+  assert.match(await text(), /工具链不必/)
+  await tap('重置')
+  assert.match(await text(), /工具链不得/)
+})
+
+test('启动诊断 · 同一项优化在两个样本中效果不同，撤销后还原整条时间线', async t => {
+  const { lab, tap } = await openLab(t, 'startup', 320, 'reduce')
+  const total = () => lab.locator('.total .time').innerText()
+  assert.equal(await total(), '940')
+  assert.deepEqual(await lab.locator('.task .time').allInnerTexts(), ['?', '?', '?'])
+  assert.ok(await lab.getByRole('button', { name: '展开时间线' }).isDisabled())
+  await tap('载入索引')
+  assert.equal(await total(), '940')
+  await tap('展开时间线')
+  assert.match(await total(), /660$/)
+  assert.match(await lab.locator('.hint').innerText(), /余量 140 ms/)
+  await tap('样本乙')
+  assert.match(await total(), /870$/)
+  assert.match(await lab.locator('.hint').innerText(), /超出 70 ms/)
+  await tap('读取配置')
+  assert.match(await total(), /725$/)
+  await assertFits(lab)
+  await tap('撤销优化')
+  assert.equal(await total(), '940')
+  assert.deepEqual(await lab.locator('.task .time').allInnerTexts(), ['430', '140', '370'])
+  await tap('重置')
+  assert.equal(await lab.locator('.task .bar').count(), 0)
+})
+
+test('合并排队 · 返工抵消等待，能从节省变成持平或更慢', async t => {
+  const { lab, tap } = await openLab(t, 'merge', 320, 'reduce')
+  const totals = () => lab.locator('.total').allInnerTexts()
+  await assertFits(lab)
+  assert.deepEqual(await totals(), ['96', '12'])
+  await tap('4 分')
+  assert.deepEqual(await totals(), ['66', '12'])
+  await tap('8 分')
+  await tap('算一次返工')
+  assert.deepEqual(await totals(), ['36', '36'])
+  assert.match(await lab.locator('.hint').innerText(), /两者持平/)
+  await tap('96 分')
+  assert.deepEqual(await totals(), ['36', '108'])
+  assert.match(await lab.locator('.hint').innerText(), /逐个审少 72 分钟/)
+  await assertFits(lab)
+  await tap('重置')
+  assert.deepEqual(await totals(), ['96', '12'])
+})
+
 const steps = {
+  cleanup: ['每天清一处', '对比两种安排', '不再照抄'],
+  glossary: ['统一为 Harness', '模拟重试', '不必'],
+  startup: ['载入索引', '展开时间线', '样本乙', '读取配置'],
+  merge: ['8 分', '算一次返工', '96 分'],
   handoff: ['换个智能体', '写进文档', '链接文档', '再次交接'],
   delegation: ['附上目标', '查看回传', '附上证据'],
   evaluation: ['看一个反例', '写第八项测试'],
@@ -192,7 +272,7 @@ async function assertResumed(lab, offset) {
   await settle(lab)
   const { top, remaining } = await lab.evaluate(el => {
     const heading = el.nextElementSibling
-    if (!heading.matches('h2:focus')) throw new Error('焦点未移到下一节')
+    if (!heading.matches('h2:focus, h3:focus')) throw new Error('焦点未移到下一节')
     const doc = document.scrollingElement
     return {
       top: heading.getBoundingClientRect().top,
@@ -276,6 +356,24 @@ test('委派 · 键盘设置目标、切换回传，继续阅读时进入下一�
   await tabTo('调整委派')
   await finish()
 })
+
+// 从实验标题开始。切换步骤后焦点回到标题，后续 Tab 应进入新内容。
+const keyboardSteps = {
+  cleanup: [['周一', '周二', '周三', '周四', '每天清一处', '对比两种安排'], ['照抄旧写法', '不再照抄'], ['返回日历']],
+  glossary: [['统一为 Harness'], ['模拟重试'], ['不得', '不必'], ['返回术语表']],
+  startup: [['读取配置', '载入索引'], ['建立连接', '展开时间线'], ['样本甲', '样本乙'], ['读取配置', '载入索引', '建立连接', '撤销优化']],
+  merge: [['2 分', '4 分', '8 分'], ['算一次返工'], ['2 分', '4 分', '8 分', '12 分', '24 分', '96 分'], ['只看等待']],
+}
+for (const [name, groups] of Object.entries(keyboardSteps)) {
+  test(`${name} · 键盘完成两步实验并回到正文`, async t => {
+    const { press, tabTo, finish } = await keyboardLab(t, name)
+    for (const [i, labels] of groups.entries()) {
+      for (const label of labels) await tabTo(label)
+      if (i < groups.length - 1) await press('Space')
+    }
+    await finish()
+  })
+}
 
 for (const name of Object.keys(steps)) {
   for (const [width, motion] of [[390, 'no-preference'], [820, 'reduce']]) {
