@@ -43,6 +43,25 @@ Harness Engineering：人类设计约束 → 智能体写代码 → 机器执行
 
 核心转变：**工程师的产出从代码变成了约束系统**——AGENTS.md、架构规则、自定义 linter、反馈回路。
 
+比如，译文里引用了一张本地图片，[C10](scripts/check-consistency.sh#L357-L421) 就会检查仓库里有没有这个文件。
+
+<p align="center">
+  <a href="https://harness.dyu.sh/concepts/00-overview#c10">
+    <picture>
+      <source media="(max-width: 639px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/c10-zh-dark-mobile.png">
+      <source media="(max-width: 639px) and (prefers-reduced-motion: reduce)" srcset="assets/readme/c10-zh-light-mobile.png">
+      <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="assets/readme/c10-zh-dark-mobile.gif">
+      <source media="(max-width: 639px)" srcset="assets/readme/c10-zh-light-mobile.gif">
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/c10-zh-dark.png">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/c10-zh-light.png">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/c10-zh-dark.gif">
+      <img src="assets/readme/c10-zh-light.gif" width="800" alt="译文引用了缺失的 loop.png，C10 拦下提交。维护者补回图片后，复检通过。">
+    </picture>
+  </a>
+</p>
+
+[亲自试试漏图检查 →](https://harness.dyu.sh/concepts/00-overview#c10) · [查看静态图](assets/readme/c10-zh-light.png)
+
 ## 🧭 六大核心概念
 
 <details>
