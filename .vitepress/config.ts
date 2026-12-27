@@ -17,10 +17,13 @@ import {
 } from './sidebar.mjs'
 // @ts-ignore — 首页文案唯一事实源（HomeArchive.vue 消费同一模块）
 import { HOME_TITLE, homeMarkdown } from './theme/home-copy.mjs'
+import { editions, editionOf, alternatePaths, originalFile, routeOf } from './editions.mjs'
+import { locales, searchLocales, editionMarkdown } from './edition-config.mjs'
 // @ts-ignore — 与首页数据加载器共用构建期数据
-import { computeHomeData, readingTime } from './theme/home-data.mjs'
+import { computeHomeData, editionEntries, readingTime } from './theme/home-data.mjs'
 import { createShareCards } from './share-cards.mjs'
-import { inlineLabs } from './article-labs.mjs'
+import { c10Copy } from './theme/c10/copy.mjs'
+import { inlineLabs, labFor, labLabels } from './article-labs.mjs'
 import { pageDescriptions } from './descriptions.mjs'
 import { markdownText, translationSource, withTranslationSource } from './translation-source.mjs'
 
@@ -201,6 +204,7 @@ function classifyLink(pageRel: string, href: string): LinkClass {
 
 export default defineConfig({
   lang: 'zh-CN',
+  locales,
   base: '/',
   title: SITE_TITLE,
   description: SITE_DESC,
@@ -318,7 +322,6 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' }],
     ['meta', { name: 'theme-color', content: '#151c27', media: '(prefers-color-scheme: dark)' }],
     ['meta', { property: 'og:site_name', content: SITE_TITLE }],
-    ['meta', { property: 'og:locale', content: 'zh_CN' }],
     ...shareTags(cards.fallback),
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:site', content: '@0xdeusyu' }],
@@ -327,29 +330,54 @@ export default defineConfig({
 
   // VitePress 1.x 的默认模板直接插入 description，英文双引号会截断属性。
   // 用 head 渲染器覆盖默认标签，由它统一转义，保留原始的页面数据。
-  transformHead({ description }) {
+  transformHead({ description, page, head }) {
+    // Only the initial HTML document may negotiate a language. A script in
+    // page frontmatter would also run on client-side navigation back home.
+    if (page === 'index.md') {
+      head.unshift(['script', {}, fs.readFileSync(assertContentFile('.vitepress/language-entry.js'), 'utf8')])
+    }
     return [['meta', { name: 'description', content: description }]]
   },
 
   async transformPageData(pageData) {
     const fm = pageData.frontmatter
-    const cleanPath = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
-    const url = pageUrl(`/${cleanPath}`)
-    const isHome = pageData.relativePath === 'index.md'
+    const file = pageData.relativePath
+    const key = editionOf(file)
+    const { lang, home, og } = editions[key]
+    const url = pageUrl(routeOf(file))
+    const isHome = routeOf(file) === home
+    const variants: Record<string, string> = alternatePaths(file, PUBLISHED_FILES)
+    fm.editionPaths = variants
+    if (isHome && key !== 'root') fm.entries = editionEntries(key)
+    const alternates: HeadConfig[] = []
+    if (Object.keys(variants).length > 1) {
+      // Only explicit source IDs are language-neutral. The translation checks
+      // verify them against each edition, unlike auto-generated heading slugs.
+      const raw = fs.readFileSync(assertContentFile(originalFile(file)), 'utf8')
+      fm.sharedAnchors = [...raw.matchAll(/<a id="([^"]+)"><\/a>/g)].map(m => '#' + m[1])
+      if (raw.includes('<C10Guard />')) fm.sharedAnchors.push('#c10')
+      const lab = labFor(file)
+      if (lab) fm.sharedAnchors.push('#' + lab.id)
+      for (const [other, link] of Object.entries(variants)) {
+        alternates.push(['link', { rel: 'alternate', hreflang: editions[other].lang, href: pageUrl(link) }])
+      }
+      alternates.push(['link', { rel: 'alternate', hreflang: 'x-default', href: pageUrl(variants.root) }])
+    }
     const image = process.env.NODE_ENV === 'production' && pageData.relativePath !== '404.md'
       ? await cards.render(pageData)
       : cards.fallback
     // 写回 pageData.description，<meta name="description"> 与 og:description 同源。
-    const file = pageData.relativePath
     const source = isTranslation(file) ? translationSource(fm) : null
     if (source) translationFields.set(file, fm)
-    const article = !!source || isOriginal(file)
+    const article = !!source || isOriginal(originalFile(file))
     pageData.description = file === '404.md' ? SITE_DESC : pageDescription(file, fm)
     fm.head ??= []
     fm.head.push(
       // GitHub Pages 下 /x 与 /x.html 同时 200，只能靠 canonical 合并重复 URL。
       ['link', { rel: 'canonical', href: url }],
-      ['link', { rel: 'alternate', type: 'text/markdown', href: isHome ? `${HOST}/index.md` : `${url}.md` }],
+      ['link', { rel: 'alternate', type: 'text/markdown', href: pageUrl('/' + file) }],
+      ...alternates,
+      ['meta', { property: 'og:locale', content: og }],
       ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | ${SITE_TITLE}` : `${SITE_TITLE} 学习档案` }],
       ['meta', { property: 'og:description', content: pageData.description }],
       ['meta', { property: 'og:url', content: url }],
@@ -361,11 +389,11 @@ export default defineConfig({
         jsonLd({
           '@context': 'https://schema.org',
           '@type': 'WebSite',
-          name: '驭缰工程 · Harness Engineering 中文学习档案',
-          alternateName: ['驭缰工程', SITE_TITLE],
-          url: `${HOST}/`,
+          name: key === 'root' ? '驭缰工程 · Harness Engineering 中文学习档案' : pageData.title,
+          alternateName: key === 'root' ? ['驭缰工程', SITE_TITLE] : SITE_TITLE,
+          url,
           description: pageData.description,
-          inLanguage: 'zh-CN',
+          inLanguage: lang,
           image: image.url,
           publisher: AUTHOR,
         })
@@ -380,12 +408,15 @@ export default defineConfig({
           description: pageData.description,
           url,
           mainEntityOfPage: url,
-          inLanguage: 'zh-CN',
+          inLanguage: lang,
           image: image.url,
           ...(pageData.lastUpdated ? { dateModified: new Date(pageData.lastUpdated).toISOString() } : {}),
           author: source?.author ?? author,
           publisher: AUTHOR,
-          isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: `${HOST}/` },
+          isPartOf: { '@type': 'WebSite', name: SITE_TITLE, url: pageUrl(home) },
+          ...(key !== 'root' ? { translationOfWork: {
+            '@type': 'Article', inLanguage: editions.root.lang, url: pageUrl(variants.root), author,
+          } } : {}),
           // translationMethod 只说明翻译方式，不能据此推断具体译者。
           ...(source ? { translationOfWork: source } : {}),
         })
@@ -411,6 +442,7 @@ export default defineConfig({
     sidebar: buildSidebar(),
 
     outline: { label: '本页目录', level: [2, 3] },
+    skipToContentLabel: '跳到正文',
     sidebarMenuLabel: '全站目录',
     returnToTopLabel: '回到顶部',
     darkModeSwitchLabel: '深色模式',
@@ -420,6 +452,7 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        locales: searchLocales,
         translations: {
           button: { buttonText: '搜索', buttonAriaLabel: '搜索文档' },
           modal: {
@@ -481,7 +514,7 @@ export default defineConfig({
     const copies = new Map<string, string>()
     for (const p of published) copies.set(p.file, copyOf(p))
     for (const p of published) {
-      const dest = path.join(out, p.link === '/' ? 'index.md' : `${p.link.slice(1)}.md`)
+      const dest = path.join(out, p.file)
       fs.mkdirSync(path.dirname(dest), { recursive: true })
       fs.writeFileSync(dest, copies.get(p.file)!)
     }
@@ -489,21 +522,30 @@ export default defineConfig({
     // 2) llms.txt / llms-full.txt
     const sidebarFiles = new Set(pages.map((p) => p.file))
     const extras = published.filter((p) => p.file !== 'index.md' && !sidebarFiles.has(p.file))
+    const attachments = extras.filter(p => editionOf(p.file) === 'root')
     const model = groupedForLlms(pages)
     const llms = [
       `# ${SITE_TITLE} 学习档案`,
       '',
       `> 中文 Harness Engineering（驭缰工程）知识库：${stats.concepts} 篇概念笔记、${stats.thinking} 篇独立思考、${stats.translations} 篇一手翻译，以及收录 ${stats.articles} 篇文章的深度摘要索引。人类掌舵，智能体执行。`,
       '',
-      '本站每个页面都有同路径的 Markdown 版本：在页面 URL 后追加 `.md` 即可获取纯文本（首页为 `/index.md`）。',
+      '本站每个页面都有同路径的 Markdown 版本。文章 URL 后追加 `.md`，各语言首页 URL 后追加 `index.md`。',
+      '',
+      ...Object.entries(editions).filter(([key]) => key !== 'root').flatMap(([key, edition]) => [
+        `## ${edition.name}`, '',
+        `- [${edition.homeLabel}](${HOST}${edition.home}index.md)`,
+        ...collectPages(key).map(p => `- [${p.text}](${pageUrl('/' + p.file)})`), '',
+        ...inlineLabs.filter(lab => PUBLISHED_FILES.has(edition.home.slice(1) + lab.route + '.md'))
+          .map(lab => `- [${labLabels[key].title} · ${lab[key].question}](${HOST}${edition.home}${lab.route}#${lab.id})`), '',
+      ]),
       '',
       '## 随文实验',
       '',
       ...inlineLabs.map(({ question, route, id }) => `- [${question}](${HOST}/${route}#${id})`),
       '',
       ...model,
-      ...(extras.length
-        ? ['## 附属页面', '', ...extras.map((p) => `- [${p.text}](${pageUrl(p.link)}.md)`), '']
+      ...(attachments.length
+        ? ['## 附属页面', '', ...attachments.map((p) => `- [${p.text}](${pageUrl(p.link)}.md)`), '']
         : []),
       '## 完整内容',
       '',
@@ -584,16 +626,19 @@ const IMAGE_EXT_RE = /\.(png|jpe?g|gif|svg|webp|avif)$/i
  *     根相对路由补上 host。
  */
 function transformCopy(pageRel: string, raw: string, absolute = false): string {
+  if (pageRel.endsWith('/index.md') && editionOf(pageRel) !== 'root') {
+    return raw.replace('<EditionHome />', () => editionMarkdown(editionOf(pageRel)))
+  }
   raw = enrichMarkdown(pageRel, raw)
-  if (pageRel === 'concepts/00-overview.md') {
-    raw = raw.replace(/^<C10Guard \/>$/m,
-      `[漏了一张图，能提交吗？](${HOST}/concepts/00-overview#c10) 本例启用了提交前检查。译文引用的图片不在仓库里，C10 拦下了提交。维护者补回原图后，复检通过。`)
+  if (originalFile(pageRel) === 'concepts/00-overview.md') {
+    const { title, summary } = c10Copy[editionOf(pageRel)]
+    raw = raw.replace(/^<C10Guard \/>$/m, `[${title}](${HOST}${routeOf(pageRel)}#c10) ${summary}`)
   }
   // 纯文本副本保留实验问题和可直达的入口。
-  const lab = inlineLabs.find(({ route }) => pageRel === `${route}.md`)
+  const lab = labFor(pageRel)
   if (lab) {
     raw = raw.replace(new RegExp(`^<${lab.component} />$`, 'm'),
-      `[动手试试 · ${lab.question}](${HOST}/${lab.route}#${lab.id}) ${lab.description}`)
+      `[${labLabels[editionOf(pageRel)].try} · ${lab.question}](${HOST}/${lab.route}#${lab.id}) ${lab.description}`)
   }
   return mapMarkdownLinks(raw, (kind: 'image' | 'link' | 'def', href: string) => {
     const c = classifyLink(pageRel, href)

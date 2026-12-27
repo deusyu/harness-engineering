@@ -2,8 +2,10 @@
 import { computed, ref } from 'vue'
 import ArticleLab from './ArticleLab.vue'
 import { countLines, fragments, sampleText } from './evaluation.mjs'
+import { useLabCopy } from './lab-i18n.mjs'
+import copy from './labs/evaluation.mjs'
 
-const stages = ['测试全过了，这算几行？', '第八项测试该怎么写？']
+const { t, common } = useLabCopy('evaluation', copy)
 const step = ref(1)
 const middle = ref(true)
 const final = ref(true)
@@ -14,12 +16,10 @@ const counts = computed(() => countLines(sample.value))
 const same = computed(() => counts.value.breaks === counts.value.lines)
 const expected = computed(() => includeLast.value ? counts.value.lines : counts.value.breaks)
 const guide = computed(() => {
-  if (step.value === 1) return 'Ralph 的计数器通过了七项测试。点一下 ↵，让两边算出不同的行数。'
-  if (same.value) return showTest.value
-    ? '末尾有换行符，两种验收标准给出的预期值相同。'
-    : '末尾有换行符，两种算法都算上了最后一行。'
-  if (showTest.value) return '这项测试检查原实现返回的行数。换个标准，看看断言里的预期值怎么变。'
-  return '末行没有换行符，算不算一行？切换验收标准，看看谁能通过。'
+  const text = t.value
+  if (step.value === 1) return text.intro
+  if (same.value) return showTest.value ? text.sameTest : text.sameSample
+  return showTest.value ? text.test : text.sample
 })
 // 用字符串保留 Python 的四格缩进和换行，避免模板压缩空白。
 const testCode = computed(() => [
@@ -29,20 +29,14 @@ const testCode = computed(() => [
 ].join('\n'))
 
 const feedback = computed(() => {
+  const text = t.value
   if (step.value === 1) {
-    if (!same.value) return { status: '结果不同', message: '末行有文字，却没有换行符。你希望怎么算？', tone: 'warn' }
-    return { status: '结果相同', message: middle.value ? '这份样本还分不出两种算法。' : '两行合在了一起。再试试末尾的换行符。' }
+    if (!same.value) return { status: text.different, message: text.ask, tone: 'warn' }
+    return { status: text.same, message: middle.value ? text.inconclusive : text.joined }
   }
-  const status = '预期 ' + expected.value + ' 行'
-  if (same.value) return {
-    status,
-    message: showTest.value ? '先点「返回样本」，再去掉末尾换行。' : '两边都通过了。去掉末尾换行再试。',
-  }
-  return {
-    status,
-    message: includeLast.value ? '对照组通过。原实现漏掉了最后一行。' : '原实现通过。对照组多算了一行。',
-    tone: 'pass',
-  }
+  const status = text.expected(expected.value)
+  if (same.value) return { status, message: showTest.value ? text.backHint : text.remove }
+  return { status, message: includeLast.value ? text.missed : text.extra, tone: 'pass' }
 })
 
 function reset() {
@@ -57,26 +51,26 @@ function advance() {
 </script>
 
 <template>
-  <ArticleLab name="evaluation" label="行数验收" :stages="stages" :step="step" :guide="guide"
-              :feedback="feedback" footnote="只计算当前样本" @reset="reset">
+  <ArticleLab name="evaluation" :label="t.label" :stages="[common.question, ...t.stages]" :step="step" :guide="guide"
+              :feedback="feedback" :footnote="t.footnote" @reset="reset">
     <div class="sample">
       <div class="legend">
         <span class="file">{{ showTest ? 'test_wc.py' : 'sample.txt' }}</span>
-        <span>{{ showTest ? '第八项测试 · 原实现' : '↵ 换行　＋ 恢复' }}</span>
+        <span>{{ showTest ? t.testLegend : t.legend }}</span>
       </div>
-      <div v-if="showTest" class="text test appear" role="group" aria-label="第八项测试的 Python 代码">
+      <div v-if="showTest" class="text test appear" role="group" :aria-label="t.python">
         <span>{{ testCode }}<b :key="expected" class="appear">{{ expected }}</b></span>
       </div>
-      <TransitionGroup v-else tag="div" class="text" :class="{ joined: !middle }" role="group" aria-label="切换样本中的换行符">
+      <TransitionGroup v-else tag="div" class="text" :class="{ joined: !middle }" role="group" :aria-label="t.toggle">
         <div key="start" class="line">
           {{ fragments[0] }}
-          <button type="button" aria-label="中间换行符" :aria-pressed="middle" @click="middle = !middle">
+          <button type="button" :aria-label="t.middle" :aria-pressed="middle" @click="middle = !middle">
             <span :key="middle" aria-hidden="true">{{ middle ? '↵' : '＋' }}</span>
           </button>
         </div>
         <div key="end" class="line">
           {{ fragments[1] }}
-          <button type="button" aria-label="末尾换行符" :aria-pressed="final" @click="final = !final">
+          <button type="button" :aria-label="t.final" :aria-pressed="final" @click="final = !final">
             <span :key="final" aria-hidden="true">{{ final ? '↵' : '＋' }}</span>
           </button>
         </div>
@@ -84,34 +78,34 @@ function advance() {
       <div class="results" aria-live="polite" aria-atomic="true">
         <div v-for="(value, key) in counts" :key="key" class="count"
              :class="{ pass: step === 2 && value === expected, warn: step === 2 && value !== expected }">
-          <span>{{ key === 'breaks' ? '原实现 · 数换行符' : '对照组 · 数文本行' }}</span>
+          <span>{{ t[key] }}</span>
           <span class="reading">
-            <span class="number" :key="value">{{ value }}</span> 行
-            <span v-if="step === 2" class="verdict">{{ value === expected ? '通过' : '未通过' }}</span>
+            <span class="number" :key="value">{{ value }}</span> {{ t.unit(value) }}
+            <span v-if="step === 2" class="verdict">{{ value === expected ? t.pass : t.fail }}</span>
           </span>
         </div>
       </div>
     </div>
 
     <div v-if="step === 2" class="criteria appear">
-      <span>验收标准</span>
-      <div class="switcher" role="group" aria-label="验收标准" :class="{ second: includeLast }">
-        <button type="button" :aria-pressed="!includeLast" @click="includeLast = false">只数换行符</button>
-        <button type="button" :aria-pressed="includeLast" @click="includeLast = true">末行也算</button>
+      <span>{{ t.criteria }}</span>
+      <div class="switcher" role="group" :aria-label="t.criteria" :class="{ second: includeLast }">
+        <button type="button" :aria-pressed="!includeLast" @click="includeLast = false">{{ t.breaksOnly }}</button>
+        <button type="button" :aria-pressed="includeLast" @click="includeLast = true">{{ t.includeLast }}</button>
       </div>
     </div>
 
     <template #actions="{ resume }">
       <button v-if="step === 1" type="button" :class="{ primary: !same }" @click="advance">
-        {{ same ? '看一个反例' : '写第八项测试' }}<span class="vpi-arrow-right" aria-hidden="true" />
+        {{ same ? t.example : t.write }}<span class="vpi-arrow-right" aria-hidden="true" />
       </button>
       <template v-else>
-        <button type="button" @click="showTest = !showTest">{{ showTest ? '返回样本' : '查看测试' }}</button>
-        <button type="button" class="primary" @click="resume">继续阅读<span class="vpi-arrow-right" aria-hidden="true" /></button>
+        <button type="button" @click="showTest = !showTest">{{ showTest ? t.back : t.view }}</button>
+        <button type="button" class="primary" @click="resume">{{ common.resume }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
       </template>
     </template>
     <template #source>
-      <a href="/practice/01-ralph-demo/README">Ralph 实验记录</a>
+      <a href="/practice/01-ralph-demo/README">{{ t.source }}</a>
     </template>
   </ArticleLab>
 </template>
@@ -125,7 +119,7 @@ function advance() {
   font-size: var(--caption);
 }
 .legend, .line, .count, .criteria, .reading { display: flex; align-items: center; }
-.legend { justify-content: space-between; color: var(--quiet); }
+.legend { justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); color: var(--quiet); }
 .file { font-family: var(--mono); }
 .text {
   display: grid;
@@ -180,7 +174,7 @@ function advance() {
   padding-block: var(--space-16);
   border-top: 1px solid var(--he-hairline-soft);
 }
-.count { justify-content: space-between; gap: var(--space-4); }
+.count { overflow-wrap: anywhere; justify-content: space-between; gap: var(--space-4); }
 .count:first-child { padding-right: var(--space-24); }
 .count + .count { padding-left: var(--space-24); border-left: 1px solid var(--he-hairline); }
 .reading { gap: var(--space-4); color: var(--he-ink); white-space: nowrap; }
@@ -191,7 +185,7 @@ function advance() {
 .verdict { margin-left: var(--space-6); font-weight: 550; }
 .warn .reading { color: var(--lab-warning); }
 .pass .reading { color: var(--lab-good); }
-.criteria { justify-content: center; padding-top: var(--space-12); gap: var(--space-12); font-size: var(--type-14); }
+.criteria { justify-content: center; flex-wrap: wrap; padding-top: var(--space-12); gap: var(--space-12); font-size: var(--type-14); }
 @media (hover: hover) {
   .line button:hover span { transform: scale(1.08); color: var(--he-ink); }
 }
@@ -211,6 +205,7 @@ function advance() {
   .criteria { padding-top: var(--space-6); }
 }
 @container lab (width < 360px) {
+  .criteria .switcher button { padding-inline: var(--space-6); }
   .criteria { gap: var(--space-8); font-size: var(--type-13); }
   .sample { font-size: var(--type-12); padding-inline: var(--space-12); }
   .count:first-child { padding-right: var(--space-4); }

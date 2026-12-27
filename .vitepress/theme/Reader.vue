@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vitepress'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { copy } from '../edition-copy.mjs'
+import { useData, useRoute } from 'vitepress'
 import DocMeta from './DocMeta.vue'
 
 const route = useRoute()
+const { localeIndex } = useData()
+const labels = computed(() => copy[localeIndex.value] ?? {
+  settings: '阅读设置', serif: '宋体', sans: '黑体', show: '显示目录', focus: '专注阅读',
+})
 
 // URL overrides from shared links apply only to that article. Only a reader's
 // explicit button press updates their saved preference.
@@ -53,9 +58,9 @@ const { active: focused, select: setFocus } = useReadingPreference('focus', 'dat
   <div class="book-progress" aria-hidden="true"></div>
   <div class="book-head">
     <DocMeta />
-    <div class="book-tools" role="group" aria-label="阅读设置">
-      <button type="button" :aria-pressed="serif" @click="setSerif(true)">宋体</button>
-      <button type="button" :aria-pressed="!serif" @click="setSerif(false)">黑体</button>
+    <div class="book-tools" role="group" :aria-label="labels.settings">
+      <button type="button" :aria-pressed="serif" @click="setSerif(true)">{{ labels.serif }}</button>
+      <button type="button" :aria-pressed="!serif" @click="setSerif(false)">{{ labels.sans }}</button>
       <button
         type="button"
         class="book-focus"
@@ -63,7 +68,7 @@ const { active: focused, select: setFocus } = useReadingPreference('focus', 'dat
         :aria-expanded="!focused"
         @click="setFocus(!focused)"
       >
-        {{ focused ? '显示目录' : '专注阅读' }}
+        {{ focused ? labels.show : labels.focus }}
       </button>
     </div>
   </div>

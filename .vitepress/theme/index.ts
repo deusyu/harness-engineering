@@ -2,6 +2,8 @@ import { defineAsyncComponent, defineComponent, h, onMounted, onUnmounted, watch
 import { useData, type Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import HomeArchive from './HomeArchive.vue'
+import EditionHome from './EditionHome.vue'
+import LanguageMenu from './LanguageMenu.vue'
 import Reader from './Reader.vue'
 import AsideMark from './AsideMark.vue'
 import './custom.css'
@@ -64,6 +66,7 @@ export default {
       })
       return () => h(DefaultTheme.Layout, null, {
         'nav-bar-title-before': navMark,
+        'nav-bar-content-after': () => h(LanguageMenu),
         'doc-before': () => h(Reader),
         'aside-outline-after': () => h(AsideMark),
       })
@@ -71,6 +74,7 @@ export default {
   }),
   enhanceApp({ app }) {
     app.component('HomeArchive', HomeArchive)
+    app.component('EditionHome', EditionHome)
     app.component('C10Guard', defineAsyncComponent(() => import('./c10/C10Guard.vue')))
     app.component('CleanupLab', defineAsyncComponent(() => import('./CleanupLab.vue')))
     app.component('DelegationLab', defineAsyncComponent(() => import('./DelegationLab.vue')))

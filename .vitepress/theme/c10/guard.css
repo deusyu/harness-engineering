@@ -42,7 +42,7 @@
     gap: var(--space-48); align-items: stretch; touch-action: pan-y pinch-zoom;
   }
   .c10-paper { background: var(--tint); margin: 0; padding: var(--space-16) var(--space-20) var(--space-12) }
-  .c10-article-header { gap: var(--space-12); align-items: baseline }
+  .c10-article-header { flex-wrap: wrap; row-gap: var(--space-2); column-gap: var(--space-12); align-items: baseline }
   .c10-article-header span { font-size: var(--type-12); color: var(--quiet); letter-spacing: .06em }
   .c10-paper h4 { font: 600 var(--type-18)/1.45 var(--he-serif) }
   .c10-paper p { margin: var(--space-4) 0 var(--space-12); font-size: var(--type-15); line-height: 1.6; color: var(--he-ink-2); text-wrap: pretty }
@@ -68,6 +68,7 @@
   .c10-index i { font: italic var(--type-16)/1.5 Georgia,serif }
   .c10-entry h4 { font: 600 var(--type-20)/1.5 var(--he-serif) }
   .c10-entry p { font-size: var(--type-16); color: var(--he-ink-2); line-height: 1.7; text-wrap: pretty }
+  .c10-initial p { white-space: pre-line }
   .c10-path strong { color: var(--he-rein-strong) }
   .c10-entry code { font: 500 var(--type-15)/1.5 var(--mono) }
   .c10-entry .c10-path { margin-top: calc(-1 * var(--space-4)) }
@@ -108,13 +109,14 @@
   @container c10 (width < 560px) {
     .c10-heading { flex-direction: column; align-items: start; gap: var(--space-4); margin-bottom: var(--space-8) }
     .c10-heading nav { align-self: center; gap: var(--space-12) }
+    .c10-heading h3 { text-wrap: balance }
     .c10-heading h3 em { font-size: var(--type-16); margin-right: var(--space-10) }
     .c10-story { grid-template-columns: minmax(0,1fr); gap: var(--space-24) }
     .c10-figure { height: clamp(96px,30cqw,128px) }
     .c10-empty svg { width: 40px; height: 32px }
     .c10-entry { text-align: center; justify-items: center; gap: var(--space-4) }
     .c10-entry p { font-size: var(--type-15) }
-    .c10-entry p br { display: none }
+    .c10-initial p { white-space: normal }
     .c10-file-source { order: -1; margin: 0 0 var(--space-4) }
     .c10-entry .c10-path { margin-top: 0 }
     .c10-leader { transform-origin: 50% 0 }

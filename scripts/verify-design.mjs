@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
-import { inlineLabs } from '../.vitepress/article-labs.mjs'
+import { labFor } from '../.vitepress/article-labs.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { values: args } = parseArgs({
@@ -102,7 +102,7 @@ function measure({ minFont, minTouch, maxLine, mobile }) {
 
 /** 展开随文实验（默认收起，收起时量不到里面），再滚一遍全页，让懒加载的图片就位。 */
 async function settle(page, route) {
-  const lab = inlineLabs.find((l) => l.route === route)
+  const lab = labFor(route)
   if (lab) {
     const root = page.locator('#' + lab.id)
     if (!(await root.locator('.lab-content').count())) await root.locator('.lab-toggle').click()
@@ -130,7 +130,7 @@ try {
     for (const width of WIDTHS) {
       for (const colorScheme of ['light', 'dark']) {
         const mobile = width < 768
-        const page = await browser.newPage({
+        const page = await browser.newPage({ locale: 'zh-CN',
           viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile,
         })
         await page.goto(base + route, { waitUntil: 'networkidle' })
@@ -149,7 +149,7 @@ try {
   // 搜索弹层与宋体正文不在默认视图里，单独各拍一张。
   for (const width of [390, 1440]) {
     const mobile = width < 768
-    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile })
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width, height: 900 }, reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile })
     await page.goto(base + PAGES.at(-1) + '?font=serif', { waitUntil: 'networkidle' })
     await shoot(page, `serif-${width}.png`, false)
     await page.locator('.DocSearch-Button').first().click()

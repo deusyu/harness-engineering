@@ -142,3 +142,20 @@ html:root[data-book-body] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Prefer local glyph forms in body text and in the reader's serif mode. */
+html:root:lang(ja) {
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans JP', sans-serif;
+  --he-serif: Georgia, 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  line-break: strict;
+}
+html:root:lang(ko) {
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  --he-serif: Georgia, 'AppleMyungjo', Batang, 'Noto Serif KR', serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html:root:lang(en) {
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --he-serif: Georgia, 'Times New Roman', serif;
+}

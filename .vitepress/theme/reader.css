@@ -194,6 +194,8 @@
       word-break: keep-all;
       text-wrap: pretty;
     }
+    &:is(:lang(ja), :lang(ko), :lang(en)) .vp-doc h1 { text-wrap: balance; }
+    &:lang(ja) .vp-doc h1 { word-break: normal; }
     & .vp-doc h2 { margin-top: var(--space-32); margin-bottom: var(--space-12); }
     & .vp-doc h2::before { font-size: var(--type-15); margin-right: var(--space-10); }
     & .vp-doc h3 { margin-top: var(--space-24); font-size: var(--type-18); }
@@ -246,3 +248,12 @@
 @keyframes type-in { from { opacity: .72; } }
 @keyframes arriving { from { color: var(--he-rein); } }
 @keyframes page-read { to { transform: scaleX(1); } }
+
+/* Translated essays use text fences for questions and explanations.
+   Wrap the prose without changing the whitespace of runnable examples. */
+html:is(:lang(en), :lang(ja), :lang(ko)) .vp-doc .language-text pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+html:lang(ko) .vp-doc .language-text pre code { word-break: keep-all; }

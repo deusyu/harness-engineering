@@ -29,7 +29,7 @@
     text-align: left;
   }
   .lab-toggle[aria-expanded=true] { padding-bottom: var(--space-6); }
-  .lab-heading { display: grid; gap: var(--space-6); }
+  .lab-heading { display: grid; min-width: 0; gap: var(--space-6); }
   .lab-kicker, .fold, .steps, .progress, .footnote, .lab-response, .actions {
     display: flex;
     align-items: center;
@@ -65,6 +65,7 @@
   .hint .warn { color: var(--lab-warning); }
   .hint .pass { color: var(--lab-good); }
   .actions { gap: var(--space-16); flex-shrink: 0; }
+  &:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
   .actions button, .footnote button, .footnote a {
     display: inline-flex;
     align-items: center;
@@ -137,6 +138,18 @@
     .lab-content { padding-bottom: 0; }
     .replaying .hint { min-height: 3.4em; }
     .switcher button { padding-inline: var(--space-12); }
+  }
+  /* Translated labels grow independently of the numbers on the board. */
+  @container lab (width < 600px) {
+    &:not(:lang(zh)) {
+      .footnote { flex-wrap: wrap; row-gap: 0; }
+      .footnote > span { flex: 1 0 100%; padding-top: var(--space-8); }
+      .footnote a { margin-left: 0; margin-right: auto; }
+      .footnote button { margin-left: auto; }
+      .actions { flex-wrap: wrap; column-gap: var(--space-12); row-gap: 0; max-width: 100%; }
+      .actions button { white-space: normal; text-wrap: balance; text-align: right; }
+      .hint strong { white-space: normal; }
+    }
   }
   @container lab (width < 360px) {
     .lab-title { font-size: var(--type-18); }

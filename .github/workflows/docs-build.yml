@@ -49,3 +49,6 @@ jobs:
 
       - name: Check inline lab interactions in Chrome
         run: npm run docs:verify:labs
+
+      - name: Check edition selection and navigation in Chrome
+        run: npm run docs:verify:languages

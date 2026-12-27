@@ -93,8 +93,8 @@
 }
 :root .VPNavBarMenuLink:is(.active,:hover,:focus-visible)::after { transform: scaleX(1); }
 @media (min-width: 768px) {
-  .VPLocalNavOutlineDropdown .menu-text::after,
-  .VPDocAsideOutline .outline-title::after { content: ' · ON THIS PAGE'; }
+  :lang(zh) .VPLocalNavOutlineDropdown .menu-text::after,
+  :lang(zh) .VPDocAsideOutline .outline-title::after { content: ' · ON THIS PAGE'; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .VPNavBarMenuLink::after { transition: transform .22s var(--ease-out); }
@@ -241,4 +241,27 @@
 @media (prefers-reduced-motion: no-preference) {
   :root .VPFooter a { transition: color 180ms, text-decoration-color 180ms; }
   :root .VPNavBar .DocSearch-Button { transition: color 180ms; }
+}
+
+/* Keep the wordmark clear of the three controls in the narrow masthead. */
+@media (max-width: 767px) {
+  html:root:not(:lang(zh)) .VPNavBarTitle a.title { font-size: var(--type-16); }
+}
+@media (max-width: 374px) {
+  html:root:not(:lang(zh)) .VPNavBarTitle a.title { font-size: var(--type-14); letter-spacing: 0; }
+  html:root:not(:lang(zh)) .VPNavBarTitle .nav-mark { display: none; }
+}
+@media (max-width: 1279px) {
+  html:root .VPNavBar .content-body .menu { gap: 0; }
+}
+html:root:not(:lang(zh)) .link:not(:focus-visible) .side-caption {
+  max-height: none;
+  & > span { white-space: normal; }
+}
+
+@media (min-width: 960px) {
+  html:root:not(:lang(zh)) .VPNavBarTitle.has-sidebar a.title {
+    font-size: var(--type-16);
+    letter-spacing: 0;
+  }
 }

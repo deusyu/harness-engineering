@@ -1,8 +1,10 @@
 <script setup>
 import { computed } from 'vue'
 import { useData } from 'vitepress'
+import { copy } from '../edition-copy.mjs'
 
-const { page, frontmatter } = useData()
+const { page, frontmatter, localeIndex } = useData()
+const edition = computed(() => copy[localeIndex.value])
 
 const SECTION_LABELS = {
   concepts: '概念 · CONCEPTS',
@@ -16,8 +18,8 @@ const SECTION_LABELS = {
 }
 
 const crumb = computed(() => {
-  const top = page.value.relativePath.split('/')[0]
-  return SECTION_LABELS[top] ?? null
+  const [top, section] = page.value.relativePath.split('/')
+  return edition.value?.[section] ?? SECTION_LABELS[top] ?? null
 })
 
 const num = computed(() => {
@@ -36,16 +38,18 @@ const updated = computed(() => page.value.lastUpdated ? month.format(page.value.
 
 <template>
   <div v-if="crumb" class="ha-docmeta">
-    <span class="ha-crumb-root">档案</span>
-    <span class="ha-crumb-sep">·</span>
+    <template v-if="!edition">
+      <span class="ha-crumb-root">档案</span>
+      <span class="ha-crumb-sep">·</span>
+    </template>
     <span>{{ crumb }}</span>
     <template v-if="num">
       <span class="ha-crumb-sep">·</span>
       <span class="ha-crumb-num">{{ num }}</span>
     </template>
     <span class="ha-docmeta-right">
-      <span v-if="frontmatter.haReadingTime">约 {{ frontmatter.haReadingTime }} 分钟</span>
-      <span v-if="updated">最近更新 {{ updated }}</span>
+      <span v-if="frontmatter.haReadingTime">{{ (edition?.time ?? '约 {n} 分钟').replace('{n}', frontmatter.haReadingTime) }}</span>
+      <span v-if="updated">{{ edition?.updated ?? '最近更新' }} {{ updated }}</span>
     </span>
   </div>
 </template>

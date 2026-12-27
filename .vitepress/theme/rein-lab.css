@@ -91,7 +91,7 @@
 }
 @container lab (width < 610px) {
   .rules { grid-template-columns: 1fr; }
-  .cases { justify-content: space-between; }
+  .cases { justify-content: space-between; flex-wrap: wrap; row-gap: var(--space-4); }
 }
 @container lab (width < 520px) {
   .history, .comparison, .rules { padding-top: var(--space-6); }
@@ -103,5 +103,6 @@
   .choices, .cases, .minimum { font-size: var(--type-13); }
   .history { font-size: var(--type-12); gap: 0 var(--space-4); }
   .history > span { gap: var(--space-4); }
-  .choices { gap: var(--space-16); }
+  .choices { gap: 0 var(--space-16); }
+  .cases .switcher button, .comparison .switcher button { padding-inline: var(--space-6); }
 }

@@ -1,8 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { MAX_Y, MIN_Y, measure, REIN_PATH, START_LABEL } from './rein-geometry.mjs'
+import { MAX_Y, MIN_Y, measure, REIN_PATH, labelBox } from './rein-geometry.mjs'
 
 const props = defineProps({
+  copy: { type: Object, required: true },
   position: { type: Number, required: true },
   editable: Boolean,
   clearance: Number,
@@ -14,6 +15,8 @@ const emit = defineEmits(['move'])
 const full = defineModel('full', { type: Boolean, default: false })
 const canvas = ref(null)
 const shown = ref(props.position)
+// 起点锚点和基线不随语种变化。按标题的 viewBox 宽度右移拖柄，给英文留足位置。
+const titleWidth = computed(() => labelBox(props.copy.title, 0, 0, 15).x1)
 const distance = computed(() => shown.value === props.position
   ? props.result.gap : measure(Math.round(shown.value)).gap)
 const format = value => value.toFixed(2).replace('-', '−')
@@ -61,18 +64,18 @@ function update(event) {
   <div class="diagram" :class="{ editable, full }">
     <div class="diagram-bar">
       <div class="gap-readout">
-        <span>间距</span>
+        <span>{{ copy.gap }}</span>
         <span v-if="previous != null" class="was">{{ format(measure(previous).gap) }}<span class="vpi-arrow-right" aria-hidden="true" /></span>
         <span class="reading" :class="tone">{{ format(distance) }}</span>
-        <span class="goal">目标 ≥ {{ clearance }}</span>
+        <span class="goal">{{ copy.goal }} ≥ {{ clearance }}</span>
       </div>
-      <button type="button" class="zoom" :aria-pressed="full" @click="full = !full">{{ full ? '放大起点' : '看全图' }}</button>
+      <button type="button" class="zoom" :aria-pressed="full" @click="full = !full">{{ full ? copy.zoom : copy.full }}</button>
     </div>
     <div :key="full" class="paper" :tabindex="full ? 0 : undefined"
-         :aria-label="full ? '完整缰绳图，左右滑动查看' : undefined" :role="full ? 'region' : undefined">
-      <span v-if="full" class="pan-note" aria-hidden="true">左右滑动查看全图</span>
+         :aria-label="full ? copy.region : undefined" :role="full ? 'region' : undefined">
+      <span v-if="full" class="pan-note" aria-hidden="true">{{ copy.pan }}</span>
       <svg ref="canvas" :viewBox="full ? '10 0 916 286' : '12 166 460 120'"
-           role="img" :aria-label="'缰绳图，起点文字位置 ' + position + '，实测间距 ' + result.gap.toFixed(2)" fill="none">
+           role="img" :aria-label="copy.image(position, result.gap.toFixed(2))" fill="none">
         <path class="clearance" :d="REIN_PATH" stroke="var(--he-rein)" opacity=".115"
               :stroke-width="3 + 2 * clearance" stroke-linecap="round" />
         <path :d="REIN_PATH" stroke="var(--he-rein)" stroke-width="3" stroke-linecap="round" />
@@ -87,13 +90,13 @@ function update(event) {
           <text x="339" y="214">AGENTS.md</text>
         </g>
         <circle cx="540" cy="156" r="4.5" fill="var(--he-rein)" />
-        <text x="549" y="178">自定义 linter</text>
+        <text x="549" y="178">{{ copy.linter }}</text>
         <circle cx="700" cy="114" r="4.5" fill="var(--he-rein)" />
-        <text x="709" y="136">CI 反馈回路</text>
-        <text x="826" y="28" class="actor">智能体</text>
-        <text x="826" y="46">如约交付</text>
+        <text x="709" y="136">{{ copy.ci }}</text>
+        <text x="860" y="28" text-anchor="middle" class="actor">{{ copy.agent }}</text>
+        <text x="860" y="46" text-anchor="middle">{{ copy.delivery }}</text>
 
-        <path v-if="previous != null" :d="'M74 ' + (previous - 15) + 'h40'" stroke="var(--lab-warning)" stroke-dasharray="2 2" />
+        <path v-if="previous != null" :d="'M74 ' + (previous - 15) + 'h' + (titleWidth + 10)" stroke="var(--lab-warning)" stroke-dasharray="2 2" />
         <g v-if="position >= 240 || previous >= 240">
           <path d="M0 266 H960" :stroke="result.outside ? 'var(--lab-warning)' : 'var(--he-hairline)'" stroke-dasharray="4 4" />
           <rect v-if="result.outside" y="266" width="960" height="20" fill="var(--lab-warning)" opacity=".08" />
@@ -101,10 +104,10 @@ function update(event) {
         <g class="origin" :class="{ warn: result.outside || distance < 0 }"
            :style="{transform: 'translateY(' + shown + 'px)'}"
            @pointerdown="start" @pointermove="update" @lostpointercapture="drag = undefined">
-          <rect x="68" y="-21" width="142" height="46" fill="transparent" />
-          <text x="78" y="0" class="actor">{{ START_LABEL.title }}</text>
-          <text x="78" y="18">{{ START_LABEL.sub }}</text>
-          <g v-if="editable" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="68" y="-21" width="184" height="46" fill="transparent" />
+          <text x="78" y="0" class="actor">{{ copy.title }}</text>
+          <text x="78" y="18">{{ copy.sub }}</text>
+          <g v-if="editable" :transform="'translate(' + (titleWidth - 30) + ' 0)'" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <circle class="handle" cx="128" cy="-6" r="11" fill="var(--he-paper)" stroke="currentColor" stroke-width="1" />
             <path d="M125 -9l3 -3 3 3M125 -3l3 3 3 -3" />
           </g>
@@ -112,17 +115,17 @@ function update(event) {
       </svg>
     </div>
     <div v-if="editable" class="position-controls">
-      <button type="button" :disabled="position === MIN_Y" aria-label="文字上移一个单位" @click="move(position - 1)">
-        <span class="vpi-arrow-up" aria-hidden="true" />上移
+      <button type="button" :disabled="position === MIN_Y" :aria-label="copy.upLabel" @click="move(position - 1)">
+        <span class="vpi-arrow-up" aria-hidden="true" />{{ copy.up }}
       </button>
-      <input type="range" aria-label="文字位置，向右滑动下移"
-             :aria-valuetext="'位置 ' + position + '，间距 ' + result.gap.toFixed(2)" :min="MIN_Y" :max="MAX_Y" :value="position"
+      <input type="range" :aria-label="copy.range"
+             :aria-valuetext="copy.value(position, result.gap.toFixed(2))" :min="MIN_Y" :max="MAX_Y" :value="position"
              :style="{ '--fill': (shown - MIN_Y) / (MAX_Y - MIN_Y) * 100 + '%' }"
              @input="move($event.target.valueAsNumber)" @keydown.up.prevent="move(position - 1)" @keydown.down.prevent="move(position + 1)" />
-      <button type="button" :disabled="position === MAX_Y" aria-label="文字下移一个单位" @click="move(position + 1)">
-        <span class="vpi-arrow-down" aria-hidden="true" />下移
+      <button type="button" :disabled="position === MAX_Y" :aria-label="copy.downLabel" @click="move(position + 1)">
+        <span class="vpi-arrow-down" aria-hidden="true" />{{ copy.down }}
       </button>
-      <output aria-label="文字基线坐标">Y {{ Math.round(shown) }}</output>
+      <output :aria-label="copy.baseline">Y {{ Math.round(shown) }}</output>
     </div>
   </div>
 </template>
@@ -141,14 +144,14 @@ function update(event) {
   display: flex;
   align-items: center;
 }
-.diagram-bar { justify-content: space-between; padding: var(--space-6) var(--space-16) 0 var(--space-20); }
+.diagram-bar { flex-wrap: wrap; justify-content: space-between; padding: var(--space-6) var(--space-16) 0 var(--space-20); }
 .gap-readout { gap: var(--space-8); }
 .was { gap: var(--space-8); color: var(--quiet); }
 .reading { color: var(--he-ink); font: 500 var(--type-20)/1.25 var(--he-serif); font-variant-numeric: lining-nums tabular-nums; }
 .warn { color: var(--lab-warning); }
 .pass { color: var(--lab-good); }
 .goal { padding-left: var(--space-12); margin-left: var(--space-4); color: var(--quiet); border-left: 1px solid var(--he-hairline); line-height: 1.15; }
-.zoom, .position-controls button { color: var(--he-rein-strong); min-height: var(--touch); padding-inline: var(--space-4); }
+.zoom, .position-controls button { min-width: var(--touch); color: var(--he-rein-strong); min-height: var(--touch); padding-inline: var(--space-4); }
 .paper { position: relative; user-select: none; -webkit-user-select: none; overflow: hidden; }
 .paper svg { display: block; width: 100%; min-width: 464px; }
 .paper text { font: 400 11.5px var(--vp-font-family-base); letter-spacing: .06em; fill: var(--quiet); } /* token-ok: SVG viewBox 单位 */

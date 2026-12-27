@@ -1,0 +1,58 @@
+export default {
+  root: {
+    label: '合并排队', stages: ['要是漏掉一个问题呢？'], footnote: '模拟 · 等待与返工等权', source: '委派与回传',
+    guides: [
+      '六项改动都通过了自动检查。一人审查，每项花 6 分钟。改变提交间隔，最后一项要等多久？',
+      '假设逐个审能发现一处错误，只审重点会漏掉它。返工多久就会抵消省下的等待？',
+    ],
+    plans: ['逐个审', '只审重点'], tie: '两者持平', faster: (plan, n) => `${plan}少 ${n} 分钟`,
+    cost: (n, fix) => `只审重点省下 ${n} 分钟等待，另花 ${fix} 分钟返工。`,
+    delay: (n, review) => `逐个审时，最后一项排队 ${n} 分钟，审查 ${review} 分钟。`,
+    legend: ['累计等待 · 分钟', '累计等待 ＋ 返工 · 分钟'], priority: '重点改动',
+    row: (n, priority) => `第 ${n} 项${priority ? '重点改动' : ''}等待`, unit: ' 分钟',
+    sum: (n, fix) => `等待 ${n} ＋ 返工 ${fix}`, interval: '提交间隔', rework: '一次返工', time: n => `${n} 分`,
+    add: '算一次返工', back: '只看等待',
+  },
+  en: {
+    label: 'Merge queue', stages: ['What if one bug slips through?'], footnote: 'Model · Waiting and rework count equally', source: 'Delegation and results',
+    guides: [
+      'Six changes passed automated checks. One reviewer takes 6 minutes per change. Vary the time between submissions. How long does the last change wait?',
+      'Suppose reviewing every change catches a bug that reviewing only priority changes misses. How much rework would cancel out the time saved?',
+    ],
+    plans: ['All', 'Priority'], tie: 'Same total', faster: (plan, n) => `“${plan}” saves ${n} min`,
+    cost: (n, fix) => `Reviewing only priority changes saves ${n} minutes of waiting but adds ${fix} minutes of rework.`,
+    delay: (n, review) => `Reviewing every change leaves the last one in the queue for ${n} minutes, plus ${review} minutes in review.`,
+    legend: ['Total wait (min)', 'Wait + rework (min)'], priority: 'Priority change',
+    row: (n, priority) => `Wait for ${priority ? 'priority ' : ''}change ${n}, `, unit: ' minutes',
+    sum: (n, fix) => `${n} wait + ${fix}\u00a0rework`, interval: 'Interval', rework: 'Rework', time: n => `${n} min`,
+    add: 'Add rework', back: 'Wait only',
+  },
+  ja: {
+    label: 'マージ待ち', stages: ['問題を一つ見逃したら？'], footnote: '試算 · 待ちと手戻りは同じ重み', source: '委任と結果の報告',
+    guides: [
+      '6 件の変更が自動チェックに合格しました。レビュー担当は 1 人で、1 件に 6 分かかります。提出間隔を変えると、最後の 1 件はどれだけ待つでしょうか？',
+      '全件レビューなら見つかるミスを、重要な変更だけのレビューでは一つ見逃すとします。何分の手戻りで、短縮した待ち時間が帳消しになるでしょうか？',
+    ],
+    plans: ['全件', '重要のみ'], tie: '同じ時間', faster: (plan, n) => `「${plan}」が ${n} 分短い`,
+    cost: (n, fix) => `重要な変更だけをレビューすると待ち時間は ${n} 分減り、手戻りに ${fix} 分かかります。`,
+    delay: (n, review) => `全件レビューでは、最後の変更は順番待ちが ${n} 分、レビューが ${review} 分です。`,
+    legend: ['待ち時間の合計（分）', '待ち時間 ＋ 手戻り（分）'], priority: '重要な変更',
+    row: (n, priority) => `${n} 件目の${priority ? '重要な' : ''}変更の待ち時間 `, unit: ' 分',
+    sum: (n, fix) => `待ち ${n} ＋ 手戻り\u00a0${fix}`, interval: '提出間隔', rework: '手戻り 1 回', time: n => `${n} 分`,
+    add: '手戻りを加える', back: '待ち時間のみ',
+  },
+  ko: {
+    label: '병합 대기열', stages: ['문제 하나를 놓친다면?'], footnote: '모형 · 대기와 재작업에 같은 가중치 적용', source: '위임과 결과 보고',
+    guides: [
+      '변경 6건이 자동 검사를 통과했습니다. 한 사람이 건당 6분씩 리뷰합니다. 제출 간격을 바꾸면 마지막 변경은 얼마나 기다릴까요?',
+      '전체 리뷰에서는 잡을 오류 하나를 중요한 변경만 리뷰하다 놓쳤다고 가정해 보세요. 재작업에 몇 분이 걸리면 절약한 대기 시간이 상쇄될까요?',
+    ],
+    plans: ['전체', '중요 건'], tie: '총시간 동일', faster: (plan, n) => `‘${plan}’ 선택 시 ${n}분 절약`,
+    cost: (n, fix) => `중요한 변경만 리뷰하면 대기 시간이 ${n}분 줄고, 재작업에 ${fix}분이 듭니다.`,
+    delay: (n, review) => `전체 리뷰 시 마지막 변경은 대기 ${n}분에 리뷰 ${review}분이 걸립니다.`,
+    legend: ['누적 대기 시간(분)', '누적 대기 + 재작업(분)'], priority: '중요 변경',
+    row: (n, priority) => `${n}번 변경${priority ? ' (중요)' : ''} 대기 시간 `, unit: '분',
+    sum: (n, fix) => `대기 ${n} + 재작업\u00a0${fix}`, interval: '제출 간격', rework: '재작업 1회', time: n => `${n}분`,
+    add: '재작업 추가', back: '대기만 보기',
+  },
+}

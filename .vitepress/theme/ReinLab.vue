@@ -3,6 +3,10 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ArticleLab from './ArticleLab.vue'
 import ReinDiagram from './ReinDiagram.vue'
 import { DEFAULT_GAP, measure } from './rein-geometry.mjs'
+import { useLabCopy } from './lab-i18n.mjs'
+import copy from './labs/rein.mjs'
+
+const { t, common } = useLabCopy('rein', copy)
 
 // 前两项来自首页插图的真实修复（PR #33）。后两项是用来切换检查条件的模拟稿。
 const originalY = 218
@@ -19,7 +23,6 @@ const minGap = ref(DEFAULT_GAP)
 const bounds = ref(true)
 const hints = ref(true)
 const frame = ref(0)
-const stages = ['怎样让文字不再压线？', '换一稿，还能保持间距吗？', '给每次提交加一道检查', '智能体能自己改对吗？']
 const check = computed(() => measure(draft.value, minGap.value, bounds.value))
 const canFix = computed(() => !check.value.ok && hints.value && check.value.target !== null)
 const playing = computed(() => step.value === 4 && frame.value < 3)
@@ -31,50 +34,51 @@ const position = computed(() => {
 const result = computed(() => measure(position.value, minGap.value, bounds.value))
 const corrected = computed(() => fixed.value && frame.value === 3 && result.value.ok)
 const guide = computed(() => {
-  if (step.value === 1) return '把「人类」拖到曲线下方，留出至少 ' + DEFAULT_GAP + ' 个单位的间距。'
-  if (step.value === 2) return '智能体又改了一次图。切换两稿，比较文字与曲线的距离。'
-  if (step.value === 3) return draft.value === tightDraft
-    ? '蓝色带标出最小间距。试着把它调到 4，看看结果有什么变化。'
-    : '副标题越过了虚线。关掉「检查越界」，看看这一稿能否通过。'
-  return '按你的规则模拟一次提交，看看检查结果怎样影响下一步。'
+  const text = t.value
+  if (step.value === 1) return text.drag(DEFAULT_GAP)
+  if (step.value === 2) return text.compare
+  if (step.value === 3) return draft.value === tightDraft ? text.adjust : text.disable
+  return text.simulate
 })
 
 function instruction(y, target, compact = false) {
-  return (target < y ? '上移 ' : '下移 ') + Math.abs(target - y) + (compact ? '' : ' 个单位')
+  return t.value.move(target < y, Math.abs(target - y), compact)
 }
 function note(status, message, tone = '') {
   return { status, message, tone }
 }
 
 const feedback = computed(() => {
+  const text = t.value
   const r = result.value
   if (step.value === 1) {
-    if (r.ok) return note('位置合适', '这次修好了。下一次谁来检查？', 'pass')
-    const problem = r.outside ? '副标题越界' : r.gap < 0 ? '文字压线' : '间距不足'
-    return note(problem, '再' + instruction(manual.value, r.target) + (r.outside ? '，回到画布内。' : '，就能留足间距。'), 'warn')
+    if (r.ok) return note(text.fit, text.next, 'pass')
+    const problem = r.outside ? text.outside : r.gap < 0 ? text.overlap : text.tight
+    return note(problem, text.more(instruction(manual.value, r.target), r.outside), 'warn')
   }
   if (step.value === 2) return compareOriginal.value
-    ? note('位置合适', '你修好的这一稿达到了要求。', 'pass')
-    : note('直接放行', '新稿间距不足，但提交时没人检查。', 'warn')
-  const issue = check.value.outside ? '副标题超出画布' : '间距低于 ' + minGap.value
-  const allowed = check.value.outside ? '只查间距，漏掉了越界的副标题。' : '要求放宽后，原来的间距也够了。'
+    ? note(text.fit, text.meets, 'pass')
+    : note(...text.skipped, 'warn')
+  const issue = check.value.outside ? text.offCanvas : text.below(minGap.value)
+  const allowed = check.value.outside ? text.missed : text.relaxed
   const fix = canFix.value ? instruction(draft.value, check.value.target) : ''
   if (step.value === 3) {
-    if (r.ok) return note('会放行', allowed, check.value.outside ? 'warn' : 'pass')
-    return note('会拦截', issue + (hints.value ? '，请' + fix + '。' : '，只报错，不给出修复方法。'))
+    if (r.ok) return note(text.wouldPass, allowed, check.value.outside ? 'warn' : 'pass')
+    return note(text.wouldBlock, hints.value ? text.suggest(issue, fix) : text.errorOnly(issue))
   }
-  if (frame.value === 0) return note('正在检查', '正在核对这份改稿是否符合要求。')
-  if (check.value.ok) return note(check.value.outside ? '漏过了错误' : '检查通过', allowed, check.value.outside ? 'warn' : 'pass')
-  if (!canFix.value) return note('已拦截', issue + '。智能体只收到报错，停在了这一步。', 'warn')
-  if (frame.value === 1) return note('已拦截', issue + '，请' + fix + '。', 'warn')
-  if (frame.value === 2) return note('正在修正', '按照提示' + fix + '，重新提交。')
-  return note('复查通过', '智能体按检查提示修正了位置。', 'pass')
+  if (frame.value === 0) return note(...text.checking)
+  if (check.value.ok) return note(check.value.outside ? text.missedError : text.passed, allowed, check.value.outside ? 'warn' : 'pass')
+  if (!canFix.value) return note(text.blocked, text.halted(issue), 'warn')
+  if (frame.value === 1) return note(text.blocked, text.suggest(issue, fix), 'warn')
+  if (frame.value === 2) return note(text.fixing, text.retry(fix))
+  return note(...text.fixed, 'pass')
 })
 
 const history = computed(() => {
-  if (check.value.ok) return ['提交', '放行']
-  if (!canFix.value) return ['提交', '拦截', '等待修复建议']
-  return ['提交', '拦截', instruction(draft.value, check.value.target, true), '通过']
+  const { submit, allow, block, waiting, pass } = t.value
+  if (check.value.ok) return [submit, allow]
+  if (!canFix.value) return [submit, block, waiting]
+  return [submit, block, instruction(draft.value, check.value.target, true), pass]
 })
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -124,57 +128,57 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <ArticleLab ref="lab" name="rein" label="缰绳图" :stages="stages" :step="step" :guide="guide"
-              :feedback="feedback" :replaying="step === 4" footnote="模拟改稿，间距实时计算"
+  <ArticleLab ref="lab" name="rein" :label="t.label" :stages="[common.question, ...t.stages]" :step="step" :guide="guide"
+              :feedback="feedback" :replaying="step === 4" :footnote="t.footnote"
               @reset="reset" @collapse="stopReplay">
-    <ReinDiagram v-model:full="full" :position="position" :editable="step === 1" :result="result"
+    <ReinDiagram :copy="t.diagram" v-model:full="full" :position="position" :editable="step === 1" :result="result"
                  :clearance="minGap" :previous="fixed ? draft : null" :tone="feedback.tone"
                  @move="manual = $event" />
 
     <div v-if="step === 2" class="comparison appear">
-      <div class="switcher" role="group" aria-label="对比两稿" :class="{ second: !compareOriginal }">
-        <button type="button" :aria-pressed="compareOriginal" @click="compareOriginal = true">你修好的图</button>
-        <button type="button" :aria-pressed="!compareOriginal" @click="compareOriginal = false">智能体改稿</button>
+      <div class="switcher" role="group" :aria-label="t.compareLabel" :class="{ second: !compareOriginal }">
+        <button type="button" :aria-pressed="compareOriginal" @click="compareOriginal = true">{{ t.yours }}</button>
+        <button type="button" :aria-pressed="!compareOriginal" @click="compareOriginal = false">{{ t.theirs }}</button>
       </div>
     </div>
     <div v-if="step === 3" class="rules appear">
       <div class="cases">
-        <span>模拟改稿</span>
-        <div class="switcher" role="group" aria-label="模拟改稿" :class="{ second: draft === overflowDraft }">
-          <button type="button" :aria-pressed="draft === tightDraft" @click="draft = tightDraft">间距过小</button>
-          <button type="button" :aria-pressed="draft === overflowDraft" @click="draft = overflowDraft">文字越界</button>
+        <span>{{ t.draft }}</span>
+        <div class="switcher" role="group" :aria-label="t.draft" :class="{ second: draft === overflowDraft }">
+          <button type="button" :aria-pressed="draft === tightDraft" @click="draft = tightDraft">{{ t.tightDraft }}</button>
+          <button type="button" :aria-pressed="draft === overflowDraft" @click="draft = overflowDraft">{{ t.overflow }}</button>
         </div>
       </div>
-      <label class="minimum">最小间距
+      <label class="minimum">{{ t.minimum }}
         <input v-model.number="minGap" type="range" min="2" max="12" :style="{ '--fill': (minGap - 2) * 10 + '%' }" />
-        <output>{{ minGap }} 单位</output>
+        <output>{{ t.units(minGap) }}</output>
       </label>
       <div class="choices">
-        <label><input v-model="bounds" type="checkbox" />检查越界</label>
-        <label><input v-model="hints" type="checkbox" />给出修复建议</label>
+        <label><input v-model="bounds" type="checkbox" />{{ t.bounds }}</label>
+        <label><input v-model="hints" type="checkbox" />{{ t.hints }}</label>
       </div>
     </div>
-    <div v-if="step === 4" class="history appear" aria-label="模拟回放记录">
+    <div v-if="step === 4" class="history appear" :aria-label="t.history">
       <span v-for="(item, i) in history" :key="item" :class="{ reached: frame >= i }" :aria-hidden="frame < i">
         <span v-if="i" class="vpi-arrow-right" aria-hidden="true" />{{ item }}
       </span>
-      <button :disabled="playing" type="button" @click="replay">重播</button>
+      <button :disabled="playing" type="button" @click="replay">{{ t.replay }}</button>
     </div>
 
     <template #actions="{ resume }">
       <button v-if="step === 1" type="button" :class="result.ok ? 'primary' : 'example'" @click="advance">
-        {{ result.ok ? '模拟下一次改稿' : '看修复示例' }}<span class="vpi-arrow-right" aria-hidden="true" />
+        {{ result.ok ? t.simulateDraft : t.example }}<span class="vpi-arrow-right" aria-hidden="true" />
       </button>
-      <button v-else-if="step === 2" type="button" class="primary" @click="step = 3">设置提交检查<span class="vpi-arrow-right" aria-hidden="true" /></button>
-      <button v-else-if="step === 3" type="button" class="primary" @click="replay">重新提交<span class="vpi-arrow-right" aria-hidden="true" /></button>
+      <button v-else-if="step === 2" type="button" class="primary" @click="step = 3">{{ t.setup }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
+      <button v-else-if="step === 3" type="button" class="primary" @click="replay">{{ t.resubmit }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
       <template v-else-if="!playing">
-        <button type="button" @click="step = 3">调整规则</button>
-        <button v-if="corrected" type="button" class="primary" @click="resume">继续阅读<span class="vpi-arrow-right" aria-hidden="true" /></button>
-        <button v-else type="button" class="primary" @click="repairRule">{{ !check.ok ? '补上修复建议' : check.outside ? '加上边界检查' : '恢复原间距要求' }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
+        <button type="button" @click="step = 3">{{ t.rules }}</button>
+        <button v-if="corrected" type="button" class="primary" @click="resume">{{ common.resume }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
+        <button v-else type="button" class="primary" @click="repairRule">{{ !check.ok ? t.addHints : check.outside ? t.addBounds : t.restore }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
       </template>
     </template>
     <template #source>
-      <a href="https://github.com/deusyu/harness-engineering/pull/33" target="_blank" rel="noreferrer">修复记录</a>
+      <a href="https://github.com/deusyu/harness-engineering/pull/33" target="_blank" rel="noreferrer">{{ t.source }}</a>
     </template>
   </ArticleLab>
 </template>

@@ -22,30 +22,9 @@ assert(seconds >= 8 && seconds <= 12 && Number.isInteger(seconds * fps))
 if (!process.argv.includes('--use-dist')) {
   execFileSync('npm', ['run', 'docs:build'], { cwd: root, stdio: 'inherit' })
 }
-const overview = read('.vitepress/dist/concepts/00-overview.html')
-const fragment = overview.match(/<section id="c10"[^>]*>[\s\S]*?<\/section>/)?.[0]
-assert(fragment, 'Build the current overview before recording C10')
 const css = read('.vitepress/theme/custom.css') + read('.vitepress/theme/c10/guard.css')
 const moduleUrl = name => 'data:text/javascript;base64,' +
   Buffer.from(read('.vitepress/theme/c10/' + name + '.mjs')).toString('base64')
-
-// Replace text only in the detached recording. The website and timeline stay shared.
-const english = {
-  '漏了一张图，能提交吗？': 'Can you commit with a missing image?',
-  '反馈回路': 'Feedback loop', '译文节选': 'Translated excerpt',
-  '智能体根据检查结果，修正下一步行动。': 'The agent uses feedback to adjust its next step.',
-  '执行': 'Act', '检查': 'Check', '修正': 'Revise',
-  '图 1　执行、检查与修正': 'Figure 1. Act, check, revise',
-  '提交前': 'Before commit', '译文写好了': 'Translation ready',
-  '文中引用了图 1，': 'The text cites Figure 1,', '图片却没放进仓库。': 'but the file is missing.',
-  '提交译文': 'Commit translation',
-  '配图检查': 'Image check', '提交被拦下': 'Commit blocked',
-  '找不到图片文件': 'File not found', '补回原图': 'Restore image',
-  '维护者操作': 'Maintainer', '把文件放回': 'Saving to',
-  '维护者已补图': 'Image restored', '复检通过': 'Check passed',
-  '图 1 已恢复，可以提交了。': 'Figure 1 is back.\nReady to commit.',
-  '本例已启用提交前检查': 'Hook enabled for this example'
-}
 
 // Size the type for the narrower GitHub column, keeping the two-to-one split.
 const frameCss = `
@@ -82,6 +61,10 @@ const frameCss = `
 `
 
 async function record(browser, lang, theme, format, tmp) {
+  // Use the rendered edition so the README and article always share their wording.
+  const overview = read(lang === 'en' ? '.vitepress/dist/en/concepts/00-overview.html' : '.vitepress/dist/concepts/00-overview.html')
+  const fragment = overview.match(/<section id="c10"[^>]*>[\s\S]*?<\/section>/)?.[0]
+  assert(fragment, 'Build the current overview before recording C10')
   const { width, height, suffix } = format
   const name = 'c10-' + lang + '-' + theme + suffix
   const page = await browser.newPage({
@@ -91,19 +74,11 @@ async function record(browser, lang, theme, format, tmp) {
   page.on('pageerror', e => errors.push(e.message))
   await page.setContent(`<!doctype html><html lang="${lang}" class="${theme}">
     <meta charset="utf-8"><style>${css}\n${frameCss}</style><body>${fragment}</body></html>`)
-  await page.evaluate(async ({ lang, english, player, animator }) => {
+  await page.evaluate(async ({ lang, player, animator }) => {
     const root = document.querySelector('#c10')
     root.querySelector('.c10-access').remove()
     root.querySelector('nav').hidden = true
     if (lang === 'en') {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-      while (walker.nextNode()) {
-        const key = walker.currentNode.data.trim()
-        if (Object.hasOwn(english, key)) {
-          walker.currentNode.data = walker.currentNode.data.replace(key, english[key])
-        }
-      }
-      root.querySelector('.c10-fixing h4').textContent = 'Restoring image'
       const untranslated = root.innerText.match(/[\p{Script=Han}]+/gu)
       if (untranslated) throw Error('Translate new C10 copy: ' + untranslated.join(', '))
     }
@@ -116,7 +91,7 @@ async function record(browser, lang, theme, format, tmp) {
       [...root.querySelectorAll('.c10-entry, .c10-paper, .c10-heading')].some(el => el.scrollWidth > el.clientWidth + 1)) {
       throw Error('C10 text exceeds its recording frame')
     }
-  }, { lang, english, player: moduleUrl('player'), animator: moduleUrl('motion') })
+  }, { lang, player: moduleUrl('player'), animator: moduleUrl('motion') })
   async function shot(ms) {
     await page.evaluate(time => window.demoTimeline.seek(time), ms)
     const png = await page.screenshot()

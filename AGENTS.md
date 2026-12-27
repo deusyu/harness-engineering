@@ -71,3 +71,7 @@
 - 正文数字一律由 `bash scripts/release-notes.sh` 生成，不手数：脚本在目标提交的临时 worktree 里跑 `check-consistency.sh`（经 `CONSISTENCY_EXPORT` 导出权威值），检查不全绿就拒绝出数；另列自上一个 tag 以来新增的译文与编号条目。重算已发布版本：`--ref v2026.11`。
 - `.github/workflows/release-draft.yml` 每月 1 日检查：自上一个 tag 以来内容目录有变化，就开（或刷新）一个「Release 草稿：vYYYY.MM」issue。workflow 只有 `issues: write`，不能建 tag 或 Release；发布由维护者确认后在本机用 `gh release create` 完成。
 - 输出不带人名：条目只列主题（去掉「来源 / 作者 —」前缀），译文只列中文标题；存在 `RELEASE_NAME_GUARD` 指向的模式文件时，命中即拒绝输出。
+
+## 多语言阅读站
+
+语言入口与增量翻译流程见 [.vitepress/TRANSLATION.md](.vitepress/TRANSLATION.md)。各语言目录内的 Markdown 译稿与中文源稿路径一一对应，首页目录由构建程序生成。先运行 `npm run docs:translations` 查缺译与过期，改完跑 `npm run docs:verify`、构建、产物及浏览器检查。第三方作品不在原创文章的翻译队列里。

@@ -46,7 +46,7 @@ The core shift: **an engineer's output moves from code to constraint systems** �
 For example, if a translation links to a local image, [C10](scripts/check-consistency.sh#L357-L421) checks that the file is in the repo.
 
 <p align="center">
-  <a href="https://harness.dyu.sh/concepts/00-overview#c10">
+  <a href="https://harness.dyu.sh/en/concepts/00-overview#c10">
     <picture>
       <source media="(max-width: 639px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/c10-en-dark-mobile.png">
       <source media="(max-width: 639px) and (prefers-reduced-motion: reduce)" srcset="assets/readme/c10-en-light-mobile.png">
@@ -60,7 +60,7 @@ For example, if a translation links to a local image, [C10](scripts/check-consis
   </a>
 </p>
 
-[Try the demo (Chinese) →](https://harness.dyu.sh/concepts/00-overview#c10) · [Still image](assets/readme/c10-en-light.png)
+[Try the demo →](https://harness.dyu.sh/en/concepts/00-overview#c10) · [Still image](assets/readme/c10-en-light.png)
 
 ## 🧭 Six Core Concepts
 

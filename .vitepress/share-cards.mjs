@@ -6,6 +6,8 @@ import { createRequire } from 'node:module'
 import { SITE_HOST, assertContentFile, buildModel } from './sidebar.mjs'
 import { homeCopy, recommendations } from './theme/home-copy.mjs'
 import { computeHomeData, recommendationFile } from './theme/home-data.mjs'
+import { editionOf, editions } from './editions.mjs'
+import { copy } from './edition-copy.mjs'
 import { fitTitle } from './card-title.mjs'
 
 const ink = '#18263a', blue = '#48698b', muted = '#46596d'
@@ -15,7 +17,8 @@ const plain = (value) => String(value ?? '').trim().replace(/\s+/g, ' ')
 
 export async function createPainter() {
   const { createCanvas, loadImage, GlobalFonts } = await import('@napi-rs/canvas')
-  for (const [family, name] of [['Book', 'noto-serif-sc'], ['Body', 'noto-sans-sc']]) {
+  for (const [family, name] of [['Book', 'noto-serif-sc'], ['Body', 'noto-sans-sc'],
+    ['Mincho', 'noto-serif-jp'], ['Myeongjo', 'noto-serif-kr']]) {
     const dir = path.join(path.dirname(require.resolve('@fontsource-variable/' + name)), 'files')
     for (const file of fs.readdirSync(dir).sort()) {
       if (!file.endsWith('.woff2')) continue
@@ -26,10 +29,10 @@ export async function createPainter() {
   const sail = await loadImage(fs.readFileSync(assertContentFile('.vitepress/theme/sail.webp')))
   const canvas = createCanvas(1200, 630)
   const ctx = canvas.getContext('2d')
-  ctx.lang = 'zh-CN'
+  let book = 'Book'
   ctx.imageSmoothingQuality = 'high'
 
-  function font(size, weight = 600, tracking = size * .022, face = 'Book') {
+  function font(size, weight = 600, tracking = size * .022, face = book) {
     ctx.font = weight + ' ' + size + 'px ' + face
     ctx.letterSpacing = tracking + 'px'
   }
@@ -45,7 +48,7 @@ export async function createPainter() {
     ctx.fillText(text, x, center + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
   }
 
-  function header() {
+  function header(brand) {
     ctx.fillStyle = 'white'
     ctx.fillRect(0, 0, 1200, 630)
     // 与主题导航使用同一缰绳轮廓，保留 favicon 原文件。
@@ -72,7 +75,7 @@ export async function createPainter() {
     ctx.stroke()
     ctx.restore()
     font(30, 600, 1)
-    draw('驭缰工程', 68, ink, 119, 'left')
+    draw(brand, 68, ink, 119, 'left')
     font(24, 400, 1)
     draw(domain, 68, muted, 1132, 'right')
   }
@@ -83,8 +86,10 @@ export async function createPainter() {
     ctx.drawImage(sail, 0, (sail.height - crop) * .73, sail.width, crop, 68, 567 - height, 1064, height)
   }
 
-  return ({ home, title, label, summary = '' }) => {
-    header()
+  return ({ home, title, label, summary = '', locale = 'root' }) => {
+    book = ({ ja: 'Mincho', ko: 'Myeongjo' })[locale] ?? 'Book'
+    ctx.lang = editions[locale].lang
+    header(locale === 'root' ? '驭缰工程' : 'Harness Engineering')
     let layout
     if (home) {
       font(32, 400, 5)
@@ -103,7 +108,7 @@ export async function createPainter() {
       }
       const { lines, size } = fitTitle(title, measure)
       // 只排得下完整句子才显示摘要，不将半截段落硬塞进卡片。
-      font(28, 400, .3, 'Body')
+      font(28, 400, .3, locale === 'root' ? 'Body' : book)
       const first = summary.match(/^.*?[。！？!?](?:[”」》])?/u)?.[0] ?? summary
       const excerpt = lines.length === 1 && first !== title && ctx.measureText(first).width <= 1000 ? first : ''
       layout = { lines, size, label, excerpt }
@@ -115,7 +120,7 @@ export async function createPainter() {
       font(size)
       lines.forEach((line, i) => draw(line, top + step * i))
       if (excerpt) {
-        font(28, 400, .3, 'Body')
+        font(28, 400, .3, locale === 'root' ? 'Body' : book)
         draw(excerpt, 286, muted)
       }
       seascape(height)
@@ -133,13 +138,16 @@ export function createShareCards() {
   let painter
 
   function article({ relativePath: file, title, frontmatter: fm }) {
+    const locale = editionOf(file)
     const num = path.basename(file).match(/^(\d{1,3})-/)?.[1]
     const section = /-translation\.md$/.test(file) ? '译文' : sections.get(file.split('/')[0])
-    const label = [section ?? hero.kicker, num].filter(Boolean).join('  ·  ')
+    const sectionLabel = locale === 'root' ? section ?? hero.kicker
+      : copy[locale][file.split('/')[1]] ?? editions[locale].name
+    const label = [sectionLabel, num].filter(Boolean).join('  ·  ')
     const item = recommendations.find(r => recommendationFile(r.href) === file)
     const summary = [item?.excerpt, fm.description, fm.summary, fm.sourceSummary]
       .find(s => typeof s === 'string' && s.trim())
-    return { title: plain(title), label, summary: plain(summary) }
+    return { title: plain(title), locale, label, summary: plain(summary) }
   }
 
   return {
@@ -151,7 +159,9 @@ export function createShareCards() {
       const { png, layout } = (await painter)(data)
       const name = createHash('sha256').update(png).digest('hex').slice(0, 16) + '.png'
       images.set(file, { name, png })
-      const alt = data.home ? fallback.alt : '驭缰工程 · ' + plain(data.label) + ' · ' + data.title
+      const brand = editionOf(file) === 'root' ? '驭缰工程' : 'Harness Engineering'
+      // Layout may fold whitespace. Keep the full title, including Japanese ideographic spaces, in both alt tags.
+      const alt = data.home ? fallback.alt : [brand, plain(data.label), page.title].join(' · ')
       return { url: SITE_HOST + '/og/' + name, alt, layout }
     },
     write(out, published) {

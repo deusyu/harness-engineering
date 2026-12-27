@@ -1,6 +1,10 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useData } from 'vitepress'
+import { labLabels } from '../article-labs.mjs'
 
+const { localeIndex } = useData()
+const ui = computed(() => labLabels[localeIndex.value])
 const props = defineProps({
   name: String,
   label: String,
@@ -14,6 +18,7 @@ const props = defineProps({
 const emit = defineEmits(['reset', 'collapse'])
 const root = ref(null)
 const content = ref(null)
+const ready = ref(false)
 const expanded = ref(false)
 const visited = ref(false)
 const trigger = ref(null)
@@ -52,7 +57,7 @@ function open(fromLink = false) {
   visited.value = expanded.value = true
   requestAnimationFrame(async () => {
     if (!fromLink) return reveal(true)
-    // VitePress 先按通用偏移滚动。等中文字体完成排版，再对齐实验锚点。
+    // VitePress 先按通用偏移滚动。等正文字体完成排版，再对齐实验锚点。
     // 等待期间若读者已经开始操作，保留读者的位置。
     const controller = new AbortController()
     const cancel = () => controller.abort()
@@ -86,6 +91,7 @@ function followLink() {
   if (location.hash === '#' + props.name + '-lab') open(true)
 }
 onMounted(() => {
+  ready.value = true
   followLink()
   window.addEventListener('hashchange', followLink)
 })
@@ -96,20 +102,20 @@ defineExpose({ reveal })
 </script>
 
 <template>
-  <section :id="name + '-lab'" ref="root" class="article-lab" :class="name + '-lab'" :aria-label="'随文实验 · ' + label">
-    <button type="button" ref="trigger" class="lab-toggle" :aria-expanded="expanded" :aria-controls="name + '-body'" @click="toggle">
+  <section :id="name + '-lab'" ref="root" class="article-lab" :class="name + '-lab'" :aria-label="ui.title + ' · ' + label">
+    <button type="button" ref="trigger" class="lab-toggle" :disabled="!ready" :aria-expanded="expanded" :aria-controls="name + '-body'" @click="toggle">
       <span class="lab-heading">
-        <span class="lab-kicker">随文实验
+        <span class="lab-kicker">{{ ui.title }}
           <span v-if="expanded" class="steps">
             <span class="step-number">0{{ step }}</span>
             <span class="step-total">/ 0{{ stages.length }}</span>
             <span class="progress" aria-hidden="true"><i v-for="n in stages.length" :key="n" :class="{ filled: n <= step }" /></span>
           </span>
-          <span v-else class="duration">约 30 秒</span>
+          <span v-else class="duration">{{ ui.duration }}</span>
         </span>
         <span :key="step" class="lab-title appear" aria-live="polite">{{ expanded ? stages[step - 1] : stages[0] }}</span>
       </span>
-      <span class="fold">{{ expanded ? '收起' : '展开' }}<span class="vpi-chevron-down" aria-hidden="true" /></span>
+      <span class="fold">{{ expanded ? ui.close : ui.open }}<span class="vpi-chevron-down" aria-hidden="true" /></span>
     </button>
     <div :id="name + '-body'" class="lab-body" :aria-hidden="!expanded" :inert="!expanded" :class="{ expanded }">
       <div class="lab-clip">
@@ -125,7 +131,7 @@ defineExpose({ reveal })
           <div class="footnote">
             <span>{{ footnote }}</span>
             <slot name="source" />
-            <button type="button" @click="emit('reset')">重置</button>
+            <button type="button" @click="emit('reset')">{{ ui.reset }}</button>
           </div>
         </div>
       </div>

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
-import { inlineLabs } from '../.vitepress/article-labs.mjs'
+import { editions, translations } from '../.vitepress/editions.mjs'
+import { inlineLabs, labLabels } from '../.vitepress/article-labs.mjs'
 
 const routes = Object.fromEntries(inlineLabs.map(({ id, route }) => [id.replace(/-lab$/, ''), `/${route}#${id}`]))
 const mobileTop = 68
@@ -18,16 +19,17 @@ before(async () => {
 })
 after(async () => {
   await browser?.close()
-  server?.httpServer.close()
+  await server?.close()
 })
 
-async function openLab(t, name, width, reducedMotion, { viaHome = false } = {}) {
+async function openLab(t, name, width, reducedMotion, { viaHome = false, locale = 'root' } = {}) {
   const mobile = width < 960
-  const page = await browser.newPage({
+  const page = await browser.newPage({ locale: editions[locale].lang,
     baseURL: server.resolvedUrls.local[0],
     viewport: { width, height: 844 }, hasTouch: mobile, isMobile: mobile, reducedMotion,
   })
   t.after(() => page.close())
+  await page.route('https://**', route => route.abort())
   page.setDefaultTimeout(8000)
   if (viaHome) {
     await page.goto('/')
@@ -36,7 +38,7 @@ async function openLab(t, name, width, reducedMotion, { viaHome = false } = {}) 
     else await entry.click()
     await page.waitForURL(routes[name])
   } else {
-    await page.goto(routes[name])
+    await page.goto(editions[locale].home + routes[name].slice(1))
   }
   const lab = page.locator('#' + name + '-lab')
   await lab.locator('.lab-content').waitFor()
@@ -387,6 +389,40 @@ for (const name of Object.keys(steps)) {
       }
       await tap('继续阅读')
       await assertResumed(lab, mobileTop)
+    })
+  }
+}
+
+// 按读者看到的本地化名称操作。结果数字、切换状态和下一节焦点独立于译文。
+const localized = {
+  handoff: d => [[d.switchAgent, d.doc, d.link, d.again], '.number', ['2']],
+  cleanup: d => [[d.daily, d.show, d.no], '.number', ['0', '0']],
+  startup: d => [[d.names[1], d.reveal, d.samples[1], d.names[0]], '.total .time', /725$/],
+  merge: d => [[d.time(8), d.add, d.time(96)], '.total', ['36', '108']],
+  glossary: d => [[d.apply, d.try, d.options[1]], '.verdict', d.allows],
+  evaluation: d => [[d.example, d.write, d.view, d.breaksOnly], '.test b', ['1']],
+  delegation: d => [[d.view, d.modes[1].label], '.receipt .entry', 3],
+  rein: d => [[d.example, d.simulateDraft, d.setup, d.resubmit], '.diagram .reading', ['6.97']],
+}
+for (const locale of translations) {
+  for (const item of inlineLabs) {
+    const name = item.id.slice(0, -4)
+    test(locale + ' · ' + name + ' · 手机端操作、结果和继续阅读', async t => {
+      const { lab, tap, offset } = await openLab(t, name, 390, 'reduce', { locale })
+      const d = (await import('../.vitepress/theme/labs/' + name + '.mjs')).default[locale]
+      const [buttons, selector, expected] = localized[name](d)
+      assert.equal(await lab.locator('.lab-title').innerText(), item[locale].question)
+      if (name === 'delegation') await lab.getByRole('checkbox', { name: d.goal }).tap()
+      for (const label of buttons) await tap(label)
+      const result = lab.locator(selector)
+      if (Array.isArray(expected)) assert.deepEqual(await result.allInnerTexts(), expected)
+      else if (expected instanceof RegExp) assert.match(await result.innerText(), expected)
+      else if (typeof expected === 'number') assert.equal(await result.count(), expected)
+      else assert.ok((await result.innerText()).includes(expected))
+      await tap(labLabels[locale].resume)
+      await assertResumed(lab, offset)
+      await lab.locator('.lab-toggle').tap()
+      assert.equal(await lab.locator('.step-number').innerText(), '01')
     })
   }
 }

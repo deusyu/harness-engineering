@@ -2,22 +2,24 @@
 import { computed, reactive, ref } from 'vue'
 import ArticleLab from './ArticleLab.vue'
 import { countLines, fragments, sampleText } from './evaluation.mjs'
+import { useLabCopy } from './lab-i18n.mjs'
+import copy from './labs/handoff.mjs'
 
-const stages = ['换个智能体，规则还在吗？', '怎么把约定交给下一位？', '新会话找到了计数规则']
+const { t, common, localLink } = useLabCopy('handoff', copy)
 const counts = countLines(sampleText(true, false))
 const options = [
   {
-    key: 'chat', label: '对话告知', detail: '仅本会话',
+    key: 'chat',
     icon: 'M4 4H20V16H11L6 20V16H4ZM8 8H16M8 12H13',
     wire: 'M100 38V29Q100 19 111 19H288Q300 19 300 7V1',
   },
   {
-    key: 'doc', label: '写进文档', detail: 'lines.md',
+    key: 'doc', detail: 'lines.md',
     icon: 'M6 3H14L19 8V21H6ZM14 3V8H19M9 12H16M9 16H14',
     wire: 'M300 38V1',
   },
   {
-    key: 'link', label: '链接文档', detail: 'AGENTS.md',
+    key: 'link', detail: 'AGENTS.md',
     icon: 'M9 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M15 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
     wire: 'M500 38V29Q500 19 489 19H312Q300 19 300 7V1',
   },
@@ -30,22 +32,20 @@ const reachable = computed(() => sources.doc && sources.link)
 const informed = computed(() => sources.chat || reachable.value)
 const count = computed(() => informed.value ? counts.lines : counts.breaks)
 const step = computed(() => turn.value === 1 ? 1 : verified.value ? 3 : 2)
-const guide = computed(() => {
-  if (step.value === 1) return '约定末行有字就算一行。换个智能体，看看它怎么数同一份样本。'
-  if (step.value === 3) return '试着断开入口链接，再交接一次。文档还在，新会话能读到吗？'
-  return '新会话只沿 AGENTS.md 的链接读文档。试着让接手者也算上末行。'
-})
+const guide = computed(() => t.value.guides[step.value - 1])
 const sourcePath = computed(() => {
   if (reachable.value) return 'AGENTS.md → lines.md'
-  return sources.chat ? '依据当前聊天记录' : '未读到约定 · 只数换行符'
+  return sources.chat ? t.value.fromChat : t.value.noRule
 })
 const feedback = computed(() => {
-  if (verified.value) return { status: '交接成功', message: '这次没再交代，接手者也算上了末行。', tone: 'pass' }
-  if (reachable.value) return { status: '可以交接', message: '入口已指向计数规范。换个智能体验证一下。' }
-  if (sources.link) return { status: '空链接', message: '入口指向的文档不存在。点「写进文档」补上规则。', tone: 'warn' }
-  if (sources.doc) return { status: '文档已保存', message: '入口里还没有链接，接手者找不到它。' }
-  if (sources.chat) return { status: '本次可见', message: '下一次会话不会带上这段聊天记录。' }
-  return { status: '只数了换行符', message: '试试「写进文档」，把约定留下来。', tone: 'warn' }
+  const result = ([status, message], tone) => ({ status, message, tone })
+  const text = t.value
+  if (verified.value) return result(text.verified, 'pass')
+  if (reachable.value) return result(text.ready)
+  if (sources.link) return result(text.broken, 'warn')
+  if (sources.doc) return result(text.saved)
+  if (sources.chat) return result(text.temporary)
+  return result(text.missing, 'warn')
 })
 
 function toggle(key) {
@@ -66,43 +66,43 @@ function reset() {
 </script>
 
 <template>
-  <ArticleLab name="handoff" label="规则交接" :stages="stages" :step="step" :guide="guide"
-              :feedback="feedback" footnote="模拟交接 · 只沿入口链接读取" @reset="reset">
+  <ArticleLab name="handoff" :label="t.label" :stages="[common.question, ...t.stages]" :step="step" :guide="guide"
+              :feedback="feedback" :footnote="t.footnote" @reset="reset">
     <div class="board">
       <div class="sample">
         <div>
-          样本 · 末尾无换行
+          {{ t.sample }}
           <div class="file">{{ fragments[0] }} <span>↵</span><br>{{ fragments[1] }}</div>
         </div>
         <div class="result" aria-live="polite" aria-atomic="true">
-          第 {{ turn }} 次会话
-          <div class="value" :class="{ missing: !informed }"><span :key="count" class="number">{{ count }}</span> 行</div>
+          {{ t.session(turn) }}
+          <div class="value" :class="{ missing: !informed }"><span :key="count" class="number">{{ count }}</span> {{ t.unit(count) }}</div>
         </div>
       </div>
       <div class="source-path"><span :key="sourcePath" class="appear">{{ sourcePath }}</span></div>
       <svg class="wires" viewBox="0 0 600 39" preserveAspectRatio="none" aria-hidden="true">
         <path v-for="o in options" :key="o.key" :d="o.wire" :class="{ active: sources[o.key] }" />
       </svg>
-      <div class="options" role="group" aria-label="传递计数规则的方式">
+      <div class="options" role="group" :aria-label="t.options">
         <button v-for="o in options" :key="o.key" type="button" class="option"
-                :aria-label="o.label" :aria-description="o.detail" :aria-pressed="sources[o.key]" @click="toggle(o.key)">
+                :aria-label="t[o.key]" :aria-description="o.detail ?? t.chatDetail" :aria-pressed="sources[o.key]" @click="toggle(o.key)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="o.icon" /></svg>
-          <span>{{ o.label }}</span>
-          <span class="detail">{{ o.detail }}</span>
+          <span>{{ t[o.key] }}</span>
+          <span class="detail">{{ o.detail ?? t.chatDetail }}</span>
           <span class="mark" aria-hidden="true">{{ sources[o.key] ? '✓' : '＋' }}</span>
         </button>
       </div>
     </div>
     <template #actions="{ resume }">
       <button type="button" :class="{ primary: !verified }" @click="handoff">
-        {{ turn === 1 ? '换个智能体' : '再次交接' }}<span v-if="!verified" class="vpi-arrow-right" aria-hidden="true" />
+        {{ turn === 1 ? t.switchAgent : t.again }}<span v-if="!verified" class="vpi-arrow-right" aria-hidden="true" />
       </button>
       <button v-if="verified" type="button" class="primary" @click="resume">
-        继续阅读<span class="vpi-arrow-right" aria-hidden="true" />
+        {{ common.resume }}<span class="vpi-arrow-right" aria-hidden="true" />
       </button>
     </template>
     <template #source>
-      <a href="/thinking/evaluation-elephant-in-the-room#evaluation-lab">行数验收</a>
+      <a :href="localLink('/thinking/evaluation-elephant-in-the-room#evaluation-lab')">{{ t.source }}</a>
     </template>
   </ArticleLab>
 </template>
@@ -158,6 +158,7 @@ function reset() {
   display: grid;
   gap: var(--space-2);
   justify-items: center;
+  overflow-wrap: anywhere;
   margin-inline: var(--gap);
   padding-block: var(--space-12);
   min-width: 0;

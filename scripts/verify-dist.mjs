@@ -23,7 +23,9 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { computeHomeData } from '../.vitepress/theme/home-data.mjs'
 import { homeCopy } from '../.vitepress/theme/home-copy.mjs'
-import { inlineLabs } from '../.vitepress/article-labs.mjs'
+import { labFor } from '../.vitepress/article-labs.mjs'
+import { c10Copy } from '../.vitepress/theme/c10/copy.mjs'
+import { editions, editionOf, alternatePaths, routeOf, originalFile } from '../.vitepress/editions.mjs'
 import { pageDescriptions } from '../.vitepress/descriptions.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -43,8 +45,10 @@ if (!fs.existsSync(DIST)) {
 
 const problems = []
 const pages = collectPublishedPages()
-const htmlOf = (p) => (p.link === '/' ? 'index.html' : `${p.link.slice(1)}.html`)
-const mdOf = (p) => (p.link === '/' ? 'index.md' : `${p.link.slice(1)}.md`)
+const published = new Set(pages.map(p => p.file))
+const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8')
+const htmlOf = (p) => p.file.replace(/\.md$/, '.html')
+const mdOf = (p) => p.file
 
 const expected = new Set(pages.map(htmlOf))
 expected.add('404.html')
@@ -92,7 +96,7 @@ for (const file of Object.keys(pageDescriptions)) {
 }
 
 // 直接读 SSR 结果，避免内联脚本中的页面数据被误认成可见的正文。附属页不强制带阅读工具。
-const articles = new Set(collectPages().map(htmlOf))
+const articles = new Set(Object.keys(editions).flatMap(collectPages).map(htmlOf))
 const mdFile = path.join(DIST, 'index.md')
 const homeMd = fs.existsSync(mdFile)
   ? fs.readFileSync(mdFile, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\s*/, '').trim()
@@ -106,9 +110,15 @@ for (const file of actual) {
     if (!/class="[^"]*\bbook-head\b/.test(html)) problems.push(`reader missing from static article: ${file}`)
     if (html.match(/<h1\b/g)?.length !== 1) problems.push(`expected a single static article title: ${file}`)
   }
-  const lab = inlineLabs.find(({ route }) => file === `${route}.html`)
-  if (lab && !html.includes(`id="${lab.id}"`)) {
-    problems.push(`inline experiment #${lab.id} missing from static article: ${file}`)
+  const lab = labFor(file)
+  if (lab && (html.split(`id="${lab.id}"`).length !== 2 || !html.includes(MD.utils.escapeHtml(lab.question)))) {
+    problems.push(`missing or duplicated localized experiment #${lab.id} in ${file}`)
+  }
+  if (originalFile(file) === 'concepts/00-overview.html') {
+    const { title, summary } = c10Copy[editionOf(file)]
+    if (html.match(/id="c10"/g)?.length !== 1 || !html.includes(title) || !html.includes(summary)) {
+      problems.push('missing localized C10 demo or accessible summary in ' + file)
+    }
   }
   if (file === 'index.html') checkHome(source, html)
 }
@@ -158,7 +168,44 @@ function checkHead(file, source, html) {
   if (descriptions.has(description)) problems.push(`same description in ${descriptions.get(description)} and ${file}`)
   descriptions.set(description, file)
   const url = meta('og:url')
-  const markdown = file === 'index.html' ? `${SITE_HOST}/index.md` : `${url}.md`
+  const manuscript = file.replace(/\.html$/, '.md')
+  const markdown = SITE_HOST + '/' + encodeURI(manuscript)
+  const { lang, og } = editions[editionOf(manuscript)]
+  const variants = alternatePaths(manuscript, published)
+  if (!head.includes(`<html lang="${lang}"`) || meta('og:locale') !== og ||
+      schemas.some(s => s.inLanguage !== lang) || url !== SITE_HOST + encodeURI(routeOf(manuscript)) ||
+      !sitemap.includes(`<loc>${url}</loc>`)) problems.push(`incorrect locale or URL in ${file}`)
+  const alternates = [...head.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
+  const expected = Object.keys(variants).length > 1
+    ? [...Object.entries(variants).map(([key, href]) => [editions[key].lang, SITE_HOST + href]),
+       ['x-default', SITE_HOST + variants.root]] : []
+  if (alternates.length !== expected.length ||
+      expected.some(([tag, href]) => !alternates.some(([, t, h]) => t === tag && h === href))) {
+    problems.push(`language alternates do not match available editions in ${file}`)
+  }
+  if (editionOf(manuscript) !== 'root') {
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? ''
+    if (file.endsWith('/index.html')) {
+      const entries = collectPages(editionOf(manuscript))
+      const labs = entries.map(({ file }) => labFor(file)).filter(Boolean)
+      if (labs.some(lab => !html.includes(`href="/${lab.route}#${lab.id}"`))) {
+        problems.push(`missing localized experiment link in ${file}`)
+      }
+      if (!entries.length || !html.includes('class="seascape"') ||
+          (html.match(/class="reading-row"/g) ?? []).length !== entries.length ||
+          entries.some(p => !html.includes(`href="${p.link}" class="reading-row"`) ||
+            !chapters.get(url)?.includes(`](${SITE_HOST}${p.link})`))) {
+        problems.push(`localized cover or reading list missing in ${file}`)
+      }
+    } else {
+      if (!schemas.some(s => s.translationOfWork?.url === SITE_HOST + variants.root)) {
+        problems.push(`missing original article in ${file}`)
+      }
+      if (main.replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, '').includes('**')) {
+        problems.push(`unrendered bold delimiters in ${file}`)
+      }
+    }
+  }
   if (!head.includes(`rel="canonical" href="${url}"`) ||
       !head.includes(`rel="alternate" type="text/markdown" href="${markdown}"`)) {
     problems.push(`canonical or Markdown URL mismatch in ${file}`)
@@ -339,8 +386,20 @@ for (const p of pages) {
     continue
   }
   const copy = fs.readFileSync(copyAbs, 'utf8')
-  const lab = inlineLabs.find(({ route }) => copyRel === `${route}.md`)
-  if (lab) checkLabLink(copy, copyRel, lab)
+  const lab = labFor(copyRel)
+  if (lab) {
+    const link = `${lab.question}](${SITE_HOST}/${lab.route}#${lab.id}) ${lab.description}`
+    if (copy.includes(`<${lab.component}`) || !copy.includes(link) || !full.includes(link)) {
+      problems.push(`missing localized link to #${lab.id} in Markdown or llms-full.txt for ${copyRel}`)
+    }
+  }
+  if (originalFile(copyRel) === 'concepts/00-overview.md') {
+    const { title, summary } = c10Copy[editionOf(copyRel)]
+    const link = `[${title}](${SITE_HOST}${routeOf(copyRel)}#c10) ${summary}`
+    if (copy.includes('<C10Guard') || !copy.includes(link) || !full.includes(link)) {
+      problems.push('missing localized C10 link in Markdown or llms-full.txt for ' + copyRel)
+    }
+  }
   checkLinks(copy, path.posix.dirname(copyRel), `/${copyRel}`)
 }
 
@@ -348,14 +407,7 @@ for (const p of pages) {
 // 时 classifyHref 直接判违规）；站内绝对链接照常在 dist 内校验。
 if (fs.existsSync(llmsFullPath)) {
   if (!full.includes(homeMd)) problems.push('homepage differs between index.md and llms-full.txt')
-  for (const lab of inlineLabs) checkLabLink(full, 'llms-full.txt', lab)
   checkLinks(full, null, '/llms-full.txt')
-}
-
-function checkLabLink(copy, file, { route, id, component }) {
-  if (copy.includes(`<${component}`) || !copy.includes(`](${SITE_HOST}/${route}#${id})`)) {
-    problems.push(`expected a readable link to #${id} in ${file}`)
-  }
 }
 
 // 代码完整性：构建期链接改写是逐行正则实现，理论上存在把缩进代码块/复杂
@@ -408,7 +460,7 @@ function checkLinks(raw, baseDir, label) {
       })
       .join('/')
     // 页面路由（无扩展名）对应 .html；带扩展名的按文件本体校验；根 → index.html。
-    const cand = target === '' ? 'index.html' : /\.[a-z0-9]+$/i.test(target) ? target : `${target}.html`
+    const cand = !target || target.endsWith('/') ? target + 'index.html' : /\.[a-z0-9]+$/i.test(target) ? target : `${target}.html`
     // 解码后重新锁定 DIST 边界：编码过的 ../ 在解码后才现形，statSync 在
     // 仓库根找到文件不等于部署后可达——目标必须严格位于 dist 内。
     const abs = path.resolve(DIST, cand)

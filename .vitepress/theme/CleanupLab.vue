@@ -2,8 +2,10 @@
 import { computed, ref } from 'vue'
 import ArticleLab from './ArticleLab.vue'
 import { simulateWeek } from './cleanup.mjs'
+import { useLabCopy } from './lab-i18n.mjs'
+import copy from './labs/cleanup.mjs'
 
-const stages = ['周五再清理，来得及吗？', '如果智能体不再照抄呢？']
+const { t, common, localLink } = useLabCopy('cleanup', copy)
 const friday = [false, false, false, false]
 const daily = [true, true, true, true]
 const step = ref(1)
@@ -13,22 +15,14 @@ const spread = computed(() => plan.value.every(Boolean))
 const week = computed(() => simulateWeek(plan.value, imitate.value))
 const batch = computed(() => simulateWeek(friday, imitate.value))
 const steady = computed(() => simulateWeek(daily, imitate.value))
-const guide = computed(() => {
-  if (step.value === 2) return '两种安排都清理了 5 处。切换智能体的写法，看看周五还差多少。'
-  return imitate.value
-    ? '每天新写 1 处重复代码。昨天有剩，今天再抄 1 处。点周一至周四，把清理提前。'
-    : '现在每天只新增 1 处重复代码。点周一至周四，看看积压最多能有多少。'
-})
+const guide = computed(() => step.value === 2 ? t.value.compare : imitate.value ? t.value.guide : t.value.simple)
 const feedback = computed(() => {
+  const text = t.value
   if (step.value === 2) return imitate.value
-    ? { status: `少抄 ${batch.value.copied} 处`, message: '当天清完，第二天就没有旧例可抄。' }
-    : { status: '周五都清完了', message: `集中清理时，周四仍积压了 ${batch.value.peak} 处。`, tone: 'pass' }
+    ? { status: text.fewer(batch.value.copied), message: text.why }
+    : { status: text.done, message: text.peak(batch.value.peak), tone: 'pass' }
   const { left, copied } = week.value
-  return {
-    status: `周五剩 ${left} 处`,
-    message: `新写 5 处，照抄 ${copied} 处，清掉 5 处。`,
-    tone: left ? 'warn' : 'pass',
-  }
+  return { status: text.left(left), message: text.counts(copied), tone: left ? 'warn' : 'pass' }
 })
 
 function reset() {
@@ -39,42 +33,42 @@ function reset() {
 </script>
 
 <template>
-  <ArticleLab name="cleanup" label="清理积压" :stages="stages" :step="step" :guide="guide"
-              :feedback="feedback" footnote="示意模型 · 每周清理 5 处" @reset="reset">
+  <ArticleLab name="cleanup" :label="t.label" :stages="[common.question, ...t.stages]" :step="step" :guide="guide"
+              :feedback="feedback" :footnote="t.footnote" @reset="reset">
     <div v-if="step === 1" class="board appear">
-      <div class="legend"><span>每天收工时剩余</span><span>每格 1 处</span></div>
-      <div class="calendar" role="group" aria-label="选择提前清理的日期">
-        <div v-for="({ day, clean, left }, index) in week.log" :key="day" class="day">
+      <div class="legend"><span>{{ t.legend }}</span><span>{{ t.scale }}</span></div>
+      <div class="calendar" role="group" :aria-label="t.choose">
+        <div v-for="({ clean, left }, index) in week.log" :key="index" class="day">
           <span class="bar" aria-hidden="true">
             <span :key="left" class="number appear" :class="{ clear: !left }">{{ left }}</span>
             <i v-for="n in left" :key="n" />
           </span>
-          <button v-if="index < plan.length" type="button" class="date" :aria-label="day" :aria-pressed="plan[index]"
-                  :aria-description="`清 ${clean} 处，剩 ${left} 处。${clean ? '把这次清理留到周五。' : '从周五提前一次清理。'}`"
+          <button v-if="index < plan.length" type="button" class="date" :aria-label="t.days[index]" :aria-pressed="plan[index]"
+                  :aria-description="t.change(clean, left)"
                   @click="plan[index] = !plan[index]">
-            {{ day }}<span>清 {{ clean }} 处</span>
+            {{ t.days[index] }}<span>{{ t.clean(clean) }}</span>
           </button>
-          <span v-else class="date" role="img" :aria-label="`周五清 ${clean} 处，剩 ${left} 处`">
-            {{ day }}<span>清 {{ clean }} 处</span>
+          <span v-else class="date" role="img" :aria-label="t.friday(clean, left)">
+            {{ t.days[index] }}<span>{{ t.clean(clean) }}</span>
           </span>
         </div>
       </div>
     </div>
     <template v-else>
       <div class="board appear">
-        <table class="ledger" aria-label="两种安排的清理量和收工时积压量，单位为处">
+        <table class="ledger" :aria-label="t.ledger">
           <thead>
-            <tr><th scope="col">单位（处）</th><th scope="col">周五集中</th><th scope="col">每天清理</th></tr>
+            <tr><th v-for="column in t.columns" :key="column" scope="col">{{ column }}</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">新写</th><td>5</td><td>5</td></tr>
-            <tr><th scope="row">照抄</th><td :class="{ warn: batch.copied }">{{ batch.copied }}</td><td>{{ steady.copied }}</td></tr>
-            <tr><th scope="row">清掉</th><td>5</td><td>5</td></tr>
-            <tr><th scope="row">最多积压</th><td>{{ batch.peak }}</td><td>{{ steady.peak }}</td></tr>
+            <tr><th scope="row">{{ t.rows[0] }}</th><td>5</td><td>5</td></tr>
+            <tr><th scope="row">{{ t.rows[1] }}</th><td :class="{ warn: batch.copied }">{{ batch.copied }}</td><td>{{ steady.copied }}</td></tr>
+            <tr><th scope="row">{{ t.rows[2] }}</th><td>5</td><td>5</td></tr>
+            <tr><th scope="row">{{ t.rows[3] }}</th><td>{{ batch.peak }}</td><td>{{ steady.peak }}</td></tr>
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row">周五剩余</th>
+              <th scope="row">{{ t.rows[4] }}</th>
               <td :class="batch.left ? 'warn' : 'clear'"><span :key="batch.left" class="number appear">{{ batch.left }}</span></td>
               <td class="clear"><span class="number">{{ steady.left }}</span></td>
             </tr>
@@ -82,24 +76,24 @@ function reset() {
         </table>
       </div>
       <div class="modes appear">
-        <div class="switcher" :class="{ second: !imitate }" role="group" aria-label="智能体是否照抄旧写法">
-          <button type="button" :aria-pressed="imitate" @click="imitate = true">照抄旧写法</button>
-          <button type="button" :aria-pressed="!imitate" @click="imitate = false">不再照抄</button>
+        <div class="switcher" :class="{ second: !imitate }" role="group" :aria-label="t.copy">
+          <button type="button" :aria-pressed="imitate" @click="imitate = true">{{ t.yes }}</button>
+          <button type="button" :aria-pressed="!imitate" @click="imitate = false">{{ t.no }}</button>
         </div>
       </div>
     </template>
     <template #actions="{ resume }">
       <template v-if="step === 1">
-        <button type="button" @click="plan = spread ? [...friday] : [...daily]">{{ spread ? '集中到周五' : '每天清一处' }}</button>
-        <button type="button" class="primary" @click="step = 2">对比两种安排<span class="vpi-arrow-right" aria-hidden="true" /></button>
+        <button type="button" @click="plan = spread ? [...friday] : [...daily]">{{ spread ? t.batch : t.daily }}</button>
+        <button type="button" class="primary" @click="step = 2">{{ t.show }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
       </template>
       <template v-else>
-        <button type="button" @click="step = 1">返回日历</button>
-        <button type="button" class="primary" @click="resume">继续阅读<span class="vpi-arrow-right" aria-hidden="true" /></button>
+        <button type="button" @click="step = 1">{{ t.back }}</button>
+        <button type="button" class="primary" @click="resume">{{ common.resume }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
       </template>
     </template>
     <template #source>
-      <a href="/concepts/02-mechanical-enforcement#rein-lab">缰绳图实验</a>
+      <a :href="localLink('/concepts/02-mechanical-enforcement#rein-lab')">{{ t.source }}</a>
     </template>
   </ArticleLab>
 </template>
@@ -113,7 +107,7 @@ function reset() {
   font-size: var(--caption);
   font-variant-numeric: tabular-nums;
 }
-.legend { display: flex; justify-content: space-between; margin-bottom: var(--space-6); color: var(--quiet); }
+.legend { display: flex; flex-wrap: wrap; column-gap: var(--space-8); justify-content: space-between; margin-bottom: var(--space-6); color: var(--quiet); }
 .calendar {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

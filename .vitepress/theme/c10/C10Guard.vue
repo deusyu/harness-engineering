@@ -1,9 +1,13 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useData } from 'vitepress'
+import { c10Copy } from './copy.mjs'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { createProductDemo } from './player.mjs'
 import { mountGuard } from './motion.mjs'
 import './guard.css'
 
+const { localeIndex } = useData()
+const t = computed(() => c10Copy[localeIndex.value])
 const root = ref(null)
 let dispose
 onMounted(() => { dispose = mountGuard(root.value, createProductDemo) })
@@ -11,25 +15,25 @@ onBeforeUnmount(() => dispose?.())
 </script>
 
 <template>
-  <section ref="root" id="c10" class="c10-demo" aria-label="C10 漏图检查演示">
-    <p class="c10-access">此示例已启用提交前检查。译文引用了缺失的 works/imgs/loop.png。C10 拦下提交，维护者补回文件后，复检通过。</p>
+  <section ref="root" id="c10" class="c10-demo" :aria-label="t.label">
+    <p class="c10-access">{{ t.summary }}</p>
     <div class="c10-heading">
-      <h3><em>C10</em>漏了一张图，能提交吗？</h3>
-      <nav data-controls hidden aria-label="演示控制">
-        <button type="button" data-toggle data-play="播放" data-pause="暂停" aria-label="播放">
+      <h3><em>C10</em>{{ t.title }}</h3>
+      <nav data-controls hidden :aria-label="t.controls">
+        <button type="button" data-toggle :data-play="t.play" :data-pause="t.pause" :aria-label="t.play">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 2.5 13 8 4 13.5Z"/><path d="M5 3v10m6-10v10"/>
           </svg>
         </button>
-        <button v-for="step of ['漏图','拦截','补图']" :key="step" data-step type="button">{{ step }}</button>
+        <button v-for="step of t.steps" :key="step" data-step type="button">{{ step }}</button>
       </nav>
     </div>
     <div class="c10-story" data-surface>
-      <article class="c10-paper" aria-label="演示译文">
+      <article class="c10-paper" :aria-label="t.article">
         <div class="c10-article-header">
-          <h4>反馈回路</h4><span>译文节选</span>
+          <h4>{{ t.heading }}</h4><span>{{ t.excerpt }}</span>
         </div>
-        <p>智能体根据检查结果，修正下一步行动。</p>
+        <p>{{ t.body }}</p>
         <div class="c10-figure" aria-hidden="true">
           <div class="c10-empty">
             <svg viewBox="0 0 48 36" width="48" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -71,43 +75,43 @@ onBeforeUnmount(() => dispose?.())
               <path stroke="var(--he-rein)" opacity=".5" stroke-width="1.2" d="M-33 3h10m5 3H9m7-2h12m-39 5H4"/>
             </g>
             <g fill="var(--he-ink)" text-anchor="middle" font-family="var(--he-serif)" font-size="18" font-weight="600">
-              <text x="40" y="44">执行</text><text x="175" y="21">检查</text><text x="310" y="44">修正</text>
+              <text x="40" y="44">{{ t.loop[0] }}</text><text x="175" y="21">{{ t.loop[1] }}</text><text x="310" y="44">{{ t.loop[2] }}</text>
             </g>
           </svg>
         </div>
-        <div class="c10-caption">图 1　执行、检查与修正</div>
+        <div class="c10-caption">{{ t.caption }}</div>
       </article>
 
-      <aside class="c10-margin" aria-label="检查结果">
+      <aside class="c10-margin" :aria-label="t.results">
         <div class="c10-entry c10-initial">
-          <span class="c10-index"><i>01</i>提交前</span>
-          <h4>译文写好了</h4>
-          <p>文中引用了图 1，<br>图片却没放进仓库。</p>
-          <button type="button" class="c10-action c10-submit" data-forward="1" aria-label="模拟提交译文">
-            提交译文
+          <span class="c10-index"><i>01</i>{{ t.before }}</span>
+          <h4>{{ t.ready }}</h4>
+          <p>{{ t.missing }}</p>
+          <button type="button" class="c10-action c10-submit" data-forward="1" :aria-label="t.submitLabel">
+            {{ t.submit }}
             <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg>
           </button>
         </div>
         <div class="c10-entry c10-blocked" aria-hidden="true">
-          <span class="c10-index"><i>02</i>配图检查</span>
-          <h4>提交被拦下</h4>
-          <p>找不到图片文件</p>
+          <span class="c10-index"><i>02</i>{{ t.check }}</span>
+          <h4>{{ t.blocked }}</h4>
+          <p>{{ t.notFound }}</p>
           <code class="c10-path">works/imgs/<strong>loop.png</strong></code>
-          <button type="button" class="c10-action c10-repair" data-forward="2" aria-label="模拟维护者补图并复检">
-            补回原图
+          <button type="button" class="c10-action c10-repair" data-forward="2" :aria-label="t.repairLabel">
+            {{ t.repair }}
             <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 9h14m-6-6 6 6-6 6"/></svg>
           </button>
         </div>
         <div class="c10-entry c10-fixing" aria-hidden="true">
-          <span class="c10-index"><i>03</i>维护者操作</span>
-          <h4>补回原图</h4>
-          <p>把文件放回 <code>works/imgs/</code></p>
+          <span class="c10-index"><i>03</i>{{ t.maintainer }}</span>
+          <h4>{{ t.fixing }}</h4>
+          <p>{{ t.folder }} <code>works/imgs/</code></p>
           <div class="c10-file-source"></div>
         </div>
         <div class="c10-entry c10-success" aria-hidden="true">
-          <span class="c10-index"><i>03</i>维护者已补图</span>
-          <h4>复检通过</h4>
-          <p>图 1 已恢复，可以提交了。</p>
+          <span class="c10-index"><i>03</i>{{ t.restored }}</span>
+          <h4>{{ t.passed }}</h4>
+          <p>{{ t.success }}</p>
           <div class="c10-proof">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 12.5 9 18 20 6"/>
@@ -132,6 +136,6 @@ onBeforeUnmount(() => dispose?.())
         <path d="M2 2 24 18 14 19 19 28 14 30 9 21 2 28Z" stroke="var(--he-paper)" stroke-width="1.8" stroke-linejoin="round" fill="var(--he-ink)"/>
       </svg>
     </div>
-    <p class="c10-baseline"><code>pre-commit</code>本例已启用提交前检查</p>
+    <p class="c10-baseline"><code>pre-commit</code>{{ t.hook }}</p>
   </section>
 </template>

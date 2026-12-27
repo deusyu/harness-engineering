@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import ArticleLab from './ArticleLab.vue'
+import { useLabCopy } from './lab-i18n.mjs'
+import copy from './labs/merge.mjs'
 
-const stages = ['每次合并，都值得等人审吗？', '要是漏掉一个问题呢？']
+const { t, common, localLink } = useLabCopy('merge', copy)
 const important = [true, false, false, true, false, false]
 const intervals = [2, 4, 8]
 const fixes = [12, 24, 96]
@@ -10,9 +12,7 @@ const review = 6
 const interval = ref(intervals[0])
 const fix = ref(fixes[1])
 const step = ref(1)
-const guide = computed(() => step.value === 1
-  ? '六项改动都通过了自动检查。一人审查，每项花 6 分钟。改变提交间隔，最后一项要等多久？'
-  : '假设逐个审能发现一处错误，只审重点会漏掉它。返工多久就会抵消省下的等待？')
+const guide = computed(() => t.value.guides[step.value - 1])
 
 // 一人按提交顺序审查。等待从提交算到审完，免审的改动直接合并。
 function schedule(focusOnly, spacing) {
@@ -25,7 +25,7 @@ function schedule(focusOnly, spacing) {
   })
 }
 const scale = Math.max(...schedule(false, intervals[0]))
-const plans = computed(() => ['逐个审', '只审重点'].map((label, i) => {
+const plans = computed(() => t.value.plans.map((label, i) => {
   const waits = schedule(i === 1, interval.value)
   const sum = waits.reduce((total, n) => total + n, 0)
   const rework = i === 1 && step.value === 2 ? fix.value : 0
@@ -34,10 +34,10 @@ const plans = computed(() => ['逐个审', '只审重点'].map((label, i) => {
 const feedback = computed(() => {
   const [all, focused] = plans.value
   const gap = all.total - focused.total
-  const status = gap === 0 ? '两者持平' : (gap > 0 ? '只审重点' : '逐个审') + '少 ' + Math.abs(gap) + ' 分钟'
+  const status = gap === 0 ? t.value.tie : t.value.faster(gap > 0 ? focused.label : all.label, Math.abs(gap))
   const message = step.value === 2
-    ? `只审重点省下 ${all.sum - focused.sum} 分钟等待，另花 ${focused.rework} 分钟返工。`
-    : `逐个审时，最后一项排队 ${all.waits.at(-1) - review} 分钟，审查 ${review} 分钟。`
+    ? t.value.cost(all.sum - focused.sum, focused.rework)
+    : t.value.delay(all.waits.at(-1) - review, review)
   return { status, message }
 })
 function reset() {
@@ -48,10 +48,10 @@ function reset() {
 </script>
 
 <template>
-  <ArticleLab name="merge" label="合并排队" :stages="stages" :step="step" :guide="guide"
-              :feedback="feedback" footnote="模拟 · 等待与返工等权" @reset="reset">
+  <ArticleLab name="merge" :label="t.label" :stages="[common.question, ...t.stages]" :step="step" :guide="guide"
+              :feedback="feedback" :footnote="t.footnote" @reset="reset">
     <div class="chart">
-      <div class="legend"><span>{{ step === 1 ? '累计等待' : '累计等待 ＋ 返工' }} · 分钟</span><span class="priority">重点改动</span></div>
+      <div class="legend"><span>{{ t.legend[step - 1] }}</span><span class="priority">{{ t.priority }}</span></div>
       <div class="matrix">
         <div class="column labels" aria-hidden="true">
           <span v-for="(priority, i) in important" :key="i" :class="{ priority }">0{{ i + 1 }}</span>
@@ -62,40 +62,40 @@ function reset() {
             <span class="total" :key="plan.total"><span class="appear">{{ plan.total }}</span></span>
           </div>
           <div v-for="(wait, i) in plan.waits" :key="i" class="row">
-            <span class="visually-hidden">第 {{ i + 1 }} 项{{ important[i] ? '重点改动' : '' }}等待</span>
+            <span class="visually-hidden">{{ t.row(i + 1, important[i]) }}</span>
             <span class="track"><i :style="{ transform: 'scaleX(' + wait / scale + ')' }" /></span>
-            {{ wait }}<span class="visually-hidden"> 分钟</span>
+            {{ wait }}<span class="visually-hidden">{{ t.unit }}</span>
           </div>
-          <div v-if="step === 2" class="sum">等待 {{ plan.sum }} ＋ 返工 {{ plan.rework }}</div>
+          <div v-if="step === 2" class="sum">{{ t.sum(plan.sum, plan.rework) }}</div>
         </div>
       </div>
     </div>
     <div class="settings">
       <div class="setting">
-        提交间隔
-        <div class="switcher" role="group" aria-label="提交间隔" :style="{ '--index': intervals.indexOf(interval) }">
+        {{ t.interval }}
+        <div class="switcher" role="group" :aria-label="t.interval" :style="{ '--index': intervals.indexOf(interval) }">
           <button v-for="n in intervals" :key="n" type="button" :aria-pressed="interval === n"
-                  @click="interval = n">{{ n }} 分</button>
+                  @click="interval = n">{{ t.time(n) }}</button>
         </div>
       </div>
       <div v-if="step === 2" class="setting appear">
-        一次返工
-        <div class="switcher" role="group" aria-label="一次返工" :style="{ '--index': fixes.indexOf(fix) }">
+        {{ t.rework }}
+        <div class="switcher" role="group" :aria-label="t.rework" :style="{ '--index': fixes.indexOf(fix) }">
           <button v-for="n in fixes" :key="n" type="button" :aria-pressed="fix === n"
-                  @click="fix = n">{{ n }} 分</button>
+                  @click="fix = n">{{ t.time(n) }}</button>
         </div>
       </div>
     </div>
     <template #actions="{ resume }">
       <button v-if="step === 1" class="primary" type="button" @click="step = 2">
-        算一次返工<span class="vpi-arrow-right" aria-hidden="true" />
+        {{ t.add }}<span class="vpi-arrow-right" aria-hidden="true" />
       </button>
       <template v-else>
-        <button type="button" @click="step = 1">只看等待</button>
-        <button class="primary" type="button" @click="resume">继续阅读<span class="vpi-arrow-right" aria-hidden="true" /></button>
+        <button type="button" @click="step = 1">{{ t.back }}</button>
+        <button class="primary" type="button" @click="resume">{{ common.resume }}<span class="vpi-arrow-right" aria-hidden="true" /></button>
       </template>
     </template>
-    <template #source><a href="/thinking/subagent-is-child-runtime#delegation-lab">委派与回传</a></template>
+    <template #source><a :href="localLink('/thinking/subagent-is-child-runtime#delegation-lab')">{{ t.source }}</a></template>
   </ArticleLab>
 </template>
 
@@ -110,7 +110,7 @@ function reset() {
 }
 .legend, .head, .settings, .setting { display: flex; align-items: center; }
 .legend, .head { justify-content: space-between; }
-.legend { padding-bottom: var(--space-8); border-bottom: 1px solid var(--he-hairline); }
+.legend { flex-wrap: wrap; column-gap: var(--space-8); padding-bottom: var(--space-8); border-bottom: 1px solid var(--he-hairline); }
 .priority { color: var(--he-rein-strong); }
 .priority::before {
   content: '';
@@ -137,7 +137,7 @@ function reset() {
 .track i { background: var(--he-rein); transform-origin: left; }
 .sum { margin-top: var(--space-6); border-top: 1px solid var(--he-hairline); padding-top: var(--space-6); }
 .settings { flex-wrap: wrap; justify-content: center; gap: 0 var(--space-28); margin-top: var(--space-10); }
-.setting { gap: var(--space-12); font-size: var(--type-14); }
+.setting { flex-wrap: wrap; justify-content: center; gap: var(--space-12); font-size: var(--type-14); }
 .setting .switcher { grid-template-columns: repeat(3, 1fr); }
 .setting .switcher button { min-width: 58px; padding-inline: var(--space-8); }
 .setting .switcher::after { width: calc((100% - 6px) / 3); transform: translateX(calc(var(--index) * 100%)); }
@@ -152,7 +152,9 @@ function reset() {
 }
 @container lab (width < 340px) {
   .chart { padding-inline: var(--space-10); }
-  .matrix { grid-template-columns: 25px 1fr 1fr; column-gap: 4%; }
+  .matrix { grid-template-columns: 25px repeat(2, minmax(0, 1fr)); column-gap: 4%; }
+  .setting { gap: 0 var(--space-6); }
+  .setting .switcher button { padding-inline: var(--space-4); }
   .total { font-size: var(--type-20); }
 }
 </style>

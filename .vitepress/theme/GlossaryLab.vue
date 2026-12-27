@@ -1,43 +1,38 @@
 <script setup>
 import { computed, ref } from 'vue'
 import ArticleLab from './ArticleLab.vue'
+import { useLabCopy } from './lab-i18n.mjs'
+import copy from './labs/glossary.mjs'
 
-const stages = ['术语统一了，意思就对了吗？', '超时后能重试吗？']
+const { t, common, localLink } = useLabCopy('glossary', copy)
 const drafts = [
-  { term: '框架', modal: 'must not', test: 'a canceled test', description: '已取消的测试' },
-  { term: '工具链', modal: 'need not', test: 'a timed-out test', description: '超时的测试' },
+  { modal: 'must not', test: 'a canceled test' },
+  { modal: 'need not', test: 'a timed-out test' },
 ]
 const step = ref(1)
 const rule = ref(false)
 // 术语规则只替换译名。返回或撤销规则时保留读者对第二段的修订。
-const wording = ref('不得')
-const corrected = computed(() => wording.value === '不必')
-const guide = computed(() => step.value === 1
-  ? '两个智能体分译一份测试规范。试着用术语表统一 harness 的译法。'
-  : '假设 Harness 重试了超时的测试。切换第二段的译法，对照原文看看这次重试是否合规。')
+const corrected = ref(false)
+const parts = computed(() => drafts.map((_, i) => t.value.parts(i, rule.value)))
 const feedback = computed(() => {
-  if (step.value === 1) {
-    if (!rule.value) return { status: '译名不同', message: '「框架」和「工具链」指的是同一个 harness。', tone: 'warn' }
-    return {
-      status: '术语一致',
-      message: corrected.value ? '第二段保留了你修订的「不必」。' : '两处都写作 Harness。两段都禁止重试吗？',
-      tone: 'pass',
-    }
+  const { same, kept, different, right, wrong } = t.value
+  if (step.value === 1 && rule.value) {
+    return { status: same[0], message: corrected.value ? kept : same[1], tone: 'pass' }
   }
-  if (!corrected.value) return { status: '原意有偏差', message: '「不得」把第二段的可选操作译成了禁令。', tone: 'warn' }
-  return { status: '原意一致', message: 'must not 是「不得」，need not 是「不必」。术语表只核对了译名。', tone: 'pass' }
+  const ok = step.value === 2 && corrected.value
+  const [status, message] = step.value === 1 ? different : ok ? right : wrong
+  return { status, message, tone: ok ? 'pass' : 'warn' }
 })
 
 function reset() {
   step.value = 1
-  rule.value = false
-  wording.value = '不得'
+  rule.value = corrected.value = false
 }
 </script>
 
 <template>
-  <ArticleLab name="glossary" label="译文校验" :stages="stages" :step="step" :guide="guide"
-              :feedback="feedback" footnote="自拟译例 · 本地比对" @reset="reset">
+  <ArticleLab name="glossary" :label="t.label" :stages="[common.question, ...t.stages]" :step="step" :guide="t.guides[step - 1]"
+              :feedback="feedback" :footnote="t.footnote" @reset="reset">
     <div class="sheet">
       <div v-for="(draft, index) in drafts" :key="draft.modal" class="passage">
         <span class="number">0{{ index + 1 }}</span>
@@ -46,47 +41,47 @@ function reset() {
             The <span :class="{ focus: step === 1 }">harness</span> <span :class="{ focus: step === 2 }">{{ draft.modal }}</span> retry {{ draft.test }}.
           </div>
           <div class="translation">
-            <span :class="{ focus: step === 1 }">{{ rule ? 'Harness' : draft.term }}</span>{{ rule ? ' ' : '' }}<span :class="{ focus: step === 2 }">{{ index === 0 ? '不得' : wording }}</span>重试{{ draft.description }}。
+            {{ parts[index][0] }}<span :class="{ focus: step === 1 }">{{ rule ? t.term : t.terms[index] }}</span>{{ parts[index][1] }}<span :class="{ focus: step === 2 }">{{ t.options[index && corrected ? 1 : 0] }}</span>{{ parts[index][2] }}
           </div>
         </div>
       </div>
       <div v-if="step === 1" class="summary">
-        <span>共享术语表</span>
-        <span class="mapping">{{ rule ? 'harness → Harness' : '尚未收录 harness' }}</span>
+        <span>{{ t.glossary }}</span>
+        <span class="mapping">{{ rule ? 'harness → ' + t.term : t.missing }}</span>
       </div>
       <div v-else class="summary">
-        <span>超时后重试</span>
+        <span>{{ t.retry }}</span>
         <span class="verdict">
-          <span>原文允许</span>
-          <span :class="{ warn: !corrected }">{{ corrected ? '译文允许' : '译文禁止' }}</span>
+          <span>{{ t.sourceAllows }}</span>
+          <span :class="{ warn: !corrected }">{{ corrected ? t.allows : t.forbids }}</span>
         </span>
       </div>
     </div>
     <div v-if="step === 2" class="choices appear">
-      <span>第二段的译法</span>
-      <div class="switcher" role="group" aria-label="第二段 need not 的译法" :class="{ second: corrected }">
-        <button v-for="option in ['不得', '不必']" :key="option" type="button"
-                :aria-pressed="wording === option" @click="wording = option">{{ option }}</button>
+      <span>{{ t.choice }}</span>
+      <div class="switcher" role="group" :aria-label="t.choiceLabel" :class="{ second: corrected }">
+        <button v-for="(option, i) in t.options" :key="option" type="button"
+                :aria-pressed="corrected === (i === 1)" @click="corrected = i === 1">{{ option }}</button>
       </div>
     </div>
     <template #actions="{ resume }">
       <template v-if="step === 1">
         <button type="button" :class="{ primary: !rule }" @click="rule = !rule">
-          {{ rule ? '撤销规则' : '统一为 Harness' }}<span v-if="!rule" class="vpi-arrow-right" aria-hidden="true" />
+          {{ rule ? t.undo : t.apply }}<span v-if="!rule" class="vpi-arrow-right" aria-hidden="true" />
         </button>
         <button v-if="rule" type="button" class="primary" @click="step = 2">
-          模拟重试<span class="vpi-arrow-right" aria-hidden="true" />
+          {{ t.try }}<span class="vpi-arrow-right" aria-hidden="true" />
         </button>
       </template>
       <template v-else>
-        <button type="button" @click="step = 1">返回术语表</button>
+        <button type="button" @click="step = 1">{{ t.back }}</button>
         <button v-if="corrected" type="button" class="primary" @click="resume">
-          继续阅读<span class="vpi-arrow-right" aria-hidden="true" />
+          {{ common.resume }}<span class="vpi-arrow-right" aria-hidden="true" />
         </button>
       </template>
     </template>
     <template #source>
-      <a href="/concepts/02-mechanical-enforcement#rein-lab">缰绳图实验</a>
+      <a :href="localLink('/concepts/02-mechanical-enforcement#rein-lab')">{{ t.source }}</a>
     </template>
   </ArticleLab>
 </template>
@@ -123,6 +118,9 @@ function reset() {
 .warn { color: var(--lab-warning); }
 .choices { justify-content: center; padding-top: var(--space-10); font-size: var(--type-14); }
 .choices .switcher button { min-width: 56px; }
+@container lab (width < 400px) {
+  .choices .switcher button { padding-inline: var(--space-6); }
+}
 @container lab (width < 520px) {
   .sheet { padding: var(--space-2) var(--space-12) var(--space-12); }
   .passage { padding-block: var(--space-10); grid-template-columns: 18px minmax(0, 1fr); }

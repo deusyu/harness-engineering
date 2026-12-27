@@ -18,6 +18,8 @@
  *   node .vitepress/sidebar.mjs --verify   # 完整性校验（C14 调用）
  *   node .vitepress/sidebar.mjs --stats    # 打印构建时统计
  */
+import { editionSections, editions, translations, routeOf } from './editions.mjs'
+import { copy } from './edition-copy.mjs'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -283,7 +285,7 @@ export function extractTitle(rel) {
 
 function page(rel) {
   const title = fullTitle(rel)
-  return { title, text: shortTitle(title), link: '/' + rel.replace(/\.md$/, ''), file: rel }
+  return { title, text: shortTitle(title), link: routeOf(rel), file: rel }
 }
 
 /**
@@ -331,7 +333,13 @@ export function articlesCount() {
 }
 
 /** 内部模型：与最终侧边栏同构，但每个页面节点额外带 file 字段供校验/构建用。 */
-export function buildModel() {
+export function buildModel(locale = 'root') {
+  if (locale !== 'root') {
+    return editionSections.map(section => ({
+      text: copy[locale][section], en: locale === 'en' ? '' : section.toUpperCase(),
+      collapsed: false, items: listMd(locale + '/' + section).map(page),
+    })).filter(section => section.items.length)
+  }
   return [
     { text: '概念笔记', en: 'CONCEPTS', collapsed: false, items: listMd('concepts').map(page) },
     { text: '独立思考', en: 'THINKING', collapsed: false, items: listMd('thinking').map(page) },
@@ -389,8 +397,8 @@ function decorateItem(node) {
 }
 
 /** VitePress themeConfig.sidebar 直接消费的形态。 */
-export function buildSidebar() {
-  return buildModel().map((section) => ({
+export function buildSidebar(locale = 'root') {
+  return buildModel(locale).map((section) => ({
     text: `${section.text}<span class="ha-side-en">${section.en}</span><span class="ha-side-count">${
       section.countValue ?? countLinks(section.items)
     }</span>`,
@@ -400,7 +408,7 @@ export function buildSidebar() {
 }
 
 /** 展平出侧栏全部页面节点（含 file），供 --verify、llms.txt 分组索引与 RSS 使用。 */
-export function collectPages() {
+export function collectPages(locale = 'root') {
   const out = []
   const walk = (nodes) => {
     for (const n of nodes) {
@@ -408,7 +416,7 @@ export function collectPages() {
       if (n.items) walk(n.items)
     }
   }
-  walk(buildModel())
+  walk(buildModel(locale))
   return out
 }
 
@@ -448,7 +456,7 @@ function requiredPages() {
 }
 
 export function verify() {
-  const files = collectPages().map((p) => p.file)
+  const files = Object.keys(editions).flatMap(collectPages).map((p) => p.file)
   const seen = new Set()
   const dups = []
   for (const f of files) (seen.has(f) ? dups.push(f) : seen.add(f))
@@ -457,6 +465,15 @@ export function verify() {
   const orphans = files.filter((f) => !fs.existsSync(path.join(ROOT, f)))
   // 侧栏页必须是发布全集的子集——srcExclude 误伤侧栏页会在这里现形。
   const published = new Set(collectPublishedFiles())
+  for (const lang of translations) {
+    if (!published.has(lang + '/index.md')) missing.push(lang + '/index.md')
+    for (const file of published) {
+      if (!file.startsWith(lang + '/') || file === lang + '/index.md') continue
+      req.add(file)
+      if (!seen.has(file)) missing.push(file)
+      if (!published.has(file.slice(lang.length + 1))) orphans.push(file)
+    }
+  }
   const unpublished = files.filter((f) => !published.has(f))
   const symlinks = findForbiddenSymlinks()
   // '#'/'?' 在 URL 中是定界符：VitePress 对这类文件名会静默产出 NotFound 壳页
