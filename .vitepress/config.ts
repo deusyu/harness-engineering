@@ -585,6 +585,10 @@ const IMAGE_EXT_RE = /\.(png|jpe?g|gif|svg|webp|avif)$/i
  */
 function transformCopy(pageRel: string, raw: string, absolute = false): string {
   raw = enrichMarkdown(pageRel, raw)
+  if (pageRel === 'concepts/00-overview.md') {
+    raw = raw.replace(/^<C10Guard \/>$/m,
+      `[漏了一张图，能提交吗？](${HOST}/concepts/00-overview#c10) 本例启用了提交前检查。译文引用的图片不在仓库里，C10 拦下了提交。维护者补回原图后，复检通过。`)
+  }
   // 纯文本副本保留实验问题和可直达的入口。
   const lab = inlineLabs.find(({ route }) => pageRel === `${route}.md`)
   if (lab) {

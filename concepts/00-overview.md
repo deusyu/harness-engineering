@@ -9,6 +9,8 @@ Harness Engineering（驭缰工程）是工程师通过**设计环境、明确�
 
 [Agent Harness](06-harness-definition.md) 给模型提供工具、记忆和执行循环。Harness Engineering 还要解决团队怎样把要求写清楚、检查结果、纠正偏差。一个例子是[斯坦福 CS329Z 的讲义和作业](../thinking/cs329z-two-layers-of-harness.md)。讲义教你搭建智能体，作业仓库则示范了哪些要求能交给测试，哪些判断需要人来解释。
 
+<C10Guard />
+
 ## 六大核心概念
 
 > 概念编号以本总览与 README 为准（两处一致）；`concepts/` 的文件名编号是**阅读顺序**，不是概念编号。对照表见 [AGENTS.md](AGENTS.md)。
