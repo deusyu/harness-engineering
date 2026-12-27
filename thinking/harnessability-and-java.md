@@ -27,7 +27,9 @@ Java 以及其配套的 Spring Boot，依然是平台开发的王者，甚至也
 | 架构约束 | ArchUnit（一等公民） | 没有直接等价物 |
 | 依赖方向 | module-info.java / Spring 分层 | 靠 lint 规则模拟 |
 | 空值安全 | `@Nullable` + IDE 检查 | Optional chaining（运行时才知道） |
-| 并发安全 | 编译时检查 + `synchronized` | 无保障 |
+| 并发安全 | `synchronized`、`java.util.concurrent` 等标准工具；编译器不检查数据竞争，需另加 Error Prone 的 `@GuardedBy` 之类的检查 | 无保障 |
+
+> **更正（2026-12-24）：** "并发安全"一行原写"编译时检查 + `synchronized`"，不准确。[Java 语言规范](https://docs.oracle.com/javase/specs/jls/se24/html/jls-17.html)不要求编译器拒绝含数据竞争的程序，也不要求检测死锁。编译时就能排除数据竞争的是 Rust 的安全代码，见[约束强度阶梯](constraint-strength-ladder.md)。
 
 Java 在**计算性传感器**维度上的密度远高于动态语言。这意味着用 Böckeler 的框架来看，Java 代码库天然拥有更多的反馈控制，不需要额外构建。
 
