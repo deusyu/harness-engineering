@@ -51,6 +51,8 @@ export const pageDescriptions = {
     'The original Ralph Orchestrator prompt for a Python command-line tool that counts lines, words and characters, with pytest checks and a completion signal.',
   'practice/01-ralph-demo/README.md':
     '用 Ralph Orchestrator 和 Claude Code 从零实现一个命令行计数器。查看四轮分工、七项测试、运行成本和可复验的代码。',
+  'practice/02-rein-labels/README.md':
+    '缰绳图上的文字为什么反复压线？回看当时的摆放规则、浏览器实测和演示稿修订，看看间距要求怎样变成每次改稿都会运行的检查。',
   'feedback/2026-04-14-translation-as-harness.md':
     '多个智能体分块翻译时，怎么让同一个术语前后一致？这份复盘记录共享术语表、分轮评审和中间稿解决了哪些问题，还留下哪些麻烦。',
   'tools/00-overview.md':

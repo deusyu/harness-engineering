@@ -12,7 +12,7 @@
 
 **Seven tests passed. How many lines are in the file?** I asked Ralph and Claude Code to build a word counter. Remove the final newline from a two-line sample and the original counts one line. A second implementation counts two. Both pass all seven tests reconstructed from the experiment log.
 
-[Write the eighth test in 30 seconds](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab) to decide what counts as a line, or [follow Ralph through four iterations](practice/01-ralph-demo/README.md). Both links are in Chinese.
+[Write the eighth test in 30 seconds](https://harness.dyu.sh/en/thinking/evaluation-elephant-in-the-room#evaluation-lab) to decide what counts as a line, or [follow Ralph through four iterations](en/practice/01-ralph-demo/README.md).
 
 **This archive is itself a worked example of harness engineering**: every directory has an `AGENTS.md` as its map, and the C1–C15 mechanical checks in [`scripts/check-consistency.sh`](scripts/check-consistency.sh) are enforced by a pre-commit hook and CI (`consistency / check`).
 
@@ -143,7 +143,7 @@ harness-engineering/
 │   └── 07-spec-as-product.md #   Spec as product (Symphony extension)
 │
 ├── thinking/              # Phase 2: Independent analysis (12 articles)
-├── practice/              # Phase 3: Hands-on experiments (1 Ralph Demo)
+├── practice/              # Phase 3: Practice (Ralph demo and diagram repair)
 ├── feedback/              # Phase 4: Lessons learned (1 article)
 ├── works/                 # Phase 5: Shareable outputs (42 translations + 1 original + 2 external Chinese captures)
 ├── tools/                 # Tools that reduce the 6 complexity dimensions
@@ -157,7 +157,7 @@ Each subdirectory has its own `AGENTS.md` explaining its purpose and conventions
 
 - [x] **Phase 1: Understand core concepts** — 8 concept notes covering OpenAI's six concepts + Fowler's control-theory extension + Symphony's spec-as-product
 - [x] **Phase 2: Form your own opinions** — 12 independent analyses (ongoing)
-- [x] **Phase 3: Pick a small project to practice** — Ralph Demo completed (321s, $0.31)
+- [x] **Phase 3: Pick a small project to practice** — [Ralph demo](en/practice/01-ralph-demo/README.md) (321s, $0.31) and [the diagram fix](en/practice/02-rein-labels/README.md)
 - [x] **Phase 4: Record feedback & iterations** — 1 article (ongoing)
 - [x] **Phase 5: Produce shareable work** — 42 professional translations + 1 original synthesis + 2 external Chinese captures
 

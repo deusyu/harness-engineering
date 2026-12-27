@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { posix as path } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assertContentFile, collectPublishedFiles, mapMarkdownLinks } from '../.vitepress/sidebar.mjs'
-import { editionSections, translations } from '../.vitepress/editions.mjs'
+import { assertContentFile, collectPublishedFiles, mapMarkdownLinks, SITE_HOST } from '../.vitepress/sidebar.mjs'
+import { isEditionSource, translations } from '../.vitepress/editions.mjs'
 import { inlineLabs } from '../.vitepress/article-labs.mjs'
 
 function field(header, name) {
@@ -17,16 +17,18 @@ function field(header, name) {
 function inspect(raw) {
   const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
   const body = raw.slice(fm?.[0].length ?? 0)
-  const headings = [], fences = [], rows = [], links = []
+  const headings = [], fences = [], code = [], rows = [], links = []
   let fence
   const prose = []
   for (const line of body.split(/\r?\n/)) {
     const marker = line.match(/^\s*(`{3,}|~{3,})(.*)$/)
     if (fence) {
       if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = null
+      else code.at(-1).push(line)
     } else if (marker) {
       fence = marker[1]
       fences.push(marker[2].trim())
+      code.push([])
     } else {
       const heading = line.match(/^ {0,3}(#{1,6})\s+\S/)
       if (heading) headings.push(heading[1])
@@ -49,18 +51,27 @@ function inspect(raw) {
     links.push([tag === 'img' ? 'image' : 'link', href])
   }
   for (const [, url] of text.matchAll(/<(https?:\/\/[^>\s]+)>/g)) links.push(['link', url])
-  return { header: fm?.[1] ?? '', labs, headings, fences, rows, anchors, links, unclosed: !!fence }
+  return { header: fm?.[1] ?? '', labs, headings, fences, code, rows, anchors, links, unclosed: !!fence }
 }
 
 // 只将已发布的同语页面代入中文链接。仓库文件、外链和插图保留原目标。
 function targets(doc, file, locale, published, read) {
   return doc.links.map(([kind, href]) => {
+    // 仓库文章里的绝对站点 URL 和相对链接同样按页面、语言及锚点核对。
+    if (href.startsWith(SITE_HOST + '/')) href = href.slice(SITE_HOST.length)
     if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(href)) return kind + ' ' + href
     const [, name, query, hash] = href.match(/^([^?#]*)(\?[^#]*)?(#.*)?$/)
     let rel = name ? path.join(name.startsWith('/') ? '.' : path.dirname(file), decodeURIComponent(name)) : file
     if (rel === '..' || rel.startsWith('../')) throw new Error('链接越界 ' + href)
     if (published.has(rel + '.md')) rel += '.md'
-    if (name.endsWith('/')) rel = path.join(rel, 'index.md')
+    if (name.endsWith('/')) {
+      const index = path.join(rel, 'index.md')
+      const readme = path.join(rel, 'README.md')
+      if (published.has(index)) rel = index
+      else if (published.has(readme)) rel = readme
+      // A repository directory without an entry page still has a GitHub tree link.
+      else if (!hash && [...published].some(p => p.startsWith(rel))) return kind + ' ' + rel + (query ?? '')
+    }
     if (locale && published.has(locale + '/' + rel)) rel = locale + '/' + rel
     if (!published.has(rel) && name.startsWith('/')) rel = 'public/' + rel
     if (!published.has(rel) || hash) {
@@ -75,14 +86,13 @@ function targets(doc, file, locale, published, read) {
 }
 
 export function checkEditions(published, read, locales = translations) {
-  const inScope = file => editionSections.includes(file.split('/')[0])
-  const sources = [...published].filter(inScope)
+  const sources = [...published].filter(isEditionSource)
   const summary = {}, queue = [], errors = []
   for (const locale of locales) {
     const stats = summary[locale] = { translated: 0, missing: 0, stale: 0 }
     for (const target of published) {
       const source = target.slice(locale.length + 1)
-      if (target.startsWith(locale + '/') && inScope(source) && !published.has(source)) {
+      if (target.startsWith(locale + '/') && isEditionSource(source) && !published.has(source)) {
         errors.push(target + ' 缺少中文源文')
       }
     }
@@ -110,6 +120,9 @@ export function checkEditions(published, read, locales = translations) {
         if (original.unclosed || edition.unclosed) fail('代码围栏未闭合')
         for (const key of ['headings', 'fences', 'rows', 'anchors', 'labs']) {
           if (JSON.stringify(original[key]) !== JSON.stringify(edition[key])) fail(key + ' 与源文不符')
+        }
+        if (source.startsWith('practice/') && JSON.stringify(original.code) !== JSON.stringify(edition.code)) {
+          fail('实验的命令、代码或输出与原始记录不符')
         }
         for (const component of original.labs) {
           if (!inlineLabs.some(lab => lab.component === component && lab.route + '.md' === source) ||

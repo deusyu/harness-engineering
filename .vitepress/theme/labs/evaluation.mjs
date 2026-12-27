@@ -33,7 +33,7 @@ export default {
     breaks: 'Original · Newlines', lines: 'Comparison · Text lines', unit: n => n === 1 ? 'line' : 'lines', pass: 'Pass', fail: 'Fail',
     criteria: 'Rule', breaksOnly: 'Newlines only', includeLast: 'Count last line',
     example: 'Show a counterexample', write: 'Write test 8', back: 'Back to sample', view: 'View test',
-    footnote: 'Current sample only', source: 'Ralph notes (in Chinese)',
+    footnote: 'Current sample only', source: 'Ralph experiment',
   },
   ja: {
     label: '行数の検証', stages: ['8つ目のテストをどう書く？'],
@@ -51,7 +51,7 @@ export default {
     breaks: '元の実装 · 改行数', lines: '比較用 · 行数', unit: () => '行', pass: '合格', fail: '不合格',
     criteria: '判定基準', breaksOnly: '改行だけ', includeLast: '最終行も',
     example: '反例を見る', write: '8つ目のテストを書く', back: '例に戻る', view: 'テストを見る',
-    footnote: 'この例のみを集計', source: 'Ralph の記録（中国語）',
+    footnote: 'この例のみを集計', source: 'Ralph の実験記録',
   },
   ko: {
     label: '줄 수 검증', stages: ['여덟 번째 테스트는 어떻게 쓸까?'],
@@ -69,6 +69,6 @@ export default {
     breaks: '원래 구현 · 줄바꿈 수', lines: '비교용 · 줄 수', unit: () => '줄', pass: '통과', fail: '실패',
     criteria: '기준', breaksOnly: '줄바꿈만', includeLast: '끝줄 포함',
     example: '반례 보기', write: '테스트 8 작성', back: '예시로 돌아가기', view: '테스트 보기',
-    footnote: '현재 예시만 계산', source: 'Ralph 실험 기록(중국어)',
+    footnote: '현재 예시만 계산', source: 'Ralph 실험 기록',
   },
 }

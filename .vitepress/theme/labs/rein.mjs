@@ -36,7 +36,7 @@ export default {
     },
   },
   en: {
-    label: 'Reins diagram', footnote: 'Sample edits · Live measurements', source: 'Fix (Chinese)',
+    label: 'Reins diagram', footnote: 'Sample edits · Live measurements', source: 'How we fixed it',
     stages: ['Will the gap survive another edit?', 'Check every commit', 'Can the agent fix it?'],
     drag: n => 'Drag “Human” below the curve. Leave at least ' + n + ' units of space.',
     compare: 'The agent edited the diagram again. Switch between versions to compare the gaps.',
@@ -71,7 +71,7 @@ export default {
     },
   },
   ja: {
-    label: '手綱の図', footnote: '模擬編集・間隔は随時計測', source: '修正履歴（中国語）',
+    label: '手綱の図', footnote: '模擬編集・間隔は随時計測', source: '修正の記録',
     stages: ['次の編集でも間隔は保てるか', 'コミットごとにチェックする', 'エージェントは自分で直せるか'],
     drag: n => '「人間」を曲線の下にドラッグして、間隔を ' + n + ' 単位以上空けよう。',
     compare: 'エージェントがまた図を編集した。2 枚を切り替えて、文字と曲線の間隔を比べよう。',
@@ -105,7 +105,7 @@ export default {
     },
   },
   ko: {
-    label: '고삐 그림', footnote: '편집 예시 · 실시간 측정', source: '수정 기록(중국어)',
+    label: '고삐 그림', footnote: '편집 예시 · 실시간 측정', source: '수정 기록',
     stages: ['다음에 고칠 때도 간격이 유지될까?', '커밋할 때마다 검사하기', '에이전트가 스스로 고칠 수 있을까?'],
     drag: n => '‘사람’을 곡선 아래로 끌어 간격을 최소 ' + n + '단위로 맞춰 보자.',
     compare: '에이전트가 그림을 다시 고쳤다. 두 버전을 번갈아 보면서 글자와 곡선 사이 간격을 비교해 보자.',

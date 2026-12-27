@@ -6,7 +6,14 @@ export const editions = {
   ko: { lang: 'ko', name: '한국어', og: 'ko_KR', home: '/ko/', homeLabel: '홈', switchLabel: '언어 변경' },
 }
 // Only author-written sections enter the queue. Third-party works have their own sources.
-export const editionSections = ['concepts', 'thinking', 'feedback']
+export const editionSections = ['concepts', 'thinking', 'practice', 'feedback', 'tools']
+
+// Practice subdirectories also contain original prompts, which stay verbatim.
+export function isEditionSource(file) {
+  if (file.startsWith('practice/')) return /^practice\/[^/]+\/README\.md$/.test(file)
+  return editionSections.includes(file.split('/')[0])
+}
+
 export const translations = Object.keys(editions).filter(key => key !== 'root')
 
 export function editionOf(file) {

@@ -337,7 +337,9 @@ export function buildModel(locale = 'root') {
   if (locale !== 'root') {
     return editionSections.map(section => ({
       text: copy[locale][section], en: locale === 'en' ? '' : section.toUpperCase(),
-      collapsed: false, items: listMd(locale + '/' + section).map(page),
+      collapsed: false, items: (section === 'practice'
+        ? subdirReadmes(locale + '/practice')
+        : listMd(locale + '/' + section, { recursive: section === 'tools' })).map(page),
     })).filter(section => section.items.length)
   }
   return [

@@ -120,3 +120,36 @@ test('每种语言的实验都包含相同的阶段、选项、反馈函数和�
     }
   }
 })
+
+test('实践报告和嵌套工具页入队，原始提示词等附件不入队', () => {
+  const { queue } = report({
+    'practice/demo/README.md': '# Demo',
+    'practice/demo/PROMPT.md': '# Original prompt',
+    'practice/demo/notes.md': '# Artifact',
+    'tools/00-overview.md': '# Map',
+    'tools/harnesses/demo.md': '# Tool',
+  })
+  assert.deepEqual(queue.map(item => item.source), [
+    'practice/demo/README.md', 'tools/00-overview.md', 'tools/harnesses/demo.md',
+  ])
+})
+
+test('实践目录、完整站点 URL 和同语文章链接等价，归档命令和输出不能漂移', () => {
+  const demo = 'practice/demo/README.md'
+  const manual = 'tools/harnesses/demo.md'
+  const article = '# 例\n<HandoffLab />'
+  const lab = 'concepts/01-repo-as-source-of-truth'
+  const raw = '[试](https://harness.dyu.sh/' + lab + '#handoff-lab)\n~~~sh\nrun\n49\n~~~'
+  const body = raw.replace('https://harness.dyu.sh/' + lab, '../../' + lab + '.md')
+  const tools = '[档案](../../practice/) [实测](../../practice/demo/)'
+  const files = {
+    [source]: article, [target]: draft(article, article),
+    [demo]: raw, ['ja/' + demo]: draft(raw, body),
+    [manual]: tools, ['ja/' + manual]: draft(tools, '[元の資料](../../../practice/) [実験](../../practice/demo/README.md)'),
+  }
+  assert.deepEqual(report(files).errors, [])
+  files['ja/' + demo] = draft(raw, raw)
+  assert.match(report(files).errors.join(), /链接目标不符/)
+  files['ja/' + demo] = draft(raw, body.replace('49', '41'))
+  assert.match(report(files).errors.join(), /与原始记录不符/)
+})

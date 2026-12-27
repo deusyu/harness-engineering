@@ -74,7 +74,7 @@ You can see this in four ways.
 
 ### All seven tests passed. Does the last line count?
 
-In the [Ralph experiment (in Chinese)](../../practice/01-ralph-demo/README.md), I asked an agent to count lines, words, and characters in a file. The [original implementation](../../practice/01-ralph-demo/wc.py) counted newline characters (`\n`) to get the line count. What happens if we also count a final line that contains text but has no trailing newline?
+In the [Ralph experiment](../practice/01-ralph-demo/README.md), I asked an agent to count lines, words, and characters in a file. The [original implementation](../../practice/01-ralph-demo/wc.py) counted newline characters (`\n`) to get the line count. What happens if we also count a final line that contains text but has no trailing newline?
 
 | File contents (`\n` represents a newline) | Count only newlines | Count a nonempty final line too |
 |---|---:|---:|

@@ -5,7 +5,7 @@ import { countLines, fragments, sampleText } from './evaluation.mjs'
 import { useLabCopy } from './lab-i18n.mjs'
 import copy from './labs/evaluation.mjs'
 
-const { t, common } = useLabCopy('evaluation', copy)
+const { t, common, localLink } = useLabCopy('evaluation', copy)
 const step = ref(1)
 const middle = ref(true)
 const final = ref(true)
@@ -105,7 +105,7 @@ function advance() {
       </template>
     </template>
     <template #source>
-      <a href="/practice/01-ralph-demo/README">{{ t.source }}</a>
+      <a :href="localLink('/practice/01-ralph-demo/README')">{{ t.source }}</a>
     </template>
   </ArticleLab>
 </template>

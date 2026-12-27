@@ -209,3 +209,40 @@ test('从外语首页进入同语实验，切换语言和从正文手动展开�
   await p.waitForURL(path + '?ref=read' + anchor)
   await lab.waitFor()
 })
+
+for (const lang of ['en', 'ja', 'ko']) {
+  test(lang + ' · 从实验到同语实践记录，再从记录返回同一实验', async t => {
+    const p = await open(t, { locale: 'zh-CN', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    const home = '/' + lang + '/'
+    await p.goto(home)
+    const ralph = home + 'practice/01-ralph-demo/README'
+    const repair = home + 'practice/02-rein-labels/README'
+    const tool = home + 'tools/harnesses/ralph-orchestrator'
+    const map = home + 'tools/00-overview'
+    for (const href of [ralph, repair, tool, map]) {
+      assert.equal(await p.locator('.reading-row[href="' + href + '"]').count(), 1)
+    }
+    await p.locator('.reading-row[href="' + map + '"]').tap()
+    await p.waitForURL(map)
+    await p.locator('.vp-doc a[href$="harnesses/ralph-orchestrator"]').first().tap()
+    await p.waitForURL(tool)
+    await p.locator('.vp-doc a[href$="01-ralph-demo/README"]').first().tap()
+    await p.waitForURL(ralph)
+    for (const [path, id, record] of [
+      ['thinking/evaluation-elephant-in-the-room', 'evaluation-lab', ralph],
+      ['concepts/02-mechanical-enforcement', 'rein-lab', repair],
+    ]) {
+      const url = home + path + '#' + id
+      await p.goto(url)
+      const link = p.locator('#' + id + ' .footnote a')
+      await link.waitFor()
+      assert.equal(await link.getAttribute('href'), record)
+      await link.tap()
+      await p.waitForURL(record)
+      await p.locator('.vp-doc a[href$="#' + id + '"]').tap()
+      await p.waitForURL(url)
+      await p.locator('#' + id + ' .lab-content').waitFor()
+      assert.equal(await p.locator('html').getAttribute('lang'), lang)
+    }
+  })
+}

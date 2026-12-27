@@ -2,6 +2,8 @@
 
 中文原稿沿用现有路径。英文、日文、韩文分别放进 `en/`、`ja/`、`ko/`，文件名与中文一致。例如 [中文总览](../concepts/00-overview.md) 对应 [English](../en/concepts/00-overview.md)、[日本語](../ja/concepts/00-overview.md)、[한국어](../ko/concepts/00-overview.md)。各语言首页按读者需要单独撰写导语，目录、摘要、阅读时长、侧栏和文章互链随构建更新。中文原站统计与 RSS 仍按中文内容计算。
 
+翻译队列涵盖 `concepts/`、`thinking/`、`feedback/`、各实践目录的 `practice/*/README.md` 以及 `tools/` 下的工具地图和实测。实践报告里的命令、提示词、源码、运行输出和跨轮记录要与底本的代码围栏逐行一致。原始 `PROMPT.md`、脚本和配置仍然共用仓库档案，`AGENTS.md` 不进入阅读站。引用同语实践报告时链接到对应的 `README.md`，链接原始材料时回到仓库原路径。
+
 ## 领取和交付译稿
 
 ```sh

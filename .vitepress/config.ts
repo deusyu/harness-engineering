@@ -17,7 +17,7 @@ import {
 } from './sidebar.mjs'
 // @ts-ignore — 首页文案唯一事实源（HomeArchive.vue 消费同一模块）
 import { HOME_TITLE, homeMarkdown } from './theme/home-copy.mjs'
-import { editions, editionOf, alternatePaths, originalFile, routeOf } from './editions.mjs'
+import { editions, editionOf, isEditionSource, alternatePaths, originalFile, routeOf } from './editions.mjs'
 import { locales, searchLocales, editionMarkdown } from './edition-config.mjs'
 // @ts-ignore — 与首页数据加载器共用构建期数据
 import { computeHomeData, editionEntries, readingTime } from './theme/home-data.mjs'
@@ -56,8 +56,7 @@ const jsonLd = (data: object) =>
 
 const isTranslation = (rel: string) => /^works\/[^/]+-translation\.md$/.test(rel)
 const essay = 'works/harness-engineering-chinese-interpretation.md'
-const isOriginal = (rel: string) => /^(concepts|thinking|feedback)\//.test(rel) ||
-  [essay, 'practice/01-ralph-demo/README.md', 'tools/harnesses/ralph-orchestrator.md'].includes(rel)
+const isOriginal = (rel: string) => isEditionSource(rel) || rel === essay
 
 // 纯文本导出沿用 VitePress 已解析的署名字段，避免再次解析 YAML。
 const translationFields = new Map<string, Record<string, unknown>>()

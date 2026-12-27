@@ -6,7 +6,7 @@ import { DEFAULT_GAP, measure } from './rein-geometry.mjs'
 import { useLabCopy } from './lab-i18n.mjs'
 import copy from './labs/rein.mjs'
 
-const { t, common } = useLabCopy('rein', copy)
+const { t, common, localLink } = useLabCopy('rein', copy)
 
 // 前两项来自首页插图的真实修复（PR #33）。后两项是用来切换检查条件的模拟稿。
 const originalY = 218
@@ -178,7 +178,7 @@ onBeforeUnmount(() => clearInterval(timer))
       </template>
     </template>
     <template #source>
-      <a href="https://github.com/deusyu/harness-engineering/pull/33" target="_blank" rel="noreferrer">{{ t.source }}</a>
+      <a :href="localLink('/practice/02-rein-labels/README')">{{ t.source }}</a>
     </template>
   </ArticleLab>
 </template>
