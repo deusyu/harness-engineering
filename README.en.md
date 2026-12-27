@@ -43,6 +43,25 @@ Harness Engineering:  Humans design constraints → Agents write code → Machin
 
 The core shift: **an engineer's output moves from code to constraint systems** — AGENTS.md, architecture rules, custom linters, and feedback loops.
 
+For example, if a translation links to a local image, [C10](scripts/check-consistency.sh#L357-L421) checks that the file is in the repo.
+
+<p align="center">
+  <a href="https://harness.dyu.sh/concepts/00-overview#c10">
+    <picture>
+      <source media="(max-width: 639px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/c10-en-dark-mobile.png">
+      <source media="(max-width: 639px) and (prefers-reduced-motion: reduce)" srcset="assets/readme/c10-en-light-mobile.png">
+      <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="assets/readme/c10-en-dark-mobile.gif">
+      <source media="(max-width: 639px)" srcset="assets/readme/c10-en-light-mobile.gif">
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/c10-en-dark.png">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/c10-en-light.png">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/c10-en-dark.gif">
+      <img src="assets/readme/c10-en-light.gif" width="800" alt="C10 blocks a commit because the translation references a missing loop.png. The check passes after the maintainer restores the image.">
+    </picture>
+  </a>
+</p>
+
+[Try the demo (Chinese) →](https://harness.dyu.sh/concepts/00-overview#c10) · [Still image](assets/readme/c10-en-light.png)
+
 ## 🧭 Six Core Concepts
 
 <details>
