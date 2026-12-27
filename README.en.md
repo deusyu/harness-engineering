@@ -1,47 +1,30 @@
-[中文](README.md) | English
+<h1 align="center">Harness Engineering</h1>
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-![Articles](https://img.shields.io/badge/articles-85-green)
-![Translations](https://img.shields.io/badge/translations-42-orange)
-[![Read online](https://img.shields.io/badge/read%20online-harness.dyu.sh-c2481d)](https://harness.dyu.sh)
-[![Mentioned in Awesome](https://img.shields.io/badge/mentioned%20in-awesome-fc60a8?logo=awesomelists)](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational)
+<p align="center">
+  <a href="README.md">中文</a> · <b>English</b> &nbsp;·&nbsp; <a href="https://harness.dyu.sh">harness.dyu.sh ↗</a>
+</p>
 
-# Harness Engineering Study Guide
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="references/articles.md"><img alt="Articles" src="https://img.shields.io/badge/articles-85-green"></a>
+  <a href="https://harness.dyu.sh/works/translations"><img alt="Translations" src="https://img.shields.io/badge/translations-42-orange"></a>
+  <a href="https://harness.dyu.sh"><img alt="Read online" src="https://img.shields.io/badge/read%20online-harness.dyu.sh-c2481d"></a>
+  <a href="https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational"><img alt="Mentioned in Awesome" src="https://img.shields.io/badge/mentioned%20in-awesome-fc60a8?logo=awesomelists"></a>
+</p>
 
-> A deep-dive learning archive on Harness Engineering — from concept to practice
+[![Harness Engineering Study Guide · A sailboat on the horizon. Open the Chinese archive.](.vitepress/theme/sail.webp)](https://harness.dyu.sh)
 
-**Seven tests passed. How many lines are in the file?** I asked Ralph and Claude Code to build a word counter. Remove the final newline from a two-line sample and the original counts one line. A second implementation counts two. Both pass all seven tests reconstructed from the experiment log.
+<p align="center">
+  <a href="concepts/00-overview.md">Concepts</a>&ensp;&nbsp;<a href="practice/01-ralph-demo/README.md">Ralph</a>&ensp;&nbsp;<a href="references/articles.md">Index</a>&ensp;&nbsp;<a href="https://harness.dyu.sh/works/translations">Translations</a>
+</p>
 
-[Write the eighth test in 30 seconds](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab) to decide what counts as a line, or [follow Ralph through four iterations](practice/01-ralph-demo/README.md). Both links are in Chinese.
+**Harness engineering** means setting up a project so an AI coding agent can find the rules and check its own work. You spell out what counts as done and give the agent tools to catch and fix mistakes.
 
-**This archive is itself a worked example of harness engineering**: every directory has an `AGENTS.md` as its map, and the C1–C15 mechanical checks in [`scripts/check-consistency.sh`](scripts/check-consistency.sh) are enforced by a pre-commit hook and CI (`consistency / check`).
+I started [this archive](https://harness.dyu.sh) after reading [how OpenAI built software with Codex](https://openai.com/index/harness-engineering/). My notes, translations, and interactive experiments are in Chinese. I use [`AGENTS.md`](AGENTS.md) to show agents where to look and [CI](.github/workflows/consistency.yml) to check what they change.
 
-Listed in [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational) under Tutorials & Educational — [maintainer's note](https://github.com/ai-boost/awesome-harness-engineering/pull/460#issuecomment-7096382171): "The translations archive plus the repo's own AGENTS.md/CI consistency checks make it a solid worked example for the section."
-
-[![Harness Engineering — humans steer, agents execute (intro deck cover, 2026-11 snapshot)](works/harness-engineering-intro-deck/cover.jpg)](works/harness-engineering-intro-deck/)
-
-<p align="center"><sub>Cover from the repo's own <a href="works/harness-engineering-intro-deck/">intro deck + poster</a> — generated with the open-kimi-ppt skill; editable PPTD sources live in this repo</sub></p>
-
-## Introduction
-
-This is an evolving learning project. **Harness Engineering** is an engineering paradigm proposed by OpenAI in February 2026: engineers stop writing code and instead design environments, clarify intent, and build feedback loops so AI agents can work reliably.
+## § 01　In One Sentence
 
 > **Humans steer. Agents execute.**
-
-This repository documents the full learning journey — from reading the original article, breaking down concepts, forming independent thoughts, hands-on experiments, to producing shareable work. We hope it helps others exploring AI-native engineering.
-
-Source: [OpenAI — Harness Engineering: Harnessing Codex in an Agent-First World](https://openai.com/zh-Hans-CN/index/harness-engineering/)
-
-> **Note:** The insights shared here are not universally applicable. Please adapt them to your own context.
-
-## ⚡ In One Sentence
-
-```
-Traditional:          Humans write code → Machines run code
-Harness Engineering:  Humans design constraints → Agents write code → Machines run code
-```
-
-The core shift: **an engineer's output moves from code to constraint systems** — AGENTS.md, architecture rules, custom linters, and feedback loops.
 
 For example, if a translation links to a local image, [C10](scripts/check-consistency.sh#L357-L421) checks that the file is in the repo.
 
@@ -62,69 +45,130 @@ For example, if a translation links to a local image, [C10](scripts/check-consis
 
 [Try the demo (Chinese) →](https://harness.dyu.sh/concepts/00-overview#c10) · [Still image](assets/readme/c10-en-light.png)
 
-## 🧭 Six Core Concepts
+**What if the draft says there were no figures?** [One translation listed zero even though the original had four](https://github.com/deusyu/harness-engineering/commit/90208d60687e47eb350606a584837e4cce7ab403). It passed. C10 checks the files in the repo and never sees the original.
+
+I added a rule to the [translation guide](works/AGENTS.md). If you report zero figures, write down when and how you checked. [C13](scripts/check-consistency.sh#L502-L537) looks for a dated note. A reviewer still has to verify the count.
+
+### Seven tests passed. How many lines are in the file?
+
+I used [Ralph Orchestrator with Claude Code](practice/01-ralph-demo/README.md) to build a command-line word counter. In [my prompt](practice/01-ralph-demo/PROMPT.md), I asked it to count lines. I never said whether the last line counts if it doesn't end in a newline.
+
+Try `hello world\nsecond line`. The original [`wc.py`](practice/01-ralph-demo/wc.py) counts newline characters, so it reports **one line**. Count the text after the newline too and you get **two**.
+
+Both versions pass [all seven tests reconstructed from the experiment log](practice/01-ralph-demo/test_wc.py).
+
+1. Pick the answer you want and [take 30 seconds to write the eighth test](https://harness.dyu.sh/thinking/evaluation-elephant-in-the-room#evaluation-lab).
+2. [Hand the task to a new agent](https://harness.dyu.sh/concepts/01-repo-as-source-of-truth#handoff-lab). Can it find your rule through `AGENTS.md`?
+
+## § 02　Six Core Concepts
+
+An [agent harness](concepts/06-harness-definition.md) gives a model tools, memory, and an execution loop. Harness engineering also covers how a team defines the task and checks the result. [Stanford's CS329Z lectures and assignments](thinking/cs329z-two-layers-of-harness.md) make the distinction clear. The lectures teach you to build an agent. The assignment repo shows how to check its work.
+
+These are the six ideas I took away from OpenAI's experiment.
 
 <details>
-<summary><b>1. Repo as System of Record</b> — If it's not in the repo, it doesn't exist for the agent</summary>
+<summary><b>01&ensp; Repo as System of Record</b></summary>
 
-Slack threads, Google Docs, knowledge in people's heads = invisible to the agent. All decisions, specs, and plans must be committed as versioned artifacts.
+**Can the agent find the decision you made last week?**
 
-→ See [concepts/01-repo-as-source-of-truth.md](concepts/01-repo-as-source-of-truth.md)
+An agent working from a checkout can't see a decision buried in Slack, in a Google Doc, or in someone's head. Commit decisions, specs, and plans alongside the code so the agent can read them and trace what changed.
+
+[Read the concept note →](concepts/01-repo-as-source-of-truth.md)
+
 </details>
 
 <details>
-<summary><b>2. Map, Not Manual</b> — AGENTS.md is a table of contents, not an encyclopedia</summary>
+<summary><b>02&ensp; Map, Not Manual</b></summary>
 
-A ~100-line entry file pointing to deeper docs. Progressive disclosure: the agent starts from a small, stable entry point and is guided where to look next. Three ways a giant instruction file fails: crowds out context, impossible to maintain, can't be mechanically verified.
+**Use `AGENTS.md` as a table of contents.**
 
-→ See [concepts/00-overview.md](concepts/00-overview.md)
+OpenAI's team kept the file to about 100 lines. An agent can follow the links as it needs them. Packing every rule into one file eats up the context window and makes the instructions hard to maintain or check automatically.
+
+[Read the concept note →](concepts/00-overview.md)
+
 </details>
 
 <details>
-<summary><b>3. Mechanical Enforcement</b> — Docs rot; lint rules don't</summary>
+<summary><b>03&ensp; Mechanical Enforcement</b></summary>
 
-Custom linters + structural tests = invariant guardians. Lint error messages embed fix instructions so agents can self-correct. Enforce boundaries centrally, allow autonomy locally.
+**Tell the agent how to fix the error.**
 
-→ See [concepts/02-mechanical-enforcement.md](concepts/02-mechanical-enforcement.md)
+Use custom linters and structural tests to enforce project-wide rules. A lint message that explains how to fix a violation lets the agent try again without waiting for a reviewer. The agent still chooses how to implement the change.
+
+[Read the concept note →](concepts/02-mechanical-enforcement.md)
+
 </details>
 
 <details>
-<summary><b>4. Agent Readability</b> — Optimize for the agent's ability to reason</summary>
+<summary><b>04&ensp; Agent Readability</b></summary>
 
-Prefer "boring" technologies (stable APIs, well-represented in training data). Sometimes re-implementing a focused subset is cheaper than wrapping opaque upstream behavior. Make the app launchable per git worktree.
+**Can the agent work out what the code does?**
 
-→ See [concepts/04-agent-readability.md](concepts/04-agent-readability.md)
+"Boring" tools have an advantage here. Their APIs tend to be stable, with plenty of examples in the model's training data. If a dependency is hard to reason about, writing the one function you need can cost less than wrapping it. Let the agent run a separate copy of the app in each Git worktree.
+
+[Read the concept note →](concepts/04-agent-readability.md)
+
 </details>
 
 <details>
-<summary><b>5. Throughput Changes Merge Philosophy</b> — Correction is cheap; waiting is expensive</summary>
+<summary><b>05&ensp; Throughput Changes Merge Philosophy</b></summary>
 
-Short PR lifecycles. Flaky tests resolved by re-runs rather than blocking indefinitely. In a system where agent throughput far exceeds human attention, this is usually the right call.
+**When does waiting cost more than a fix?**
 
-→ See [concepts/05-throughput-changes-merge.md](concepts/05-throughput-changes-merge.md)
+Codex could open PRs faster than people could review them. OpenAI's team kept PRs short-lived and reran flaky tests later. On that project, fixing a mistake often cost less than holding up a merge.
+
+[Read the concept note →](concepts/05-throughput-changes-merge.md)
+
 </details>
 
 <details>
-<summary><b>6. Entropy Management = Garbage Collection</b> — Tech debt is a high-interest loan</summary>
+<summary><b>06&ensp; Entropy Management = Garbage Collection</b></summary>
 
-Agents reproduce existing patterns in the repo — including bad ones. Codify "golden rules" into the repo. Run periodic background tasks to scan for drift, update quality scores, and open targeted refactoring PRs.
+**Agents copy the bad examples, too.**
 
-→ See [concepts/03-entropy-and-garbage-collection.md](concepts/03-entropy-and-garbage-collection.md)
+Each time an agent copies a shortcut, the cleanup gets a little bigger. OpenAI's team wrote its "golden rules" into the repo and scheduled background tasks to find violations, update quality scores, and open small PRs for the fixes.
+
+[Read the concept note →](concepts/03-entropy-and-garbage-collection.md)
+
 </details>
 
-## 🔑 Key Data Points
+### OpenAI’s Codex Experiment in Numbers
 
-| Metric | Data |
+In [OpenAI's write-up](https://openai.com/index/harness-engineering/) (February 11, 2026), Ryan Lopopolo describes what happened when his team had Codex write every line of code. The numbers below are for that project alone. The team estimated how long the same work would have taken by hand.
+
+| Metric | OpenAI's Codex experiment |
 |--------|------|
-| Team size | 3 → 7 engineers |
+| Team size | 3 engineers initially, 7 by the time of publication |
 | Time span | 5 months |
-| Codebase | ~1 million lines |
-| PRs merged | ~1,500 |
-| PRs per engineer per day | 3.5 (still growing after scaling) |
-| Single run duration | 6+ hours (often during human sleep) |
-| Efficiency estimate | ~1/10 of manual coding time |
+| Repository size | About 1 million lines across the application, infrastructure, tools, and documentation |
+| PRs opened and merged | About 1,500 |
+| PRs per engineer per day | 3.5 on average, with throughput rising as the team grew |
+| Single run | The team often saw Codex spend more than 6 hours on one task |
+| Development time | The team estimated about 1/10 of the time needed to write the code by hand |
 
-## 📂 Repository Structure
+## § 03　Learning Path
+
+1. **Understand core concepts**<br>
+   My 8 [concept notes](concepts/00-overview.md) cover OpenAI's experiment, control theory, and [the spec as a product](concepts/07-spec-as-product.md).
+
+2. **Form your own opinions**<br>
+   I've written 12 essays so far, including one on [which ideas are worth borrowing if you work alone](thinking/harness-for-solo-developers.md).
+
+3. **Try a small project**<br>
+   [Ralph built the word counter in four iterations](practice/01-ralph-demo/README.md). My run took 321 seconds and cost $0.31.
+
+4. **Record what went wrong**<br>
+   My first [translation retrospective](feedback/2026-04-14-translation-as-harness.md) includes an experiment. [Can a translation use the right terms and still get the meaning wrong?](https://harness.dyu.sh/feedback/2026-04-14-translation-as-harness#glossary-lab)
+
+5. **Share the work**<br>
+   The archive includes 42 professional translations, [my own synthesis](works/harness-engineering-chinese-interpretation.md), and two Chinese articles by other authors.
+
+[Intro deck and poster](works/harness-engineering-intro-deck/) · [November 2026 cover](works/harness-engineering-intro-deck/cover.jpg) · Editable PPTD sources included
+
+<details>
+<summary><b>Repository Structure</b></summary>
+
+The root [`AGENTS.md`](AGENTS.md) tells agents where to find the rules for each directory. An agent working on a translation would read [`works/AGENTS.md`](works/AGENTS.md) next.
 
 ```
 harness-engineering/
@@ -151,202 +195,193 @@ harness-engineering/
 └── references/            # External resource index (85 articles with deep summaries)
 ```
 
-Each subdirectory has its own `AGENTS.md` explaining its purpose and conventions — a direct practice of the "progressive disclosure" principle from the original article.
+</details>
 
-## 🚀 Learning Path
+## § 04　Research Library
 
-- [x] **Phase 1: Understand core concepts** — 8 concept notes covering OpenAI's six concepts + Fowler's control-theory extension + Symphony's spec-as-product
-- [x] **Phase 2: Form your own opinions** — 12 independent analyses (ongoing)
-- [x] **Phase 3: Pick a small project to practice** — Ralph Demo completed (321s, $0.31)
-- [x] **Phase 4: Record feedback & iterations** — 1 article (ongoing)
-- [x] **Phase 5: Produce shareable work** — 42 professional translations + 1 original synthesis + 2 external Chinese captures
+I grouped the 85 articles in the [index](references/articles.md) into three tracks. The two pieces under Extended Reading are separate. Each numbered entry has its own link and a short summary, along with the author, date, and source.
 
-## 📚 Research Library
+| Track | Articles and starting points |
+|:---|:---|
+| AI-Era Harness Engineering | 81 articles · [The Codex agent loop](references/articles.md#article-39), [the origins of Ralph](references/articles.md#article-28), [LangChain's agent evaluation checklist](references/articles.md#article-10) |
+| Cloud-Native Harness.io | 2 articles · The CI/CD platform's [architecture](references/articles.md#article-76) and [pipeline for RAG applications](references/articles.md#article-77) |
+| Efficiency Paradox & Capability Evolution | 2 articles · [Why faster coding may not speed up delivery](references/articles.md#article-78) and [METR's revised study design](references/articles.md#article-79) |
+| Extended Reading | 2 articles · [Context engineering and human–agent collaboration](references/AGENTS.md#延伸阅读) |
 
-85 articles across three knowledge tracks + 2 extended readings:
+If you're citing an article, follow its link to the original in the [online index](https://harness.dyu.sh/references/articles). The [plain-text directory](https://harness.dyu.sh/llms.txt) links directly to the Markdown files and interactive experiments.
 
-| Track | Coverage | Perspectives |
-|-------|----------|-------------|
-| AI-Era Harness Engineering | 81 articles | OpenAI → Fowler → Anthropic → LangChain → Stanford → Claude Code reverse engineering & source leak → Subagent runtime → Sensors/SPDD/ADLC → Out-of-scope, safety auditing & quality postmortems → Evaluation trilogy → Dynamic workflows → Origins (Ralph / Hashimoto) & discipline synthesis → Codex harness anatomy → Loop Engineering trilogy → Self-evolving harnesses & RSI → Formal verification → Multi-agent scaling (Cursor / C compiler) → Official containment & evals methodology → Behavior maps / DSLs / local models / outer-loop accountability → industrial-scale mechanical porting (Bun) & harness-model co-evolution (HarnessX) → long-running harness foundations & eval-environment confounders (Anthropic backfill) → harness operations metrics & reward hacking (Cursor backfill) → tool schemas are not neutral → the software-factory debate (Dex Horthy / Osmani) → agent-swarm cost economics → deleting 80% of the system prompt → a code-review-sensor benchmark (ReviewBench) → empirical refutation of TDD-as-process (Böckeler) → practical loop engineering (Osmani) → an org-scale adoption snapshot (Zalando) → open neutral harnesses & white-box compaction (Pi duo) → frozen-artifact cross-model transfer (StarHarness) → process adherence (AdhereBench) → resource costs (MiniMax Code) → downstream maintenance (SpaghettiCodeBench) → async safety (vHarness) → trajectory evaluation and CLI design (LangChain) |
-| Cloud-Native Harness.io | 2 articles | CI/CD platform architecture (same name, different meaning) |
-| Efficiency Paradox & Capability Evolution | 2 articles | YDD systematic teardown + METR follow-up (measurement-methodology crisis) |
-| Extended Reading | 2 articles | Context Engineering, Human-Agent collaboration |
+### Translations
 
-See [references/articles.md](references/articles.md) — each article includes core thesis, key data, and cross-article connections.
-
-## 📖 Translations
+You can [browse the Chinese translations by source](https://harness.dyu.sh/works/translations), including Anthropic, martinfowler.com, and LangChain. Each translation names the author and links to the original article or paper.
 
 <details>
-<summary><b>42 Chinese translations of key articles</b> (click to expand)</summary>
+<summary><b>42 Chinese translations of key articles</b></summary>
 
-| Translation | Original Author | Source |
-|-------------|----------------|--------|
-| ⭐ [Eight Years of Wanting](works/maganti-eight-years-building-ai-translation.md) | Lalit Maganti | Personal blog |
-| [MiniMax Code: Harness Engineering for Agent Efficiency](works/arxiv-minimax-code-translation.md) | MiniMax Code Team | arXiv |
-| [Solving Tasks or Building Spaghetti Repositories? SpaghettiCodeBench: Benchmarking Repository Maintainability Beyond Task Completion](works/arxiv-spaghetticodebench-translation.md) | Qiliang Liang et al. | arXiv |
-| [Evaluating code review agents with ReviewBench](works/langchain-reviewbench-translation.md) | Nick Hollon | LangChain |
-| [TDD inside the agent loop - theater or actual value?](works/fowler-tdd-in-agent-loop-translation.md) | Birgitta Böckeler | martinfowler.com |
-| [Practical Loop Engineering](works/osmani-practical-loop-engineering-translation.md) | Addy Osmani | AddyOsmani.com |
-| [Agentic Engineering at Zalando: A Snapshot](works/zalando-agentic-engineering-translation.md) | Bartosz Ocytko | Zalando Engineering |
-| [What Is a Harness?](works/pi-what-is-a-harness-translation.md) | Earendil / Pi team | earendil.com |
-| [How Compaction Works in Pi](works/pi-compaction-translation.md) | Earendil / Pi team | earendil.com |
-| [StarHarness: Evolving Harnesses with Stratified Search](works/arxiv-starharness-translation.md) | ServiceNow / Mila et al. | arXiv |
-| [The New Rules of Context Engineering for Claude 5](works/anthropic-context-engineering-claude5-translation.md) | Thariq Shihipar | Anthropic / Claude |
-| [Better Models: Worse Tools](works/ronacher-better-models-worse-tools-translation.md) | Armin Ronacher | Personal blog |
-| [Rewriting Bun in Rust](works/bun-in-rust-translation.md) | Jarred Sumner | Bun Blog |
-| [Building a C Compiler with a Team of Parallel Claudes](works/anthropic-c-compiler-translation.md) | Nicholas Carlini | Anthropic |
-| [Scaling Long-Running Autonomous Coding](works/cursor-scaling-agents-translation.md) | Wilson Lin | Cursor |
-| [How We Contain Claude Across Products](works/anthropic-how-we-contain-translation.md) | Max McGuinness et al. | Anthropic |
-| [Harness Engineering for Self-Improvement](works/weng-harness-self-improvement-translation.md) | Lilian Weng | Lil'Log |
-| [Loop Engineering](works/osmani-loop-engineering-translation.md) | Addy Osmani | Personal blog |
-| [The Coming Loop](works/ronacher-coming-loop-translation.md) | Armin Ronacher | Personal blog |
-| [A Harness for Every Task: Dynamic Workflows](works/anthropic-dynamic-workflows-translation.md) | Thariq Shihipar et al. | Anthropic / Claude |
-| [METR: Changing Our Productivity Experiment Design](works/metr-uplift-update-translation.md) | Joel Becker et al. | METR |
-| [Inside the Scaffold](works/inside-the-scaffold-paper-translation.md) | Benjamin Rombaut | Huawei / arXiv |
-| [Meta-Harness](works/meta-harness-paper-translation.md) | Yoonho Lee et al. | Stanford / arXiv |
-| [Harness Engineering (full)](works/fowler-harness-engineering-full-translation.md) | Birgitta Böckeler | Martin Fowler |
-| [Harness Engineering (memo)](works/fowler-harness-engineering-memo-translation.md) | Birgitta Böckeler | Martin Fowler |
-| [Encoding Team Standards](works/fowler-encoding-team-standards-translation.md) | Rahul Garg | Martin Fowler |
-| [Feedback Flywheel](works/fowler-feedback-flywheel-translation.md) | Rahul Garg | Martin Fowler |
-| [Scaling Managed Agents](works/anthropic-managed-agents-translation.md) | Lance Martin et al. | Anthropic |
-| [Agent Evaluation Checklist](works/langchain-agent-evaluation-checklist-translation.md) | Victor Moreira | LangChain |
-| [Agent-driven Development](works/github-agent-driven-development-translation.md) | Tyler McGoffin | GitHub |
-| [Continual Learning](works/langchain-continual-learning-translation.md) | Harrison Chase | LangChain |
-| [Codex Orchestration Spec: Symphony](works/openai-codex-symphony-translation.md) | Kotliarskyi et al. | OpenAI |
-| [Claude Code Architecture (Reverse Engineered)](works/claude-code-architecture-reverse-translation.md) | Vikash Rungta | Substack |
-| [Maintainability Sensors for Coding Agents](works/fowler-sensors-translation.md) | Birgitta Böckeler | Martin Fowler |
-| [Structured-Prompt-Driven Development (SPDD)](works/fowler-spdd-translation.md) | Wei Zhang et al. | Martin Fowler |
-| [The Agent Development Lifecycle (ADLC)](works/langchain-adlc-translation.md) | Harrison Chase | LangChain |
-| [Interpreters in Deep Agents](works/deep-agents-interpreter-translation.md) | Hunter Lovell | LangChain |
-| [Claude Code Quality Postmortem](works/anthropic-postmortem-translation.md) | Anthropic Eng | Anthropic |
-| [Agentic Harness Engineering (paper)](works/arxiv-agentic-harness-engineering-translation.md) | Jiahang Lin et al. | Fudan / arXiv |
-| [Overeager Coding Agents (paper)](works/arxiv-overeager-coding-agents-translation.md) | Yubin Qu et al. | arXiv |
-| [How I Use AI to Code](works/chris-ai-code-translation.md) | Chris Parsons | Personal blog |
-| [How We Built LangSmith Engine](works/langsmith-engine-translation.md) | Palash Shah | LangChain |
+| Translation | Author and source |
+|:---|:---|
+| ⭐ [Eight Years of Wanting](works/maganti-eight-years-building-ai-translation.md) | Lalit Maganti<br><sub>Personal blog</sub> |
+| [MiniMax Code: Harness Engineering for Agent Efficiency](works/arxiv-minimax-code-translation.md) | MiniMax Code Team<br><sub>arXiv</sub> |
+| [Solving Tasks or Building Spaghetti Repositories? Spaghetti<wbr>CodeBench: Benchmarking Repository Maintainability Beyond Task Completion](works/arxiv-spaghetticodebench-translation.md) | Qiliang Liang et al.<br><sub>arXiv</sub> |
+| [Evaluating code review agents with ReviewBench](works/langchain-reviewbench-translation.md) | Nick Hollon<br><sub>LangChain</sub> |
+| [TDD inside the agent loop - theater or actual value?](works/fowler-tdd-in-agent-loop-translation.md) | Birgitta Böckeler<br><sub>martinfowler.<wbr>com</sub> |
+| [Practical Loop Engineering](works/osmani-practical-loop-engineering-translation.md) | Addy Osmani<br><sub>AddyOsmani.<wbr>com</sub> |
+| [Agentic Engineering at Zalando: A Snapshot](works/zalando-agentic-engineering-translation.md) | Bartosz Ocytko<br><sub>Zalando Engineering</sub> |
+| [What Is a Harness?](works/pi-what-is-a-harness-translation.md) | Earendil / Pi team<br><sub>earendil.com</sub> |
+| [How Compaction Works in Pi](works/pi-compaction-translation.md) | Earendil / Pi team<br><sub>earendil.com</sub> |
+| [StarHarness: Evolving Harnesses with Stratified Search](works/arxiv-starharness-translation.md) | ServiceNow / Mila et al.<br><sub>arXiv</sub> |
+| [The New Rules of Context Engineering for Claude 5](works/anthropic-context-engineering-claude5-translation.md) | Thariq Shihipar<br><sub>Anthropic / Claude</sub> |
+| [Better Models: Worse Tools](works/ronacher-better-models-worse-tools-translation.md) | Armin Ronacher<br><sub>Personal blog</sub> |
+| [Rewriting Bun in Rust](works/bun-in-rust-translation.md) | Jarred Sumner<br><sub>Bun Blog</sub> |
+| [Building a C Compiler with a Team of Parallel Claudes](works/anthropic-c-compiler-translation.md) | Nicholas Carlini<br><sub>Anthropic</sub> |
+| [Scaling Long-Running Autonomous Coding](works/cursor-scaling-agents-translation.md) | Wilson Lin<br><sub>Cursor</sub> |
+| [How We Contain Claude Across Products](works/anthropic-how-we-contain-translation.md) | Max McGuinness et al.<br><sub>Anthropic</sub> |
+| [Harness Engineering for Self-Improvement](works/weng-harness-self-improvement-translation.md) | Lilian Weng<br><sub>Lil'Log</sub> |
+| [Loop Engineering](works/osmani-loop-engineering-translation.md) | Addy Osmani<br><sub>Personal blog</sub> |
+| [The Coming Loop](works/ronacher-coming-loop-translation.md) | Armin Ronacher<br><sub>Personal blog</sub> |
+| [A Harness for Every Task: Dynamic Workflows](works/anthropic-dynamic-workflows-translation.md) | Thariq Shihipar et al.<br><sub>Anthropic / Claude</sub> |
+| [METR: Changing Our Productivity Experiment Design](works/metr-uplift-update-translation.md) | Joel Becker et al.<br><sub>METR</sub> |
+| [Inside the Scaffold](works/inside-the-scaffold-paper-translation.md) | Benjamin Rombaut<br><sub>Huawei / arXiv</sub> |
+| [Meta-Harness](works/meta-harness-paper-translation.md) | Yoonho Lee et al.<br><sub>Stanford / arXiv</sub> |
+| [Harness Engineering (full)](works/fowler-harness-engineering-full-translation.md) | Birgitta Böckeler<br><sub>Martin Fowler</sub> |
+| [Harness Engineering (memo)](works/fowler-harness-engineering-memo-translation.md) | Birgitta Böckeler<br><sub>Martin Fowler</sub> |
+| [Encoding Team Standards](works/fowler-encoding-team-standards-translation.md) | Rahul Garg<br><sub>Martin Fowler</sub> |
+| [Feedback Flywheel](works/fowler-feedback-flywheel-translation.md) | Rahul Garg<br><sub>Martin Fowler</sub> |
+| [Scaling Managed Agents](works/anthropic-managed-agents-translation.md) | Lance Martin et al.<br><sub>Anthropic</sub> |
+| [Agent Evaluation Checklist](works/langchain-agent-evaluation-checklist-translation.md) | Victor Moreira<br><sub>LangChain</sub> |
+| [Agent-driven Development](works/github-agent-driven-development-translation.md) | Tyler McGoffin<br><sub>GitHub</sub> |
+| [Continual Learning](works/langchain-continual-learning-translation.md) | Harrison Chase<br><sub>LangChain</sub> |
+| [Codex Orchestration Spec: Symphony](works/openai-codex-symphony-translation.md) | Kotliarskyi et al.<br><sub>OpenAI</sub> |
+| [Claude Code Architecture (Reverse Engineered)](works/claude-code-architecture-reverse-translation.md) | Vikash Rungta<br><sub>Substack</sub> |
+| [Maintainability Sensors for Coding Agents](works/fowler-sensors-translation.md) | Birgitta Böckeler<br><sub>Martin Fowler</sub> |
+| [Structured-Prompt-Driven Development (SPDD)](works/fowler-spdd-translation.md) | Wei Zhang et al.<br><sub>Martin Fowler</sub> |
+| [The Agent Development Lifecycle (ADLC)](works/langchain-adlc-translation.md) | Harrison Chase<br><sub>LangChain</sub> |
+| [Interpreters in Deep Agents](works/deep-agents-interpreter-translation.md) | Hunter Lovell<br><sub>LangChain</sub> |
+| [Claude Code Quality Postmortem](works/anthropic-postmortem-translation.md) | Anthropic Eng<br><sub>Anthropic</sub> |
+| [Agentic Harness Engineering (paper)](works/arxiv-agentic-harness-engineering-translation.md) | Jiahang Lin et al.<br><sub>Fudan / arXiv</sub> |
+| [Overeager Coding Agents (paper)](works/arxiv-overeager-coding-agents-translation.md) | Yubin Qu et al.<br><sub>arXiv</sub> |
+| [How I Use AI to Code](works/chris-ai-code-translation.md) | Chris Parsons<br><sub>Personal blog</sub> |
+| [How We Built LangSmith Engine](works/langsmith-engine-translation.md) | Palash Shah<br><sub>LangChain</sub> |
 
 </details>
 
-## 🔗 Related Projects & Resources
+## § 05　Related Projects & Resources
 
-### Same Series
+**Same series**　I also work on [translate-book](https://github.com/deusyu/translate-book), a project for creating Chinese reading guides. See [translate.dyu.sh](https://translate.dyu.sh/).
 
-- [translate-book](https://github.com/deusyu/translate-book) (project page: [translate.dyu.sh](https://translate.dyu.sh/)) — a Chinese reading-guide project by the same author
+**Source material**　Ryan Lopopolo, *Harness engineering: leveraging Codex in an agent-first world* ([OpenAI original](https://openai.com/index/harness-engineering/) · [Chinese edition](https://openai.com/zh-Hans-CN/index/harness-engineering/))
 
-### Source Material
+### Ralph in Practice
 
-| Resource | Description |
-|----------|-------------|
-| [OpenAI Original Article](https://openai.com/zh-Hans-CN/index/harness-engineering/) | The full Harness Engineering exposition |
+On each pass through [Geoffrey Huntley's Ralph loop](references/articles.md#article-28), the agent reads the task, edits the code, and checks the result. I used Ralph Orchestrator for the word counter.
 
-### Ralph Series — Harness Engineering in Practice
+| Project | How the loop works |
+|---------|-------------|
+| [snarktank/ralph](https://github.com/snarktank/ralph) | A Bash script starts the agent with fresh context on each pass through the product requirements. |
+| [ralph-orchestrator](https://mikeyobrien.github.io/ralph-orchestrator/) | Events tell the orchestrator which role takes over next. In my run, the planner, builder, critic, and finalizer each took a turn. |
+| [bmad-ralph](https://github.com/qianxiaofeng/bmad-ralph) | Combines BMAD with Ralph, runs Claude Code in parallel worktrees, and tracks state in SQLite. |
 
-The "Ralph Wiggum Loop" is the core implementation pattern of Harness Engineering: agents work autonomously in a loop until the task is complete.
-
-| Project | Stars | Description |
-|---------|-------|-------------|
-| [snarktank/ralph](https://github.com/snarktank/ralph) | 13.6k | Original Ralph: bash script that repeatedly spawns AI with fresh context until all PRD items pass. 6 core tenets |
-| [ralph-orchestrator](https://mikeyobrien.github.io/ralph-orchestrator/) | 2.3k | Rust evolution: Hat-based personas + event-driven coordination + multi-backend (Claude/Kiro/Gemini/Codex) + backpressure gates + persistent memory |
-| [bmad-ralph](https://github.com/qianxiaofeng/bmad-ralph) | 2 | BMAD method + Ralph: parallel Claude Code worktrees + three-layer self-healing (retry → restart → diagnose) + SQLite state machine |
-
-### Ralph Tenets ↔ Harness Engineering Mapping
+<details>
+<summary><b>Ralph Tenets and Harness Engineering</b></summary>
 
 | Ralph Tenet | Harness Engineering Concept |
 |-------------|----------------------------|
-| Fresh Context Is Reliability | Agent Readability — re-read everything each iteration |
-| Backpressure Over Prescription | Mechanical Enforcement — don't prescribe how; gate bad output |
-| The Plan Is Disposable | Entropy Management — regeneration costs one planning loop |
-| Disk Is State, Git Is Memory | Repo as System of Record — files are the handoff mechanism |
-| Steer With Signals, Not Scripts | Humans Steer — add signs, not scripts |
-| Let Ralph Ralph | Agents Execute — sit on the loop, not in it |
+| Fresh Context Is Reliability | Agent readability. The agent rereads the files on each pass. |
+| Backpressure Over Prescription | Mechanical enforcement. Checks reject bad results and leave the agent free to choose the fix. |
+| The Plan Is Disposable | Entropy management. The agent can write a new plan in one planning pass. |
+| Disk Is State, Git Is Memory | Repo as system of record. Each run leaves files for the next one. |
+| Steer With Signals, Not Scripts | Humans steer. Give the agent feedback it can act on. |
+| Let Ralph Ralph | Agents execute. You can watch the loop without stepping in on every pass. |
 
-### Community & Extended
+</details>
 
-| Resource | Description |
-|----------|-------------|
-| [vibe-coding-cn](https://github.com/tukuaiai/vibe-coding-cn) | Chinese Vibe Coding community guide |
-| [Mitchell Hashimoto: Engineer the Harness](https://mitchellh.com/writing/my-ai-adoption-journey#step-5-engineer-the-harness) | Where "harness engineering" got its name (now indexed as article #29 in references/articles.md) |
-| [OrcaPromptVault](https://github.com/Continuum-AI-Corp/OrcaPromptVault) | Third-party archive maintained by Continuum AI, distinguishing local-proxy captures from inherited reported material. Some capture entries include reproduction commands, for comparing harness prompts and tool interfaces ([capture notes](https://github.com/Continuum-AI-Corp/OrcaPromptVault/blob/main/docs/CAPTURES.md), [source index](https://github.com/Continuum-AI-Corp/OrcaPromptVault/blob/main/docs/UPSTREAM.md)). |
+### Community & Further Reading
 
-## 🛠️ Development Notes
+- The [vibe-coding-cn archive entry](references/AGENTS.md#社区) points to a Chinese Vibe Coding community guide. The original repo link no longer works.
 
-The repo ships with a consistency checker, `scripts/check-consistency.sh`, guarding against count and fidelity drift across fifteen layers of checks:
+- In [Engineer the Harness](https://mitchellh.com/writing/my-ai-adoption-journey#step-5-engineer-the-harness), Mitchell Hashimoto describes how an agent's mistake can suggest a new rule or tool. See [entry 29](references/articles.md#article-29).
 
-- **C1-C2** — `references/articles.md` article count + its 4 downstream claim sites (README × 2 badges, `prompts/deep-research-tracker.md` header, `references/AGENTS.md` overview)
-- **C3** — actual `*.md` file counts in `concepts/` / `thinking/` / `feedback/` match the README "X 篇" claims
-- **C4** — `works/*-translation.md` file count matches every translation-count claim (badges, table summaries, Phase 5 mentions, AGENTS snapshot, table row counts)
-- **C5** — the README structure tree lists every single `concepts/*.md` file
-- **C6** — the "不计入 N 篇" exclusion note at the end of `references/articles.md` matches the C1 authority count
-- **C7** — per-track counts (Track 1/2/3) stay consistent across their 4 downstream claim sites (README research-library tables × 2, `references/AGENTS.md` track headings, `prompts/deep-research-tracker.md` track lines)
-- **C8** — local translation-pipeline guard: once `translate/<...>/sources/<slug>/source-full.md` is captured, the matching `01-analysis.md` may no longer claim "abstract-only / fetch full text later". `translate/` is gitignored, so this auto-SKIPs on CI and clean clones
-- **C9** — authored prose in `concepts/` / `thinking/` / `feedback/` must not restate library counts ("N articles / N translations") as live facts; historical mentions must carry a dated-snapshot qualifier, otherwise drop the number and link `references/articles.md`
-- **C10** — figure fidelity (purely local, zero network): every translation's frontmatter must declare `sourceFigureCount`, the body must embed at least that many images, and every local embed path must exist on disk (`null` = source unavailable / unaudited → SKIP)
-- **C11** — markdown table shape: in the checked files, every table row must carry the same cell count as its header
-- **C12** — every numbered entry in `references/articles.md` must carry the **作者：** and **日期：** fields
-- **C13** — zero-figure claims need an audit trail. C10 can only falsify OVER-claiming, so `sourceFigureCount: 0` is unfalsifiable locally — that hole shipped a false 0 on 2026-07-27 (the source had 4 body figures). Any translation claiming 0 must therefore also carry `sourceFigureAudit` containing a `YYYY-MM-DD` date, stating how the claim was verified
-- **C14** — The docs site builds its sidebar and homepage statistics from the filesystem via `.vitepress/sidebar.mjs`. Do not hardcode library counts in `index.md` or `.vitepress/`. `npm run docs:verify` checks that each primary page appears exactly once in the sidebar and rejects symlinks that could expose files outside the repository.
+- Continuum AI's [OrcaPromptVault](https://github.com/Continuum-AI-Corp/OrcaPromptVault) archives system prompts and tool interfaces. It distinguishes what the team captured through a local proxy from what others reported. Some [capture notes](https://github.com/Continuum-AI-Corp/OrcaPromptVault/blob/main/docs/CAPTURES.md) include commands you can rerun to compare harnesses. There's also a [source index](https://github.com/Continuum-AI-Corp/OrcaPromptVault/blob/main/docs/UPSTREAM.md).
+
+## § 06　The Repo as a Harness
+
+> This archive is where I try out the ideas I write about.
+>
+> When I have a batch of articles to review, [`curate-research`](.claude/skills/curate-research/SKILL.md) gives each agent one article and its draft translation. The agents review them in parallel. I read their recommendations and decide what to include. Then `scripts/check-consistency.sh` runs C1–C15 to catch problems like a stale article count or a missing figure.
+>
+> That's what I mean by [the spec as a product](concepts/07-spec-as-product.md). The review instructions live in the repo, ready for the next batch.
+
+[Awesome Harness Engineering](https://github.com/ai-boost/awesome-harness-engineering#tutorials--educational) lists this archive under Tutorials & Educational. The [maintainer](https://github.com/ai-boost/awesome-harness-engineering/pull/460#issuecomment-7096382171) singled out the translations and the way `AGENTS.md` and CI work together here.
+
+### Development Notes
+
+After editing either README, run `bash scripts/check-consistency.sh` from the repo root. The [script](scripts/check-consistency.sh) checks that the article and translation counts still match the files and that the Markdown tables line up.
+
+<details>
+<summary>What C1–C15 check</summary>
+
+- **C1–C2** check that the article numbers in `references/articles.md` run from 1 to N without gaps. The total must match both README badges, the header in `prompts/deep-research-tracker.md`, and the overview in `references/AGENTS.md`.
+- **C3** compares the Chinese README's counts with the Markdown files in `concepts/`, `thinking/`, and `feedback/`, excluding `AGENTS.md`.
+- **C4** counts `works/*-translation.md` files and compares the total with the badges, table summaries and rows, Phase 5 counts, and the snapshot in `AGENTS.md`.
+- **C5** checks that both README directory trees list all the concept notes.
+- **C6** checks that the number in the "不计入 N 篇" note at the end of `references/articles.md` matches the total from C1.
+- **C7** compares each track's article count with both README tables, the headings in `references/AGENTS.md`, and the figures in `prompts/deep-research-tracker.md`.
+- **C8** flags a draft `01-analysis.md` that says only the abstract is available when `translate/<...>/sources/<slug>/source-full.md` already exists. Git ignores `translate/`, so CI and fresh clones skip this check.
+- **C9** flags library counts in `concepts/`, `thinking/`, and `feedback/` unless the text makes clear when they applied. For current counts, link to `references/articles.md`.
+- **C10** requires `sourceFigureCount` in each translation's frontmatter. It checks that the translation embeds at least that many figures and that the local image files exist. It runs offline and skips translations marked `null` when the original was unavailable for review.
+- **C11** checks that each Markdown table row has as many cells as the header.
+- **C12** looks for **作者：** (author) and **日期：** (date) in every numbered entry in `references/articles.md`.
+- **C13** requires a `YYYY-MM-DD` date in `sourceFigureAudit` whenever a translation declares `sourceFigureCount: 0`. Reviewers check the method and conclusion against the original. See the [example in the translation guide](works/AGENTS.md#翻译).
+- **C14** rejects hardcoded library counts in `index.md` and `.vitepress/`. The site builds its sidebar and homepage statistics from the files on disk using `.vitepress/sidebar.mjs`. `npm run docs:verify` checks that each primary page appears exactly once in the sidebar and rejects symlinks that could expose files outside the repository.
   - `npm run docs:build` generates the static site. The homepage, its Markdown copy and `llms-full.txt` share recommendations, summaries and reading times.
   - The build renders a 1200 × 630 sailboat card for each published page. It wraps full titles using measured text widths and adds an introduction or the first sentence of the summary when space permits. Images in `.vitepress/dist/og/` use content hashes in their filenames. The homepage image remains available at `/og.png`. npm supplies the fonts, so rendering needs no font service.
-  - `npm run docs:verify:dist` also checks image URLs in Open Graph, X and existing structured data, plus dimensions, content hashes and alt text.
-  - `npm run docs:verify:dist` checks that the cover, article titles and reading controls render in static HTML. It checks homepage exports, one Markdown copy per page, working links and images in those copies, and the absence of symlinks and preview controls.
+  - `npm run docs:verify:dist` checks image URLs in Open Graph, X and existing structured data, along with dimensions, content hashes and alt text.
+  - The same command checks that the static HTML includes the cover, article titles and reading controls. It verifies the homepage exports and checks that each page has one Markdown copy with working links and images. It also rejects symlinks and leftover preview controls.
   - If the sailboat image fails to load, the homepage shows the rein illustration. `npm run docs:verify:rein` checks that labels clear the curve by at least 6 viewBox units, nodes sit on the curve, and labels neither overlap nor overflow the viewBox.
-- **C15** — Site styles use only the design tokens and breakpoints defined in [`DESIGN.md`](DESIGN.md). Hard-coded spacing, type sizes and corner radii fail the check; exceptions need a reason on the same line. `npm run docs:verify:design` opens the built site in Chrome, checks overflow, alignment, minimum type size, touch height and line length, and saves screenshots for review.
+- **C15** checks site styles against the design tokens and breakpoints in [`DESIGN.md`](DESIGN.md). If you hardcode spacing, type sizes or corner radii, explain why on the same line. `npm run docs:verify:design` opens the built site in Chrome, checks overflow, alignment, minimum type size, touch target height and line length, and saves screenshots for review.
 
-**Enable the pre-commit hook after first clone:**
+</details>
+
+**Enable the optional [pre-commit hook](.githooks/pre-commit)**
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-Once enabled, every commit touching the README, `AGENTS.md`, `references/articles.md`, `references/AGENTS.md`, `index.md`, `.vitepress/`, `DESIGN.md`, `scripts/check-consistency.sh`, the C15 checker and its baseline, or any `*.md` (nested included) under `concepts/` / `thinking/` / `feedback/` / `works/` / `practice/` / `tools/` / `prompts/` runs the checks automatically; staging a symlink at any path is rejected outright (the repo-wide C14 ban, judged on the staged state). Unrelated commits are left alone.
+The hook runs the checks when a commit touches a watched file, including the READMEs, content, translation images, site sources, and check scripts. It rejects staged symlinks anywhere in the repository.
 
-**Run manually:** `bash scripts/check-consistency.sh`
+[GitHub Actions](.github/workflows/consistency.yml) runs the same script on pull requests and pushes to `main`. The required `consistency / check` job runs independently of the local hook. See [`AGENTS.md`](AGENTS.md) for details.
 
-**CI backstop:** even without the local hook, GitHub Actions (`.github/workflows/consistency.yml`) runs the same script on every push / PR (no path filters, so the branch-protection required check always gets reported). The local hook is fast feedback during development; CI is the actual merge gate.
+## § 07　Contributing
 
-See the "机械化检查" section of the root `AGENTS.md` for details.
+I welcome contributions to any of these directories.
 
-## 🪞 The repo is its own harness (self-reference)
+- Explain a concept I missed in `concepts/`.
+- Share your take on an idea in `thinking/`.
+- Write up an experiment in `practice/`.
+- Recommend a source for `references/`.
 
-> This archive now curates itself.
->
-> Bringing in outside research no longer runs on vibes — it follows a pipeline frozen into a skill, [`curate-research`](.claude/skills/curate-research/SKILL.md): review is automated by parallel agents (the feedback loop), `scripts/check-consistency.sh` keeps counts and fidelity from drifting via C1–C15 (the mechanical rail), and whether something gets in is always a human gate (humans steer, agents execute).
->
-> So the constraints themselves became the product — exactly what [concepts/07-spec-as-product.md](concepts/07-spec-as-product.md) argues, except this time the subject is the repo itself.
+### Contact
 
-## 🤝 Contributing
+For corrections, additions, or reading suggestions, open an [issue](https://github.com/deusyu/harness-engineering/issues) or PR. You can also reach me directly.
 
-Contributions via Issues and PRs are welcome:
-- Add concept notes (`concepts/` has gaps to fill)
-- Share your independent thinking (`thinking/`)
-- Contribute practice cases (`practice/`)
-- Recommend related resources (`references/`)
+- X (Twitter)　[@0xdeusyu](https://x.com/0xdeusyu)
+- Telegram　[@DeusThink](https://t.me/DeusThink)
+- Telegram Group (Chinese)　[@talkdeusyu](https://t.me/talkdeusyu)
+- Telegram Channel (Chinese)　[@lovedesuyu](https://t.me/lovedesuyu)
+- Email　[rainman.deus@gmail.com](mailto:rainman.deus@gmail.com)
 
-## 📞 Contact
+I use the Telegram channel as a notebook while I work with AI. The group is where we discuss those notes and harness engineering.
 
-For corrections, additions, or resource suggestions, please open an [issue](https://github.com/deusyu/harness-engineering/issues) or PR as described above. For discussion or anything else, you can reach me here:
+### Support the Project
 
-| Channel | Link |
-|---------|------|
-| X (Twitter) | [@0xdeusyu](https://x.com/0xdeusyu) |
-| Telegram | [@DeusThink](https://t.me/DeusThink) |
-| Telegram Group (Chinese) | [@talkdeusyu](https://t.me/talkdeusyu) |
-| Telegram Channel (Chinese) | [@lovedesuyu](https://t.me/lovedesuyu) |
-| Email | [rainman.deus@gmail.com](mailto:rainman.deus@gmail.com) |
-
-The channel is my running log of thinking alongside AI; the group is its discussion space, and Harness Engineering discussion is welcome there too.
-
-## Star History
-
-If you find this project helpful, please consider giving it a Star ⭐!
-
-[![Star History Chart](https://api.star-history.com/svg?repos=deusyu/harness-engineering&type=Date)](https://star-history.com/#deusyu/harness-engineering&Date)
-
-## 💛 Sponsor
-
-If this learning archive has saved you time, consider [sponsoring my open-source work](https://github.com/sponsors/deusyu) — your support keeps it updated, free, and open.
+If the archive has saved you time, [sponsoring my open-source work](https://github.com/sponsors/deusyu) helps me keep it up to date, free, and open.
 
 [![Sponsor](https://img.shields.io/github/sponsors/deusyu?label=Sponsor&logo=github)](https://github.com/sponsors/deusyu)
 
-## 📄 License
+You can also star the repo on GitHub.
 
-MIT
+### Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=deusyu/harness-engineering&type=Date)](https://star-history.com/#deusyu/harness-engineering&Date)
+
+[MIT License](LICENSE)
