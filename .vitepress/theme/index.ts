@@ -71,6 +71,7 @@ export default {
   }),
   enhanceApp({ app }) {
     app.component('HomeArchive', HomeArchive)
+    app.component('C10Guard', defineAsyncComponent(() => import('./c10/C10Guard.vue')))
     app.component('CleanupLab', defineAsyncComponent(() => import('./CleanupLab.vue')))
     app.component('DelegationLab', defineAsyncComponent(() => import('./DelegationLab.vue')))
     app.component('EvaluationLab', defineAsyncComponent(() => import('./EvaluationLab.vue')))

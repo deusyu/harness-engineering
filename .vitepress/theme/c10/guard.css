@@ -1,0 +1,127 @@
+/* Part of the reading column. All ink, paper, spacing and type come from custom.css. */
+.c10-demo {
+  container: c10 / inline-size;
+  margin-top: var(--space-32);
+  padding-top: var(--space-16);
+  scroll-margin-top: calc(var(--vp-nav-height) + var(--space-48));
+  border-top: 1px solid var(--he-hairline);
+  color: var(--he-ink);
+  font: 400 var(--type-16)/1.7 var(--vp-font-family-base);
+  text-align: left;
+  min-width: 0;
+}
+
+/* Keep the article’s heading, paragraph and inline-code rules outside this example. */
+#c10 {
+  & * { box-sizing: border-box }
+  & :is(h3,h4,p,button,code,svg) { margin: 0; padding: 0; border: 0; background: none; color: inherit; letter-spacing: normal }
+  & code { font: inherit; font-family: var(--mono); white-space: nowrap }
+  & svg { display: block; flex: none }
+  & button {
+    font: inherit; cursor: pointer; min-height: var(--touch); min-width: var(--touch);
+    -webkit-tap-highlight-color: var(--he-rein-soft);
+    touch-action: manipulation; border-radius: var(--corner-small);
+  }
+  & button:focus-visible { outline: 2px solid var(--he-rein); outline-offset: 2px }
+  & [hidden] { display: none !important }
+  & .c10-access { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .c10-heading, & .c10-baseline, .c10-heading nav, .c10-article-header,
+  .c10-index, .c10-action, .c10-file, .c10-proof { display: flex; align-items: center }
+  .c10-heading { justify-content: space-between; flex-wrap: wrap; min-height: var(--touch); margin-bottom: var(--space-16) }
+  .c10-heading h3 { font: 600 var(--type-22)/1.5 var(--he-serif); letter-spacing: .01em; text-wrap: pretty }
+  .c10-heading h3 em { margin-right: var(--space-16); color: var(--he-rein); font: italic var(--type-17)/1.5 Georgia,serif }
+  .c10-heading nav { color: var(--quiet); font-size: var(--type-14); gap: var(--space-4) }
+  .c10-heading button { padding-inline: var(--space-6); display: grid; place-items: center }
+  .c10-heading button:is(:hover,[aria-current]) { color: var(--he-rein-strong); font-weight: 600 }
+  .c10-heading button[aria-current] { text-decoration: underline; text-underline-offset: .45em }
+  .c10-heading button[data-playing] path:first-child, .c10-heading button:not([data-playing]) path+path { display: none }
+  .c10-story {
+    position: relative; display: grid;
+    /* Reserve room for the longest status and keep the illustration stable across steps. */
+    grid-template-columns: minmax(0, 1fr) 13em;
+    gap: var(--space-48); align-items: stretch; touch-action: pan-y pinch-zoom;
+  }
+  .c10-paper { background: var(--tint); margin: 0; padding: var(--space-16) var(--space-20) var(--space-12) }
+  .c10-article-header { gap: var(--space-12); align-items: baseline }
+  .c10-article-header span { font-size: var(--type-12); color: var(--quiet); letter-spacing: .06em }
+  .c10-paper h4 { font: 600 var(--type-18)/1.45 var(--he-serif) }
+  .c10-paper p { margin: var(--space-4) 0 var(--space-12); font-size: var(--type-15); line-height: 1.6; color: var(--he-ink-2); text-wrap: pretty }
+  .c10-figure { position: relative; display: grid; place-items: center; min-width: 0 }
+  @container c10 (min-width: 560px) {
+    .c10-figure { width: 100%; aspect-ratio: 350 / 118; min-height: 102px }
+  }
+  .c10-figure > * { position: absolute; inset: 0; width: 100%; height: 100% }
+  .c10-empty {
+    display: grid; place-content: center; justify-items: center; gap: var(--space-8);
+    color: var(--he-ink-3); border: 1px dashed var(--he-hairline); background: var(--he-paper);
+  }
+  .c10-empty svg { width: 46px; height: 36px }
+  .c10-empty code { font: 500 var(--type-14)/1.3 var(--mono) }
+  .c10-figure .c10-loop { opacity: 0; overflow: visible }
+  .c10-alert-frame { opacity: 0; background: var(--he-rein-soft); border: 1px dashed var(--he-rein) }
+  .c10-caption { font: var(--caption)/1.5 var(--he-serif); text-align: center; color: var(--quiet); margin-top: var(--space-8) }
+  .c10-margin { display: grid; align-items: center; position: relative }
+  .c10-entry { min-width: 0; grid-area: 1/1; position: relative; display: grid; align-content: center; justify-items: start; gap: var(--space-8) }
+  .c10-entry:not(:first-child) { opacity: 0 }
+  .c10-entry[aria-hidden=true] { pointer-events: none }
+  .c10-index { gap: var(--space-8); font-size: var(--caption); letter-spacing: .06em; color: var(--he-rein) }
+  .c10-index i { font: italic var(--type-16)/1.5 Georgia,serif }
+  .c10-entry h4 { font: 600 var(--type-20)/1.5 var(--he-serif) }
+  .c10-entry p { font-size: var(--type-16); color: var(--he-ink-2); line-height: 1.7; text-wrap: pretty }
+  .c10-path strong { color: var(--he-rein-strong) }
+  .c10-entry code { font: 500 var(--type-15)/1.5 var(--mono) }
+  .c10-entry .c10-path { margin-top: calc(-1 * var(--space-4)) }
+  .c10-entry .c10-action, .c10-proof, .c10-file, .c10-file-source {
+    min-height: var(--touch); gap: var(--space-8); margin-top: var(--space-4);
+    font: 550 var(--type-15)/1.5 var(--vp-font-family-base); justify-content: center;
+    color: var(--he-rein-strong); white-space: nowrap;
+  }
+  .c10-entry .c10-action:hover { text-decoration: underline; text-underline-offset: .3em }
+  .c10-proof svg { color: var(--he-rein) }
+  .c10-leader { position: absolute; height: 1px; transform-origin: 0 50%; background: var(--he-rein); pointer-events: none; opacity: 0 }
+  .c10-leader::before { content: ''; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--he-rein) }
+  .c10-file, .c10-story .c10-pointer { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; z-index: 2 }
+  .c10-file { background: var(--he-ink); color: var(--he-paper); font: 500 var(--type-15)/1.2 var(--mono); margin: 0; padding-inline: var(--space-12); border-radius: var(--corner-small); transform-origin: center }
+  .c10-file-source { width: 132px }
+  .c10-story .c10-pointer { z-index: 3 }
+  & .c10-baseline { gap: var(--space-12); margin-top: var(--space-12); color: var(--quiet); font-size: var(--caption) }
+  .c10-baseline code { color: var(--he-rein) }
+  @media (hover: hover) and (pointer: fine) {
+    @container c10 (min-width: 560px) {
+      &:not(:hover) .c10-heading nav:not(:focus-within) { opacity: 0 }
+      @media (prefers-reduced-motion: no-preference) {
+        .c10-heading nav { transition: opacity var(--control-fade) }
+      }
+    }
+  }
+  @media (max-width: 959px) {
+    .c10-story { gap: var(--space-32) }
+  }
+  @media (max-width: 767px) {
+    .c10-story { gap: var(--space-20) }
+    .c10-heading h3 { font-size: var(--type-20) }
+  }
+  @container c10 (width < 700px) {
+    .c10-paper { padding: var(--space-12) var(--space-16) }
+    .c10-paper p { font-size: var(--type-14) }
+  }
+  @container c10 (width < 560px) {
+    .c10-heading { flex-direction: column; align-items: start; gap: var(--space-4); margin-bottom: var(--space-8) }
+    .c10-heading nav { align-self: center; gap: var(--space-12) }
+    .c10-heading h3 em { font-size: var(--type-16); margin-right: var(--space-10) }
+    .c10-story { grid-template-columns: minmax(0,1fr); gap: var(--space-24) }
+    .c10-figure { height: clamp(96px,30cqw,128px) }
+    .c10-empty svg { width: 40px; height: 32px }
+    .c10-entry { text-align: center; justify-items: center; gap: var(--space-4) }
+    .c10-entry p { font-size: var(--type-15) }
+    .c10-entry p br { display: none }
+    .c10-file-source { order: -1; margin: 0 0 var(--space-4) }
+    .c10-entry .c10-path { margin-top: 0 }
+    .c10-leader { transform-origin: 50% 0 }
+    & .c10-baseline { justify-content: center; font-size: var(--type-12) }
+  }
+  @container c10 (width < 320px) {
+    .c10-heading h3 { font-size: var(--type-18) }
+    .c10-paper { padding-inline: var(--space-12) }
+  }
+}
