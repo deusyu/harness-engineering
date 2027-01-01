@@ -439,7 +439,7 @@ export default defineConfig({
       message:
         '人类掌舵，智能体执行<span class="rights">原创内容以 MIT 许可发布；<span>译文版权归原作者，仅供学习交流</span></span>' +
         '<span class="series">同系列 · <a href="https://translate.dyu.sh/">translate-book 中文导读</a></span>',
-      copyright: 'Copyright © 2026 <a href="https://github.com/deusyu" target="_blank" rel="noopener noreferrer" aria-label="deusyu 的 GitHub 主页">deusyu</a>',
+      copyright: `Copyright © ${new Date().getFullYear()} <a href="https://github.com/deusyu" target="_blank" rel="noopener noreferrer" aria-label="deusyu 的 GitHub 主页">deusyu</a>`,
     },
 
     lastUpdated: { text: '最后更新于' },
